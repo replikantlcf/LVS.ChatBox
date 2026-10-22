@@ -1,5 +1,6 @@
 export * from './config'
 export * from './controller'
+export * from './deferred-tools'
 export * from './mcp-tool-schema'
 export * from './platform'
 export * from './prepare-tools'

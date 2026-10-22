@@ -1,4 +1,5 @@
 import type { PausedMemoryContext } from '@chatbox/core/application/memory'
+import { exposeMCPTools } from '@chatbox/core/mcp'
 import type { ModelInterface } from '@shared/models/types'
 import type { SandboxSeedAttachment } from '@shared/sandbox/attachment-path'
 import type { SandboxProvider } from '@shared/sandbox-provider'
@@ -438,7 +439,9 @@ In long conversations, earlier tool results may be compressed or summarized. Put
 
   // MCP tools: agent mode only, requires model support
   if (includeAgentTools) {
-    tools = { ...mcpController.getAvailableTools() }
+    const mcp = await exposeMCPTools(mcpController.getAvailableToolGroups())
+    tools = { ...mcp.tools }
+    instructions += mcp.instructions
   }
 
   // Web search: works independently of agent mode

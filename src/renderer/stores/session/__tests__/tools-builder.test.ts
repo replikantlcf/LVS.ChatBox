@@ -101,9 +101,7 @@ vi.mock('@/analytics/agent-mode', () => ({
 
 vi.mock('@/packages/mcp/controller', () => ({
   mcpController: {
-    getAvailableTools: () => ({
-      mcp_tool: { execute: async () => ({}) },
-    }),
+    getAvailableToolGroups: () => [{ server: 'test', tools: { echo: { execute: async () => ({}) } } }],
   },
 }))
 
@@ -327,7 +325,7 @@ describe('buildToolsForSession', () => {
     expect(result.tools.load_skill).toBeUndefined()
     expect(result.tools.chatbox_cli).toBeUndefined()
     expect(result.tools.user_exec).toBeUndefined()
-    expect(result.tools.mcp_tool).toBeUndefined()
+    expect(result.tools.mcp__test__echo).toBeUndefined()
     expect(result.instructions).not.toContain('## Skills')
     expect(result.instructions).not.toContain('Chatbox Account CLI')
     // Memory tools are mode-independent, so tool-use communication guidance stays.
@@ -610,7 +608,7 @@ describe('buildToolsForSession', () => {
     })
 
     expect(result.tools.knowledge_base).toBeDefined()
-    expect(result.tools.mcp_tool).toBeUndefined()
+    expect(result.tools.mcp__test__echo).toBeUndefined()
     expect(result.tools.load_skill).toBeUndefined()
     expect(result.tools.user_exec).toBeUndefined()
     expect(result.tools.list_files).toBeUndefined()
@@ -629,7 +627,7 @@ describe('buildToolsForSession', () => {
 
     expect(result.tools.web_search).toBeDefined()
     expect(result.tools.knowledge_base).toBeDefined()
-    expect(result.tools.mcp_tool).toBeUndefined()
+    expect(result.tools.mcp__test__echo).toBeUndefined()
     expect(result.tools.load_skill).toBeUndefined()
   })
 
@@ -650,7 +648,7 @@ describe('buildToolsForSession', () => {
     const result = await buildToolsForSession(model, options)
 
     expect(result.tools.load_skill).toBeDefined()
-    expect(result.tools.mcp_tool).toBeDefined()
+    expect(result.tools.mcp__test__echo).toBeDefined()
     expect(result.tools.knowledge_base).toBeUndefined()
     // Sandbox tools NOT present when code_execution is active
     for (const name of sandboxToolNames) {
@@ -820,7 +818,7 @@ describe('buildToolsForSession', () => {
     })
 
     expect(result.tools.knowledge_base).toBeDefined()
-    expect(result.tools.mcp_tool).toBeDefined()
+    expect(result.tools.mcp__test__echo).toBeDefined()
     expect(result.tools.load_skill).toBeDefined()
     expect(result.tools.list_files).toBeDefined()
   })
