@@ -408,7 +408,6 @@ export const CodeRenderer = memo(
     forceColorScheme?: 'light' | 'dark'
     onCodeCopy?: () => void
   }) => {
-    const theme = useTheme()
     const {
       children,
       className,
@@ -424,7 +423,7 @@ export const CodeRenderer = memo(
       return <InlineCode className={className}>{children}</InlineCode>
     }
     if (language === 'mermaid' && enableMermaidRendering) {
-      return <MessageMermaid source={String(children)} theme={theme.palette.mode} generating={generating} />
+      return <MessageMermaid source={String(children)} generating={generating} />
     }
 
     return (
