@@ -7,6 +7,40 @@ import { visualizer } from 'rollup-plugin-visualizer'
 import type { Plugin } from 'vite'
 import packageJson from './release/app/package.json'
 createRequire(import.meta.url)('./scripts/build-mobile-work-worker.cjs').buildWorkModeWorker()
+
+/**
+ * Bundles a utility process entry next to main.js as `<name>.js`. The main build inlines dynamic imports into one
+ * file, so the entry cannot be a second Rollup input.
+ */
+function utilityProcessEntry(name: string, entry: string, external: string[], minify: boolean): Plugin {
+  let source = ''
+  return {
+    name,
+    async buildStart() {
+      const esbuild = await import('esbuild')
+      const result = await esbuild.build({
+        entryPoints: [resolve(__dirname, entry)],
+        bundle: true,
+        platform: 'node',
+        format: 'cjs',
+        target: 'node22',
+        external: ['electron', ...external],
+        // Bundled ES modules (onnxruntime-web's Node build) read `import.meta.url`, which CommonJS output lacks.
+        banner: { js: 'const __import_meta_url = require("node:url").pathToFileURL(__filename).href;' },
+        define: { 'import.meta.url': '__import_meta_url' },
+        minify,
+        write: false,
+        metafile: true,
+      })
+      source = result.outputFiles[0].text
+      for (const input of Object.keys(result.metafile.inputs)) this.addWatchFile(resolve(__dirname, input))
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: `${name}.js`, source })
+    },
+  }
+}
+
 /**
  * Vite plugin to inject <base href="/"> for web builds
  * This ensures relative paths resolve correctly for SPA routes like /session/xxx
@@ -149,6 +183,7 @@ export default defineConfig(({ mode }) => {
               }),
             ]
           : [externalizeDepsPlugin()]),
+        utilityProcessEntry('on-device-embedding-worker', 'src/main/on-device-embedding/worker.ts', [], isProduction),
         // [privacy-patch] Sentry sourcemap-upload plugin (sentry.midway.run) removed; runtime Sentry is disabled
       ].filter(Boolean),
       build: {

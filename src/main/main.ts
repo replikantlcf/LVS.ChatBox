@@ -62,6 +62,8 @@ import Locale from './locales'
 import * as mcpIpc from './mcp/ipc-stdio-transport'
 import MenuBuilder from './menu'
 import { registerOAuthHandlers } from './oauth'
+import { registerOnDeviceEmbeddingHandlers } from './on-device-embedding/ipc-handlers'
+import { stopEmbeddingWorker } from './on-device-embedding/process'
 import * as proxy from './proxy'
 import { getMainRuntimePolicy } from './qa-runtime'
 import { getQaWindowPlacementMode, resolveQaWindowBounds } from './qa-window'
@@ -817,6 +819,7 @@ if (quitForInstallRequested) {
           log.error('shortcut: failed to unregister', e)
         }
         mcpIpc.closeAllTransports()
+        stopEmbeddingWorker()
         destroyTray()
       })
       app.on('before-quit', (event) => {
@@ -1285,6 +1288,7 @@ registerSandboxHandlers()
 registerSkillsHandlers()
 registerOAuthHandlers()
 registerAgentPersonaHandlers()
+registerOnDeviceEmbeddingHandlers()
 if (!IS_HARMONY_BUILD) {
   registerDesktopDirectRequestHandlers()
 }

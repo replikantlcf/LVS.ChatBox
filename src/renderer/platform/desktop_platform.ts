@@ -25,6 +25,7 @@ import { getOS } from '../packages/navigator'
 import type { Exporter, Platform, PlatformType } from './interfaces'
 import DesktopKnowledgeBaseController from './knowledge-base/desktop-controller'
 import DesktopSessionAttachmentRagController from './session-attachment-rag/desktop-controller'
+import { DesktopOnDeviceEmbedding } from './desktop_on_device_embedding'
 import DesktopExporter from './desktop_exporter'
 import { desktopResourceFiles } from './desktop-resource-files'
 import { parseTextFileLocally } from './web_platform_utils'
@@ -39,6 +40,7 @@ export default class DesktopPlatform implements Platform {
 
   public exporter: Exporter
   public resourceFiles: ReturnType<typeof desktopResourceFiles>
+  public onDeviceEmbedding?: DesktopOnDeviceEmbedding
 
   private _kbController?: DesktopKnowledgeBaseController
   private _sessionAttachmentRagController?: DesktopSessionAttachmentRagController
@@ -51,6 +53,7 @@ export default class DesktopPlatform implements Platform {
     this.ipc = ipc
     this.exporter = new DesktopExporter(ipc)
     this.resourceFiles = desktopResourceFiles(ipc)
+    this.onDeviceEmbedding = new DesktopOnDeviceEmbedding(ipc)
   }
 
   public getStorageType(): string {

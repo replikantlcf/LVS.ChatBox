@@ -4,6 +4,18 @@ import type { FileEditRequest, FileEditResult } from '@shared/file-edits'
 import type { SessionRowStorePort } from '@chatbox/core/ports'
 import type { LocalMemoryScanResult } from '@shared/agent-persona/memory-import'
 import type { AnalyticsEventParams } from '@shared/analytics'
+/** The embedding model Chatbox downloads and runs for knowledge bases. */
+export interface OnDeviceEmbedding {
+  getStatus(): Promise<OnDeviceEmbeddingStatus>
+  /** Downloads the model, or joins the download that is running. Rejects with the reason it failed. */
+  download(onProgress: (fraction: number) => void): Promise<void>
+  /** Keeps the model when knowledge bases use it or it is downloading. */
+  delete(): Promise<OnDeviceEmbeddingDeleteResult>
+}
+
+export interface Platform extends Storage {
+  type: PlatformType
+  onDeviceEmbedding?: OnDeviceEmbedding
 import type { PlatformType as SharedPlatformType } from '@shared/platform'
 import type {
   SandboxExecLanguage,
@@ -36,8 +48,7 @@ export interface Storage {
   setAllStoreValues(data: { [key: string]: any }): Promise<void>
 }
 
-export interface Platform extends Storage {
-  type: PlatformType
+import type { OnDeviceEmbeddingDeleteResult, OnDeviceEmbeddingStatus } from '@shared/on-device-embedding'
   /** Whether this platform is backed by the Electron main/preload bridge. */
   isDesktopLike: boolean
 

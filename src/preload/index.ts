@@ -77,6 +77,7 @@ const electronHandler: ElectronIPC = {
     }
   },
   onSkillsBuiltinUpdated: createListener('skills:builtin-updated'),
+  onOnDeviceEmbeddingDownloadProgress: createListener('on-device-embedding:download-progress'),
 
   // Auto-updater events
   onUpdaterChecking: createListener('updater:checking'),
