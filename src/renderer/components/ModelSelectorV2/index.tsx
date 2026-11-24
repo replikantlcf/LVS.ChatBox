@@ -13,6 +13,7 @@ import {
   type ReactElement,
   useCallback,
   useEffect,
+  useImperativeHandle,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -54,6 +55,7 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
   (
     {
       children,
+      controllerRef,
       showAuto,
       autoText,
       onSelect,
@@ -268,6 +270,17 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
       }
       blurActiveElement()
     }
+
+    useImperativeHandle(controllerRef, () => ({
+      open: () => {
+        if (isMobile) {
+          handleMobileOpenChange(true)
+        } else {
+          combobox.openDropdown()
+          combobox.targetRef.current?.focus()
+        }
+      },
+    }))
 
     const toggleProvider = (providerId: string) => {
       setCollapsedProviders((prev) => ({ ...prev, [providerId]: !prev[providerId] }))
