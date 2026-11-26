@@ -2147,5 +2147,9 @@
   "Uses built-in document parsing feature, supports common file types.": "Uses built-in document parsing feature, supports common file types.",
   "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.": "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.",
   "Cloud parsing is no longer available in this app. Please select another parser.": "Cloud parsing is no longer available in this app. Please select another parser.",
-  "Uses local parsing where supported.": "Uses local parsing where supported."
+  "Uses local parsing where supported.": "Uses local parsing where supported.",
+  "Summary generation was interrupted by an error. Please try again.": "Summary generation was interrupted by an error. Please try again.",
+  "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.": "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.",
+  "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.": "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.",
+  "This conversation is too long to compress with the current model.": "This conversation is too long to compress with the current model."
 }

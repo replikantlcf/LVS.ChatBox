@@ -2147,5 +2147,9 @@
   "Uses built-in document parsing feature, supports common file types.": "內建文件解析，支援常見檔案類型。",
   "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.": "僅支援基本文字檔案（.txt、.md、.json、程式碼檔案等）。PDF 和 Office 檔案請選擇其他解析器。",
   "Cloud parsing is no longer available in this app. Please select another parser.": "雲端解析在此應用程式中已不再可用。請選擇其他解析器。",
-  "Uses local parsing where supported.": "在支援的情況下使用本地解析。"
+  "Uses local parsing where supported.": "在支援的情況下使用本地解析。",
+  "Summary generation was interrupted by an error. Please try again.": "摘要生成被錯誤中斷。請重試。",
+  "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.": "摘要生成被供应商的內容安全篩選器中斷。請重試或更換模型。",
+  "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.": "此對話太長，無法一次性壓縮，且其另一個分支已在拆分點下方被壓縮。請切換至具有更大上下文視窗的模型並重試。",
+  "This conversation is too long to compress with the current model.": "此對話太長，無法使用目前模型進行壓縮。"
 }

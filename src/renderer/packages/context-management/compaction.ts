@@ -3,6 +3,7 @@ import {
   type CompactionRunOptions,
   CompactionService,
   type CompactionServiceResult,
+  describeCompactionFailure,
   getRequestOverheadBeyond,
   isAutoCompactionEnabled,
   type RequestOverheadTokens,
@@ -284,7 +285,7 @@ async function compactWithUIState(
     case 'failed':
       setCompactionUIState(sessionId, {
         status: 'failed',
-        error: result.failure.message,
+        error: describeCompactionFailure(result.failure, (key) => t(key)),
         streamingText: '',
         summaryMessageId: null,
         retryPrompt: options.prompt,

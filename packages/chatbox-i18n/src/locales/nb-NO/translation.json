@@ -2147,5 +2147,9 @@
   "Uses built-in document parsing feature, supports common file types.": "Innvigd dokumentanalyse, støtter vanlige filtyper.",
   "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.": "Støtter bare enkle tekstfiler (.txt, .md, .json, kodefiler osv.). For PDF- og Office-filer, velg en annen parser.",
   "Cloud parsing is no longer available in this app. Please select another parser.": "Skyanalyse er ikke lenger tilgjengelig i denne appen. Velg en annen parser.",
-  "Uses local parsing where supported.": "Bruker lokal analyse der det støttes."
+  "Uses local parsing where supported.": "Bruker lokal analyse der det støttes.",
+  "Summary generation was interrupted by an error. Please try again.": "Genereringen av oppsummeringen ble avbrutt av en feil. Prøv på nytt.",
+  "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.": "Genereringen av oppsummeringen ble avbrutt av leverandørens innholdssikkerhetsfilter. Prøv på nytt eller bytt til en annen modell.",
+  "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.": "Denne samtalen er for lang til å komprimeres på én gang, og en annen gren ble allerede komprimert under delingspunktet. Bytt til en modell med større kontekstvindu og prøv på nytt.",
+  "This conversation is too long to compress with the current model.": "Denne samtalen er for lang til å komprimeres med den nåværende modellen."
 }

@@ -2147,5 +2147,9 @@
   "Uses built-in document parsing feature, supports common file types.": "تحليل مستندات مدمج، يدعم أنواع الملفات الشائعة.",
   "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.": "يدعم فقط ملفات النص الأساسية (.txt و‏.md و‏.json وملفات الكود إلخ). لملفات PDF وOffice، يرجى اختيار محلل آخر.",
   "Cloud parsing is no longer available in this app. Please select another parser.": "لم يعد التحليل السحابي متاحًا في هذا التطبيق. يرجى اختيار محلل آخر.",
-  "Uses local parsing where supported.": "يستخدم التحليل المحلي حيثما يكن مدعومًا."
+  "Uses local parsing where supported.": "يستخدم التحليل المحلي حيثما يكن مدعومًا.",
+  "Summary generation was interrupted by an error. Please try again.": "تم إيقاف إنشاء الملخص بسبب خطأ. يرجى المحاولة مرة أخرى.",
+  "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.": "تم إيقاف إنشاء الملخص بواسطة فلتر أمان المحتوى من المزود. حاول مرة أخرى أو بدّل إلى نموذج آخر.",
+  "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.": "هذه المحادثة طويلة جدًا لضغطها في دفعة واحدة، وقد تم ضغط فرع آخر لها بالفعل أسفل نقطة التقسيم. بدّل إلى نموذج بنافذة سياق أكبر وحاول مرة أخرى.",
+  "This conversation is too long to compress with the current model.": "هذه المحادثة طويلة جدًا لضغطها باستخدام النموذج الحالي."
 }

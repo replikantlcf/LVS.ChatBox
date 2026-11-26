@@ -2147,5 +2147,9 @@
   "Uses built-in document parsing feature, supports common file types.": "内蔵ドキュメント解析。一般的なファイル形式に対応。",
   "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.": "基本的なテキストファイル（.txt、.md、.json、コードファイルなど）のみをサポートします。PDF と Office ファイルには別のパーサーを選択してください。",
   "Cloud parsing is no longer available in this app. Please select another parser.": "クラウド解析はこのアプリでは利用できなくなりました。別のパーサーを選択してください。",
-  "Uses local parsing where supported.": "サポートされる範囲はローカル解析を使用します。"
+  "Uses local parsing where supported.": "サポートされる範囲はローカル解析を使用します。",
+  "Summary generation was interrupted by an error. Please try again.": "要約の生成がエラーで中断されました。もう一度お試しください。",
+  "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.": "要約の生成がプロバイダーのコンテンツ安全フィルターで中断されました。もう一度お試しください、または別のモデルに切り替えてください。",
+  "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.": "この会話は一度に圧縮するには長すぎます。分割ポイントより下流の別のブランチはすでに圧縮されています。より大きなコンテキストウィンドウを持つモデルに切り替えて、もう一度お試しください。",
+  "This conversation is too long to compress with the current model.": "この会話は現在のモデルでは圧縮するには長すぎます。"
 }

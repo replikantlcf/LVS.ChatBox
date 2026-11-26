@@ -2147,5 +2147,9 @@
   "Uses built-in document parsing feature, supports common file types.": "Yerleşik belge ayrıştırma, yaygın dosya türlerini destekler.",
   "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.": "Yalnızca temel metin dosyalarını (.txt, .md, .json, kod dosyaları vb.) destekler. PDF ve Office dosyaları için lütfen başka bir ayrıştırıcı seçin.",
   "Cloud parsing is no longer available in this app. Please select another parser.": "Bulut ayrıştırma bu uygulamada artık kullanılamıyor. Lütfen başka bir ayrıştırıcı seçin.",
-  "Uses local parsing where supported.": "Desteklendiği yerde yerel ayrıştırma kullanır."
+  "Uses local parsing where supported.": "Desteklendiği yerde yerel ayrıştırma kullanır.",
+  "Summary generation was interrupted by an error. Please try again.": "Özet oluşturma bir hata nedeniyle kesildi. Lütfen tekrar deneyin.",
+  "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.": "Özet oluşturma, sağlayıcının içerik güvenliği filtresi tarafından kesildi. Tekrar deneyin veya başka bir modele geçin.",
+  "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.": "Bu sohbet, tek seferde sıkıştırılamayacak kadar uzun ve bölünme noktasının altındaki başka bir dal zaten sıkıştırıldı. Daha büyük bir bağlam penceresine sahip bir modele geçin ve tekrar deneyin.",
+  "This conversation is too long to compress with the current model.": "Bu sohbet, mevcut modelle sıkıştırılamayacak kadar uzun."
 }

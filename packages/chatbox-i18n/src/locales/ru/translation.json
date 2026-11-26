@@ -2147,5 +2147,9 @@
   "Uses built-in document parsing feature, supports common file types.": "Встроенный разбор документов, поддерживает распространённые типы файлов.",
   "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.": "Поддерживает только простые текстовые файлы (.txt, .md, .json, файлы кода и т. д.). Для PDF и файлов Office выберите другой парсер.",
   "Cloud parsing is no longer available in this app. Please select another parser.": "Облачный разбор больше недоступен в этом приложении. Выберите другой парсер.",
-  "Uses local parsing where supported.": "Использует локальный разбор, где он поддерживается."
+  "Uses local parsing where supported.": "Использует локальный разбор, где он поддерживается.",
+  "Summary generation was interrupted by an error. Please try again.": "Генерация сводки прервана ошибкой. Повторите попытку.",
+  "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.": "Генерация сводки прервана фильтром безопасности контента провайдера. Повторите попытку или выберите другую модель.",
+  "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.": "Этот диалог слишком длинный, чтобы сжать его за один раз, и другая его ветвь уже была сжата ниже точки разрыва. Выберите модель с большим окном контекста и повторите попытку.",
+  "This conversation is too long to compress with the current model.": "Этот диалог слишком длинный, чтобы сжать его текущей моделью."
 }

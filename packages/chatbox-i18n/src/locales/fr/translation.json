@@ -2147,5 +2147,9 @@
   "Uses built-in document parsing feature, supports common file types.": "Analyse de documents intégrée, prend en charge les types de fichiers courants.",
   "Only supports basic text files (.txt, .md, .json, code files, etc.). For PDF and Office files, please select another parser.": "Prend uniquement en charge les fichiers texte simples (.txt, .md, .json, fichiers de code, etc.). Pour les PDF et fichiers Office, veuillez choisir un autre analyseur.",
   "Cloud parsing is no longer available in this app. Please select another parser.": "L'analyse cloud n'est plus disponible dans cette application. Veuillez choisir un autre analyseur.",
-  "Uses local parsing where supported.": "Utilise l'analyse locale lorsque pris en charge."
+  "Uses local parsing where supported.": "Utilise l'analyse locale lorsque pris en charge.",
+  "Summary generation was interrupted by an error. Please try again.": "La génération du résumé a été interrompue par une erreur. Veuillez réessayer.",
+  "Summary generation was interrupted by the provider’s content safety filter. Try again or switch to another model.": "La génération du résumé a été interrompue par le filtre de sécurité de contenu du fournisseur. Réessayez ou changez de modèle.",
+  "This conversation is too long to compress in one go, and another branch of it was already compressed below the point where it would be split. Switch to a model with a larger context window and try again.": "Cette conversation est trop longue pour être compressée en une fois, et une autre branche a déjà été compressée en dessous du point de séparation. Changez de modèle avec une fenêtre de contexte plus grande et réessayez.",
+  "This conversation is too long to compress with the current model.": "Cette conversation est trop longue pour être compressée avec le modèle actuel."
 }
