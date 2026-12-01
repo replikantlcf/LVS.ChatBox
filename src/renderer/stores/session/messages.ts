@@ -11,6 +11,7 @@ import {
   snapshotStreamingMessage,
 } from '@chatbox/core/application/session'
 import { withSessionGenerationLock } from '@chatbox/core/generation'
+import type { MessageRemovalScope } from '@chatbox/core/ports'
 import { isExpectedGenerationError } from '@shared/models/error-classification'
 import { BaseError, ChatboxAIAPIError } from '@shared/models/errors'
 import { extractStreamErrorMessage } from '@shared/models/utils/stream-error-message'
@@ -249,13 +250,18 @@ export async function persistStreamingMessage(
  * @param sessionId
  * @param messageId
  */
-export async function removeMessage(sessionId: string, messageId: string) {
+export async function removeMessage(sessionId: string, messageId: string, scope: MessageRemovalScope = 'message') {
   let cleanup: Promise<void> | undefined
   const onCommitted = (result: import('@chatbox/core/ports').SessionStructureResult) => {
     if (!result.applied) return
     if (result.cancelMessageIds.includes(messageId) || rendererApplication.generationRuntime.get(sessionId, messageId))
       rendererApplication.generationRuntime.discard(sessionId, messageId, 'message-deleted')
     clearMessageGenerationStopOperation(sessionId, messageId)
+    for (const cancelledId of result.cancelMessageIds) {
+      if (cancelledId === messageId) continue
+      rendererApplication.generationRuntime.discard(sessionId, cancelledId, 'message-deleted')
+      clearMessageGenerationStopOperation(sessionId, cancelledId)
+    }
     cleanup = cleanupSessionAttachments(sessionId, messageId)
   }
   try {
@@ -264,7 +270,9 @@ export async function removeMessage(sessionId: string, messageId: string) {
       {
         action: 'message-remove',
         messageId,
+        scope,
         replacementPivotId: createMessage('system', '').id,
+        activeGenerationMessageIds: [...rendererApplication.generationRuntime.getActiveMessageIds(sessionId)],
         guard: {
           action: 'delete-summary',
           compactionRunning: getCompactionUIState(sessionId).status === 'running',

@@ -1,4 +1,5 @@
 import { isRetryableToolCallStep } from '@chatbox/core/generation'
+import type { MessageRemovalScope } from '@chatbox/core/ports'
 import {
   getSessionActionGate,
   IDLE_SESSION_LOCK_STATE,
@@ -59,6 +60,7 @@ import { useMessageGenerationStop } from '@/hooks/useGenerationStop'
 import { useIsSmallScreen } from '@/hooks/useScreenChange'
 import { formatElapsedTime } from '@/hooks/useThinkingTimer'
 import { cn } from '@/lib/utils'
+import type { DeleteMessageScopeResult } from '@/modals/DeleteMessageScope'
 import { navigateToSettings } from '@/modals/settings-navigation'
 import { getAcceptedImageBackgroundTaskResult } from '@/packages/chatbox-cli/background-task-result'
 import { copyToClipboard } from '@/packages/navigator'
@@ -152,6 +154,7 @@ interface Props {
   assistantName?: string
   /** The message follows every summary of the active conversation, so it can take a new compaction point. */
   compactHereAvailable?: boolean
+  atForkPoint?: boolean
 }
 
 const BackgroundTaskNotificationUI: FC<{ task: MessageBackgroundTask; className?: string }> = ({ task, className }) => {
@@ -201,6 +204,7 @@ const _Message: FC<Props> = (props) => {
     sessionPicUrl,
     assistantName,
     compactHereAvailable = false,
+    atForkPoint = false,
   } = props
 
   const { t } = useTranslation()
@@ -453,19 +457,30 @@ const _Message: FC<Props> = (props) => {
     await NiceModal.show('report-content', { contentId: getMessageText(msg) || msg.id })
   }, [msg])
 
-  const onDelMsg = useCallback(async () => {
-    const shouldConfirmCacheBreak =
-      confirmCacheBreakingDelete || (await shouldConfirmPromptCacheDelete?.(msg.id, 'message')) === true
-    if (shouldConfirmCacheBreak && !(await confirmPromptCacheBreakingAction('delete-historical-message'))) {
-      return
-    }
-    // Deleting a still-streaming reply must stop it first: the stream writes by
-    // message id and would keep running invisibly after the message is gone.
-    if (msg.generating) {
-      if (!(await handleStop())) return
-    }
-    await removeMessage(sessionId, msg.id)
-  }, [confirmCacheBreakingDelete, handleStop, msg, sessionId, shouldConfirmPromptCacheDelete])
+  const stopStreamingReplyBeforeRemoval = useCallback(
+    async () => !msg.generating || (await handleStop()),
+    [handleStop, msg.generating]
+  )
+
+  const onDelMsg = useCallback(
+    async (scope: MessageRemovalScope = 'message') => {
+      const shouldConfirmCacheBreak =
+        confirmCacheBreakingDelete || (await shouldConfirmPromptCacheDelete?.(msg.id, 'message')) === true
+      if (shouldConfirmCacheBreak && !(await confirmPromptCacheBreakingAction('delete-historical-message'))) {
+        return
+      }
+      if (!(await stopStreamingReplyBeforeRemoval())) return
+      await removeMessage(sessionId, msg.id, scope)
+    },
+    [confirmCacheBreakingDelete, msg.id, sessionId, shouldConfirmPromptCacheDelete, stopStreamingReplyBeforeRemoval]
+  )
+
+  const onDelForkMsg = useCallback(() => {
+    void NiceModal.show<DeleteMessageScopeResult>('delete-message-scope').then((scope) => {
+      if (scope) return onDelMsg(scope)
+    })
+  }, [onDelMsg])
+
 
   const onEditClick = useCallback(async () => {
     // The UI hides the edit entry for a streaming message, but guard anyway:
@@ -792,14 +807,14 @@ const _Message: FC<Props> = (props) => {
       ...(canDeleteMessage
         ? [
             {
-              doubleCheck: !confirmCacheBreakingDelete,
+              doubleCheck: !atForkPoint && !confirmCacheBreakingDelete,
               text: t('delete'),
               icon: IconTrash,
               color: 'chatbox-error',
               testId: TestId.message.actionDelete,
               confirmTestId: TestId.message.actionDeleteConfirm,
               confirmPanelTestId: TestId.message.deleteConfirmation,
-              onClick: onDelMsg,
+              onClick: atForkPoint ? onDelForkMsg : () => onDelMsg(),
             },
           ]
         : []),
@@ -825,6 +840,8 @@ const _Message: FC<Props> = (props) => {
       canDeleteMessage,
       confirmCacheBreakingDelete,
       compactHereMenuItem,
+      onDelForkMsg,
+      atForkPoint,
     ]
   )
   const [actionMenuOpened, setActionMenuOpened] = useState(false)
