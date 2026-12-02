@@ -124,6 +124,7 @@
   "Add MCP Server": "إضافة خادم MCP",
   "Add or Import": "إضافة أو استيراد",
   "Add provider": "إضافة مزود",
+  "LOCAL": "LOCAL",
   "Full backup": "نسخة احتياطية كاملة",
   "One-click backup of all conversations, settings, memory and copilots.": "نسخة احتياطية بنقرة واحدة لجميع المحادثات والإعدادات والذاكرة والمساعدات.",
   "Local endpoints": "نقاط نهاية محلية",

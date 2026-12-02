@@ -1,6 +1,7 @@
 import NiceModal from '@ebay/nice-modal-react'
 import { Combobox, Flex, SegmentedControl, Stack, Text, TextInput, useCombobox } from '@mantine/core'
 import { TestId } from '@shared/automation/testids'
+import { isLocalEndpoint } from '@shared/models/openai-compatible'
 import { ModelProviderEnum } from '@shared/types'
 import { IconSearch } from '@tabler/icons-react'
 import clsx from 'clsx'
@@ -170,6 +171,7 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
           id: provider.id,
           name: provider.name,
           isCustom: provider.isCustom,
+          isLocal: 'apiHost' in provider && provider.apiHost ? isLocalEndpoint(provider.apiHost) : false,
           models: filterModelsForSelector(provider.models, modelFilter, provider.id)?.filter((model) =>
             searchGenericModel(provider, model, search)
           ),

@@ -124,6 +124,7 @@
   "Add MCP Server": "Lägg till MCP-server",
   "Add or Import": "Lägg till eller importera",
   "Add provider": "Lägg till leverantör",
+  "LOCAL": "LOCAL",
   "Full backup": "Fullständig säkerhetskopia",
   "One-click backup of all conversations, settings, memory and copilots.": "Säkerhetskopia med ett klick av alla samtal, inställningar, minne och copiloter.",
   "Local endpoints": "Lokala ändpunkter",

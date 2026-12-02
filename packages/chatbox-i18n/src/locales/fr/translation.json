@@ -124,6 +124,7 @@
   "Add MCP Server": "Ajouter un serveur MCP",
   "Add or Import": "Ajouter ou importer",
   "Add provider": "Ajouter un fournisseur",
+  "LOCAL": "LOCAL",
   "Full backup": "Sauvegarde complète",
   "One-click backup of all conversations, settings, memory and copilots.": "Sauvegarde en un clic de toutes les conversations, paramètres, mémoire et copilotes.",
   "Local endpoints": "Points de terminaison locaux",

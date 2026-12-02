@@ -124,6 +124,7 @@
   "Add MCP Server": "MCPサーバーを追加",
   "Add or Import": "追加またはインポート",
   "Add provider": "プロバイダーを追加",
+  "LOCAL": "LOCAL",
   "Full backup": "フルバックアップ",
   "One-click backup of all conversations, settings, memory and copilots.": "すべての会話、設定、メモリ、コパイロットをワンクリックでバックアップ。",
   "Local endpoints": "ローカルエンドポイント",

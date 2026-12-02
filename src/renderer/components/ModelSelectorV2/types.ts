@@ -7,11 +7,13 @@ export type FilteredProvider = {
   id: string
   name: string
   isCustom?: boolean
+  /** True when the provider's endpoint is a local/localhost address (e.g. Ollama). */
+  isLocal?: boolean
   models?: ProviderModelInfo[]
 }
 
 export type FavoriteModel = {
-  provider?: { id: string; name: string; isCustom?: boolean }
+  provider?: { id: string; name: string; isCustom?: boolean; isLocal?: boolean }
   model?: ProviderModelInfo
 }
 

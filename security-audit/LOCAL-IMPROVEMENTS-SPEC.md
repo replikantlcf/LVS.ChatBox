@@ -222,6 +222,7 @@ RAG-бд. **Критерии:** бэкап на чистой установке 
 
 ### p.20 [P2, S] Бейдж «LOCAL»
 **Реализация:** в пикере моделей для локальных провайдеров. **Усилие:** S.
+**Статус:** ✅ Реализовано — `FilteredProvider.isLocal` (из `isLocalEndpoint(provider.apiHost)` в `ModelSelectorV2/index.tsx`) + бейдж «LOCAL» в `ProviderRowHeader`. Unit: ModelSelectorV2 25/25; live wine 2/2 (бейдж на Ollama localhost:11434). i18n 'LOCAL' 15 локалей; tsc чист; полный сьют 8561 passed/4 pre-existing.
 ### p.21 [P2, S] Offline-first
 **Реализация:** кэш справки/каталога моделей. **Усилие:** S.
 ### p.22 [P2, S] «Сбросить в локальный профиль»

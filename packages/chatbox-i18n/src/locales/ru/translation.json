@@ -124,6 +124,7 @@
   "Add MCP Server": "Добавить MCP-сервер",
   "Add or Import": "Добавить или импортировать",
   "Add provider": "Добавить провайдера",
+  "LOCAL": "LOCAL",
   "Full backup": "Полный бэкап",
   "One-click backup of all conversations, settings, memory and copilots.": "Бэкап одним кликом всех бесед, настроек, памяти и ко-пилотов.",
   "Local endpoints": "Локальные эндпоинты",

@@ -1,6 +1,7 @@
-import { Text } from '@mantine/core'
+import { Badge, Text } from '@mantine/core'
 import { IconChevronDown } from '@tabler/icons-react'
 import clsx from 'clsx'
+import { useTranslation } from 'react-i18next'
 import { ScalableIcon } from '../common/ScalableIcon'
 import ProviderIcon from '../icons/ProviderIcon'
 import { MODEL_SELECTOR_STICKY_BAR_CLASS } from './constants'
@@ -12,12 +13,13 @@ export function ProviderRowHeader({
   variant = 'generic',
   onToggle,
 }: {
-  provider: { id: string; name: string; isCustom?: boolean }
+  provider: { id: string; name: string; isCustom?: boolean; isLocal?: boolean }
   modelCount: number
   collapsed: boolean
   variant?: 'chatbox' | 'generic'
   onToggle: () => void
 }) {
+  const { t } = useTranslation()
   const isChatbox = variant === 'chatbox'
   return (
     <button
@@ -45,6 +47,11 @@ export function ProviderRowHeader({
       </span>
       <Text span fw={isChatbox ? 720 : 650} size="sm" lh={1.2} className="min-w-0 flex-1 text-left truncate">
         {provider.name}
+        {provider.isLocal && (
+          <Badge size="xs" variant="light" color="chatbox-brand" className="ml-1.5 align-middle">
+            {t('LOCAL')}
+          </Badge>
+        )}
       </Text>
       <Text span size="xs" c="chatbox-tertiary" className={clsx(isChatbox && 'font-semibold')}>
         {modelCount}
