@@ -3,8 +3,52 @@ import { type QueryFilters, useQuery, useQueryClient } from '@tanstack/react-que
 import { useEffect, useMemo } from 'react'
 import { type ChatboxAIModelList, getChatboxAIModelList, getModelManifest } from '@/packages/remote'
 import { useLanguage, useProviderSettings, useSettingsStore } from '@/stores/settingsStore'
+import platform from '@/platform'
 
 export const CHATBOX_AI_MODELS_QUERY_KEY = 'chatbox-ai-models'
+
+const MODEL_CATALOG_CACHE_KEY = 'chatbox-ai-models-cache'
+const MODEL_CATALOG_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000
+
+interface RemoteImageModel {
+  modelId: string
+  modelName: string
+  description?: string
+  labels?: string[]
+  capabilities?: ProviderModelInfo['capabilities']
+  type?: ProviderModelInfo['type']
+  contextWindow?: number
+}
+
+interface ModelCatalogCache {
+  models: ProviderModelInfo[]
+  imageModels: RemoteImageModel[]
+  fetchedAt: number
+}
+
+/**
+ * Offline-first catalog cache: persist the last successfully loaded model list so
+ * model selection keeps working without a network. Returns undefined when the
+ * cache is missing or stale beyond the TTL.
+ */
+async function readModelCatalogCache(): Promise<ModelCatalogCache | undefined> {
+  try {
+    const cached = await platform.getStoreValue(MODEL_CATALOG_CACHE_KEY)
+    if (!cached || !Array.isArray(cached.models) || typeof cached.fetchedAt !== 'number') return undefined
+    if (Date.now() - cached.fetchedAt > MODEL_CATALOG_CACHE_TTL_MS) return undefined
+    return cached as ModelCatalogCache
+  } catch {
+    return undefined
+  }
+}
+
+async function writeModelCatalogCache(cache: ModelCatalogCache): Promise<void> {
+  try {
+    await platform.setStoreValue(MODEL_CATALOG_CACHE_KEY, cache)
+  } catch {
+    // Caching is best-effort; ignore persistence failures.
+  }
+}
 
 export function useRefreshChatboxAIModelsOnLicenseChange(
   licenseKey: string | null | undefined,
@@ -74,19 +118,41 @@ const useChatboxAIModels = () => {
     // The Chatbox AI model list is a vendor endpoint; skip it entirely in local-only mode.
     enabled: !localOnlyMode,
     queryFn: async () => {
-      const [manifest, modelList] = await Promise.all([
-        getModelManifest({
-          aiProvider: ModelProviderEnum.ChatboxAI,
-          licenseKey,
-          language,
-        }),
-        getChatboxAIModelList({ licenseKey, language }).catch((error) => {
-          console.error('[Chatbox AI model_list] failed', error)
-          return null
-        }),
-      ])
+      let manifest: Awaited<ReturnType<typeof getModelManifest>>
+      let modelList: ChatboxAIModelList | null
+      try {
+        ;[manifest, modelList] = await Promise.all([
+          getModelManifest({
+            aiProvider: ModelProviderEnum.ChatboxAI,
+            licenseKey,
+            language,
+          }),
+          getChatboxAIModelList({ licenseKey, language }).catch((error) => {
+            console.error('[Chatbox AI model_list] failed', error)
+            return null
+          }),
+        ])
+      } catch (error) {
+        // Offline-first: fall back to the persisted catalog cache when the
+        // vendor endpoints are unreachable.
+        const cached = await readModelCatalogCache()
+        if (cached) {
+          return {
+            groupName: '',
+            models: cached.models,
+            imageModels: cached.imageModels,
+            modelList: null,
+            fromCache: true,
+          }
+        }
+        throw error
+      }
+
       const modelListModels = modelListToProviderModels(modelList)
       const models = modelListModels.length > 0 ? modelListModels : manifest.models.map(toProviderModelInfo)
+      // Raw remote items are cached (they carry modelName/description used by the
+      // image-model UI); the mapped ProviderModelInfo list is only used locally.
+      const remoteImageModels = modelList?.imageModels ?? []
 
       // 只更新 ChatboxAI provider 的 models 配置，不影响其他 provider
       if (models.length > 0) {
@@ -98,6 +164,9 @@ const useChatboxAIModels = () => {
           models,
         }))
       }
+
+      // Persist the catalog for offline use.
+      void writeModelCatalogCache({ models, imageModels: remoteImageModels, fetchedAt: Date.now() })
 
       return {
         ...manifest,

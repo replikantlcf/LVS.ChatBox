@@ -225,6 +225,7 @@ RAG-бд. **Критерии:** бэкап на чистой установке 
 **Статус:** ✅ Реализовано — `FilteredProvider.isLocal` (из `isLocalEndpoint(provider.apiHost)` в `ModelSelectorV2/index.tsx`) + бейдж «LOCAL» в `ProviderRowHeader`. Unit: ModelSelectorV2 25/25; live wine 2/2 (бейдж на Ollama localhost:11434). i18n 'LOCAL' 15 локалей; tsc чист; полный сьют 8561 passed/4 pre-existing.
 ### p.21 [P2, S] Offline-first
 **Реализация:** кэш справки/каталога моделей. **Усилие:** S.
+**Статус:** ✅ Реализовано — persistent-кэш каталога моделей в `useChatboxAIModels`: `readModelCatalogCache`/`writeModelCatalogCache` (ключ `chatbox-ai-models-cache`, TTL 7 дней, `platform.getStoreValue`/`setStoreValue`); queryFn при успехе кэширует `{models, imageModels(remote-форма)}`, при неудаче обоих vendor-эндпоинтов (оффлайн) — fallback на кэш (`fromCache: true`), иначе throw. Unit +2 (offline fallback + throw без кэша); обновлён тест «server access authoritative» под offline-first; useChatboxAIModels 13/13; tsc чист; полный сьют 8563 passed/4 pre-existing; live PONG (без регрессий).
 ### p.22 [P2, S] «Сбросить в локальный профиль»
 **Реализация:** кнопка, ставящая `localOnlyMode` + дефолты privacy. **Усилие:** S.
 

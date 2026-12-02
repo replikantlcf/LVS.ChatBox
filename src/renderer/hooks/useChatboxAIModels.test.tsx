@@ -14,6 +14,7 @@ const mocks = vi.hoisted(() => ({
   getChatboxAIModelList: vi.fn(),
   setProviderSettings: vi.fn(),
   getLicenseDetailRealtime: vi.fn(),
+  store: {} as Record<string, unknown>,
   settings: { licenseKey: 'active-key' },
 }))
 
@@ -21,6 +22,14 @@ vi.mock('@/packages/remote', () => ({
   getModelManifest: mocks.getModelManifest,
   getChatboxAIModelList: mocks.getChatboxAIModelList,
   getLicenseDetailRealtime: mocks.getLicenseDetailRealtime,
+}))
+vi.mock('@/platform', () => ({
+  default: {
+    getStoreValue: vi.fn(async (key: string) => mocks.store[key]),
+    setStoreValue: vi.fn(async (key: string, value: unknown) => {
+      mocks.store[key] = value
+    }),
+  },
 }))
 vi.mock('@/stores/premiumActions', () => ({ useAutoValidate: () => true }))
 vi.mock('@/stores/settingsStore', () => ({
@@ -70,6 +79,7 @@ function mount(detail: Detail = freeDetail, licenseKey = 'active-key') {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  mocks.store = {}
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   serverPlan = 'free'
   mocks.settings.licenseKey = 'active-key'
@@ -218,8 +228,38 @@ describe('Chatbox AI entitlement refresh', () => {
     await waitFor(() => expect(result.current.chatboxAIModelList?.license.plan).toBe('free'))
     mocks.getModelManifest.mockRejectedValueOnce(new Error('offline'))
     rerender({ detail: proDetail, licenseKey: 'active-key' })
-    await waitFor(() => expect(result.current.isError).toBe(true))
+    // Offline-first: a failed refetch falls back to the persisted catalog, so the
+    // server-resolved (free) access stays authoritative and the model remains locked.
+    await waitFor(() => expect(mocks.getModelManifest).toHaveBeenCalledTimes(2))
     expect(result.current.locked).toBe(true)
+  })
+})
+
+describe('offline-first catalog cache', () => {
+  it('persists the catalog on success and falls back to it when the network fails', async () => {
+    mocks.getModelManifest.mockResolvedValue({
+      models: [{ modelId: 'm1', modelName: 'Model One' }],
+      imageModels: [],
+    })
+    const { result } = mount()
+    await waitFor(() => expect(result.current.allChatboxAIModels.length).toBeGreaterThan(0))
+    // The catalog is now persisted to the store.
+    expect(mocks.store['chatbox-ai-models-cache']).toBeDefined()
+
+    // Now simulate offline: both vendor endpoints fail.
+    client.clear()
+    mocks.getModelManifest.mockRejectedValue(new Error('offline'))
+    mocks.getChatboxAIModelList.mockRejectedValue(new Error('offline'))
+    const offline = mount()
+    await waitFor(() => expect(offline.result.current.allChatboxAIModels.length).toBeGreaterThan(0))
+    expect(offline.result.current.allChatboxAIModels[0]).toMatchObject({ modelId: 'm1', nickname: 'Model One' })
+  })
+
+  it('throws when offline and no cache is available', async () => {
+    mocks.getModelManifest.mockRejectedValue(new Error('offline'))
+    mocks.getChatboxAIModelList.mockRejectedValue(new Error('offline'))
+    const { result } = mount()
+    await waitFor(() => expect(result.current.isError).toBe(true))
   })
 })
 
