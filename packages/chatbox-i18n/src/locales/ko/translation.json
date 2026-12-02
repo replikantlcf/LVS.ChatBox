@@ -1508,6 +1508,8 @@
 "Allow only local and allow-listed hosts.": "로컬 및 허용 목록의 호스트만 허용합니다.",
 "Allowed hosts": "허용된 호스트",
 "Local-only mode": "로컬 전용 모드",
+"Reset to local profile": "로컬 프로필로 리셋",
+"Local profile applied: local-only mode on, auto-update off.": "로컬 프로필이 적용되었습니다: 로컬 전용 모드 켜짐, 자동 업데이트 꺼짐.",
 "Too long (max {{max}} characters).": "너무 깁습니다(최대 {{max}}자).",
 "Edit fact": "사실 편집",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} chars · {{pinned}} pinned",

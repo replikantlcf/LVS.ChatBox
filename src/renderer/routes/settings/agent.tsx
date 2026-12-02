@@ -1,10 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Input, NumberInput } from '@mantine/core'
-import { useId } from 'react'
+import { Button, Input, NumberInput } from '@mantine/core'
+import { IconDownload } from '@tabler/icons-react'
+import { useCallback, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopilotMemoriesSection, MemoriesSection, SoulEditor } from '@/components/settings/agent-persona'
 import { SettingRow, SettingSwitchRow, SettingsListItem, SettingsPage, SettingsSection } from '@/components/settings/SettingsLayout'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { add as addToast } from '@/stores/toastActions'
 import { useUIStore } from '@/stores/uiStore'
 import { featureFlags } from '@/utils/feature-flags'
 
@@ -31,6 +33,10 @@ export function RouteComponent() {
   const localOnlyAllowedHosts = useSettingsStore((s) => s.localOnlyAllowedHosts ?? [])
   const localOnlyModeId = useId()
   const localOnlyHostsId = useId()
+  const resetToLocalProfile = useCallback(() => {
+    setSettings({ localOnlyMode: true, autoUpdate: false })
+    addToast(t('Local profile applied: local-only mode on, auto-update off.'))
+  }, [setSettings, t])
 
   return (
     <SettingsPage
@@ -142,12 +148,23 @@ export function RouteComponent() {
                   .filter(Boolean)
                 setSettings({ localOnlyAllowedHosts: hosts })
               }}
-              placeholder="example.com, api.internal"
-              style={{ width: 260 }}
-            />
-          }
-        />
-      </SettingsSection>
+               placeholder="example.com, api.internal"
+               style={{ width: 260 }}
+             />
+           }
+         />
+         <SettingsListItem>
+           <Button
+            size="compact-sm"
+            variant="light"
+            leftSection={<IconDownload size={14} />}
+            onClick={resetToLocalProfile}
+            disabled={localOnlyMode}
+           >
+             {t('Reset to local profile')}
+           </Button>
+         </SettingsListItem>
+       </SettingsSection>
 
       {showAgentSettings && (
         <SettingsSection

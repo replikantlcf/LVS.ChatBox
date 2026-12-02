@@ -1508,6 +1508,8 @@
 "Allow only local and allow-listed hosts.": "Yalnızca yerel ve izinli ana bilgisayarları kabul et.",
 "Allowed hosts": "İzin verilen ana bilgisayarlar",
 "Local-only mode": "Yerel yalnızca mod",
+"Reset to local profile": "Yerel profile sıfırla",
+"Local profile applied: local-only mode on, auto-update off.": "Yerel profil uygulandı: yalnızca yerel mod açık, otomatik güncelleme kapalı.",
 "Too long (max {{max}} characters).": "Çok uzun (en fazla {{max}} karakter).",
 "Edit fact": "Gerçeği düzenle",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} chars · {{pinned}} pinned",

@@ -1508,6 +1508,8 @@
 "Allow only local and allow-listed hosts.": "السماح بالمضيفين المحليين والمسموحين فقط.",
 "Allowed hosts": "المضيفون المسموحون",
 "Local-only mode": "وضع محلي فقط",
+"Reset to local profile": "إعادة التعيين إلى الملف الشخصي المحلي",
+"Local profile applied: local-only mode on, auto-update off.": "تم تطبيق الملف الشخصي المحلي: وضع محلي فقط مفعّل، التحديث التلقائي معطّل.",
 "Too long (max {{max}} characters).": "طويل جدًا (بحد أقصى {{max}} حرفًا).",
 "Edit fact": "تحرير الحقيقة",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} chars · {{pinned}} pinned",

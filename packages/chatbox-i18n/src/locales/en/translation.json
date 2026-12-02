@@ -1512,6 +1512,8 @@
 "Allow only local and allow-listed hosts.": "Allow only local and allow-listed hosts.",
 "Allowed hosts": "Allowed hosts",
 "Local-only mode": "Local-only mode",
+"Reset to local profile": "Reset to local profile",
+"Local profile applied: local-only mode on, auto-update off.": "Local profile applied: local-only mode on, auto-update off.",
 "Too long (max {{max}} characters).": "Too long (max {{max}} characters).",
 "Edit fact": "Edit fact",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} chars · {{pinned}} pinned",

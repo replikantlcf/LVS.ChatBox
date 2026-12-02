@@ -1508,6 +1508,8 @@
 "Allow only local and allow-listed hosts.": "Разрешать только локальные и разрешённые хосты.",
 "Allowed hosts": "Разрешённые хосты",
 "Local-only mode": "Только локальный режим",
+"Reset to local profile": "Сбросить в локальный профиль",
+"Local profile applied: local-only mode on, auto-update off.": "Локальный профиль применён: local-only включён, автообновление выключено.",
 "Too long (max {{max}} characters).": "Слишком длинно (макс. {{max}} символов).",
 "Edit fact": "Изменить факт",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} симв. · закреплено: {{pinned}}",

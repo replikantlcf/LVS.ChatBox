@@ -1508,6 +1508,8 @@
 "Allow only local and allow-listed hosts.": "ローカルおよび許可リストのホストのみ許可します。",
 "Allowed hosts": "許可されたホスト",
 "Local-only mode": "ローカル専用モード",
+"Reset to local profile": "ローカルプロファイルにリセット",
+"Local profile applied: local-only mode on, auto-update off.": "ローカルプロファイルを適用しました：ローカル専用モード有効、自動更新無効。",
 "Too long (max {{max}} characters).": "長すぎます（最大 {{max}} 文字）。",
 "Edit fact": "事実を編集",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} chars · {{pinned}} pinned",

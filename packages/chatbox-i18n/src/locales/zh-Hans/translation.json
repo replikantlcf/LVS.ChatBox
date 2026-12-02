@@ -1512,6 +1512,8 @@
 "Allow only local and allow-listed hosts.": "仅允许本地和允许列表中的主机。",
 "Allowed hosts": "允许的主机",
 "Local-only mode": "仅本地模式",
+"Reset to local profile": "重置为本地配置",
+"Local profile applied: local-only mode on, auto-update off.": "已应用本地配置：仅本地模式开启，自动更新关闭。",
 "Too long (max {{max}} characters).": "太长了（最多 {{max}} 个字符）。",
 "Edit fact": "编辑事实",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} chars · {{pinned}} pinned",

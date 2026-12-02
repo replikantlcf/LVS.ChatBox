@@ -1508,6 +1508,8 @@
 "Allow only local and allow-listed hosts.": "僅允許本地和允許列表中的主機。",
 "Allowed hosts": "允許的主機",
 "Local-only mode": "僅本地模式",
+"Reset to local profile": "重設為本地設定",
+"Local profile applied: local-only mode on, auto-update off.": "已套用本地設定：僅本地模式開啟，自動更新關閉。",
 "Too long (max {{max}} characters).": "太長了（最多 {{max}} 個字符）。",
 "Edit fact": "編輯事實",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} chars · {{pinned}} pinned",

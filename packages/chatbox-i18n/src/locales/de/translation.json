@@ -1508,6 +1508,8 @@
 "Allow only local and allow-listed hosts.": "Nur lokale und erlaubte Hosts zulassen.",
 "Allowed hosts": "Erlaubte Hosts",
 "Local-only mode": "Nur-Modus lokal",
+"Reset to local profile": "Auf lokales Profil zurücksetzen",
+"Local profile applied: local-only mode on, auto-update off.": "Lokales Profil angewendet: Nur-lokal-Modus an, Auto-Update aus.",
 "Too long (max {{max}} characters).": "Zu lang (max. {{max}} Zeichen).",
 "Edit fact": "Fact bearbeiten",
   "{{used}} / {{budget}} chars · {{pinned}} pinned": "{{used}} / {{budget}} chars · {{pinned}} pinned",
