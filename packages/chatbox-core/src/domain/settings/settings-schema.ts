@@ -623,12 +623,14 @@ export const SettingsSchema = GlobalSessionSettingsSchema.extend({
   // Opaque version of effective Global Memory state. Sessions compare it lazily
   // at generation time so an off-on round trip still refreshes memory.
   memoryStateToken: z.string().max(MEMORY_STATE_TOKEN_MAX_CHARS).optional().catch(undefined),
+  // User-tunable memory limits. Undefined falls back to the built-in constants.
+  memoryEntryMaxChars: z.number().int().min(100).max(10_000).optional().catch(undefined),
+  memoryPromptMaxChars: z.number().int().min(1_000).max(100_000).optional().catch(undefined),
 
   extension: ExtensionSettingsSchema,
   mcp: MCPSettingsSchema,
   mobileSkillPreferences: z
     .object({
-      'chatbox-product-info': z.boolean().optional(),
       documents: z.boolean().optional(),
       spreadsheets: z.boolean().optional(),
       presentations: z.boolean().optional(),

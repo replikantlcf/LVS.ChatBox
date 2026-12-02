@@ -409,7 +409,7 @@ describe('ClientNotificationWindow', () => {
       body_markdown: [
         `[safe link](${safeUrl})`,
         '[unsafe link](javascript:alert(1))',
-        '![release](https://assets.chatboxai.app/notifications/release.png)',
+        '![release](http://127.0.0.1/notifications/release.png)',
         '![local preview](http://127.0.0.1:8003/notifications/local-qa-preview.png)',
         '![third party](https://example.com/tracker.png)',
         '<script>alert(1)</script>',
@@ -472,7 +472,7 @@ describe('ClientNotificationWindow', () => {
     'sizes the cover and falls back to the bundled image on failure (narrow: %s)',
     async (narrow) => {
       mockMedia({ narrow })
-      const cover = 'https://assets.chatboxai.app/notifications/cover.png'
+      const cover = 'http://127.0.0.1/notifications/cover.png'
       render(
         <ClientNotificationWindow
           dependencies={createDependencies({
@@ -532,7 +532,7 @@ describe('ClientNotificationWindow', () => {
     }
   )
 
-  it.each([undefined, 'https://assets.chatboxai.app/notifications/custom.png'])(
+  it.each([undefined, 'http://127.0.0.1/notifications/custom.png'])(
     'follows the application theme without overriding custom cover %s or repeating impressions',
     async (cover_image_url) => {
       const dependencies = createDependencies({

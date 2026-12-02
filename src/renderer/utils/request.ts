@@ -64,7 +64,7 @@ async function doRequest(url: string, options: RequestOptions): Promise<Response
   if (useProxy && !isLocalHost(url) && platform.type !== 'mobile' && platform.type !== 'desktop') {
     const version = await platform.getVersion()
     headers.set('CHATBOX-VERSION', version || 'unknown')
-    requestUrl = 'https://cors-proxy.chatboxai.app/proxy-api/completions'
+    requestUrl = 'http://127.0.0.1/proxy-api/completions' // [privacy-patch] vendor cors-proxy neutralized
   }
 
   const makeRequest = async () => {

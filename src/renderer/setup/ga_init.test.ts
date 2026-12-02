@@ -36,7 +36,10 @@ vi.mock('@/stores/settingsStore', () => ({
   },
 }))
 
-const disableKey = 'ga-disable-G-B365F44W6E'
+import { GOOGLE_ANALYTICS_MEASUREMENT_ID } from '@shared/analytics'
+
+// [privacy-patch] measurement id is neutralized; keep the key derivation in sync
+const disableKey = `ga-disable-${GOOGLE_ANALYTICS_MEASUREMENT_ID}`
 
 describe('Google Analytics initialization', () => {
   beforeEach(() => {

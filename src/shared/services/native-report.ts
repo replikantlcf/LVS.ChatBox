@@ -4,7 +4,7 @@
  * `packages/remote.ts` which injects its `afetch` and Chatbox headers.
  */
 
-const CHATBOX_DEFAULT_ORIGIN = 'https://api.chatboxai.app'
+const CHATBOX_DEFAULT_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
 
 export interface ReportNativeContentOptions {
   id: string

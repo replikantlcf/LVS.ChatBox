@@ -7,7 +7,7 @@ export interface BuildinMCPServerConfig {
   url: string
 }
 
-const BUILTIN_MCP_BASE_URL = 'https://mcp.chatboxai.app'
+const BUILTIN_MCP_BASE_URL = 'http://127.0.0.1' // [privacy-patch] vendor MCP egress neutralized
 
 export const BUILTIN_MCP_SERVERS: BuildinMCPServerConfig[] = [
   {

@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next'
 import PopoverConfirm from '@/components/common/PopoverConfirm'
 import { SettingsListItem, SettingsSection } from '@/components/settings/SettingsLayout'
 import { useCopilotMemory, useMyCopilots } from '@/hooks/useCopilots'
-import { clearCopilotMemories, deleteCopilotMemory, listAllCopilotMemories } from '@/stores/agentPersonaStore'
+import {
+  clearCopilotMemories,
+  copilotMemoryEpoch,
+  deleteCopilotMemory,
+  listAllCopilotMemories,
+  setMemoryPinnedForScope,
+} from '@/stores/agentPersonaStore'
 import { MemoryEntryItem } from './MemoryEntryItem'
 
 interface CopilotMemoryGroup {
@@ -68,6 +74,20 @@ export function CopilotMemoriesSection() {
     setRecord((current) => ({ ...current, [copilotId]: [] }))
   }, [])
 
+  const handleTogglePin = useCallback(async (copilotId: string, entry: MemoryEntry) => {
+    await setMemoryPinnedForScope(
+      { type: 'copilot', copilotId, epoch: copilotMemoryEpoch(copilotId) },
+      entry.id,
+      !entry.pinned
+    )
+    setRecord((current) => ({
+      ...current,
+      [copilotId]: (current?.[copilotId] ?? []).map((item) =>
+        item.id === entry.id ? { ...item, pinned: !entry.pinned } : item
+      ),
+    }))
+  }, [])
+
   if (record === null) {
     return (
       <Flex justify="center" py="sm">
@@ -106,13 +126,21 @@ export function CopilotMemoriesSection() {
               </Button>
             </PopoverConfirm>
           </SettingsListItem>
-          {group.entries.map((entry) => (
-            <MemoryEntryItem
-              key={entry.id}
-              entry={entry}
-              onDelete={() => void handleDelete(group.copilotId, entry.id)}
-            />
-          ))}
+          {[...group.entries]
+            .sort((a, b) => {
+              const ap = a.pinned ? 1 : 0
+              const bp = b.pinned ? 1 : 0
+              if (ap !== bp) return bp - ap
+              return b.createdAt - a.createdAt
+            })
+            .map((entry) => (
+              <MemoryEntryItem
+                key={entry.id}
+                entry={entry}
+                onDelete={() => void handleDelete(group.copilotId, entry.id)}
+                onTogglePin={() => void handleTogglePin(group.copilotId, entry)}
+              />
+            ))}
         </Fragment>
       ))}
     </SettingsSection>

@@ -65,11 +65,6 @@ describe.each([true, false])('image replay native=%s', (native) => {
     expect(countImages(boundToolResultImages([...bounded, { role: 'assistant', content: 'Inspected.' }], 5))).toBe(5)
   })
 
-  it('keeps pending browser screenshot pixels like view_image', () => {
-    const input = [...batch(native, 'old', 8, 'browser'), ...batch(native, 'new', 8, 'browser')]
-    expect(countImages(boundToolResultImages(input, 5))).toBe(13)
-  })
-
   it('does not count a steered user message as model consumption', () => {
     const input = [...batch(native, 'new', 8), { role: 'user' as const, content: 'Also check the captions.' }]
     expect(countImages(boundToolResultImages(input, 5))).toBe(8)

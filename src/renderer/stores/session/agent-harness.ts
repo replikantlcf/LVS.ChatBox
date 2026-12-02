@@ -377,7 +377,10 @@ export async function prepareAgentGenerationHarness(
     promptContextSnapshot.memories.length > 0
   ) {
     const memoryToolsAvailable = 'save_memory' in tools
-    instructions = `${buildMemoriesSection(promptContextSnapshot.memories, { includeToolGuidance: memoryToolsAvailable })}${instructions}`
+    instructions = `${buildMemoriesSection(promptContextSnapshot.memories, {
+      includeToolGuidance: memoryToolsAvailable,
+      promptMaxChars: globalSettings.memoryPromptMaxChars,
+    })}${instructions}`
   }
 
   // Conversation-start anchor shared by the frozen system-prompt line and the

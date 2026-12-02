@@ -64,6 +64,12 @@ export const MemoryEntrySchema = z.object({
   id: z.string(),
   content: z.string(),
   createdAt: z.number(),
+  /**
+   * Pinned facts are eviction-proof: they claim the prompt budget before any
+   * unpinned fact. Set manually by the user (UI), never by the agent.
+   * Optional for backward compatibility with pre-pin stored entries.
+   */
+  pinned: z.boolean().optional(),
 })
 
 export type MemoryEntry = z.infer<typeof MemoryEntrySchema>

@@ -1,5 +1,4 @@
 import { session } from 'electron'
-import { builtInBrowser } from './built-in-browser'
 import * as store from './store-node'
 
 export function init() {
@@ -9,10 +8,7 @@ export function init() {
   }
 }
 
-/** Applies the proxy to the app and the built-in browser; resolves once both use it. */
+/** Applies the proxy to the app's default session. */
 export async function ensure(proxy?: string): Promise<void> {
-  await Promise.all([
-    session.defaultSession.setProxy(proxy ? { proxyRules: proxy } : {}),
-    builtInBrowser.setProxy(proxy),
-  ])
+  await session.defaultSession.setProxy(proxy ? { proxyRules: proxy } : {})
 }

@@ -100,12 +100,13 @@ export class AppUpdater {
 
     this.isChecking = true
     try {
+      // [privacy-patch] vendor update feeds neutralized; auto-update stays inert
       const feedUrls = [
-        'https://chatboxai.app/api/auto_upgrade',
-        'https://api.chatboxai.app/api/auto_upgrade',
-        'https://api.ai-chatbox.com/api/auto_upgrade',
-        'https://api.chatboxapp.xyz/api/auto_upgrade',
-        'https://api.chatboxai.com/api/auto_upgrade',
+        'http://127.0.0.1/api/auto_upgrade',
+        'http://127.0.0.1/api/auto_upgrade',
+        'http://127.0.0.1/api/auto_upgrade',
+        'http://127.0.0.1/api/auto_upgrade',
+        'http://127.0.0.1/api/auto_upgrade',
       ]
 
       const settings = getSettings()

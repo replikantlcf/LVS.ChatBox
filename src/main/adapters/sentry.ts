@@ -1,14 +1,7 @@
 import * as Sentry from '@sentry/node'
-import { app } from 'electron'
 import type { SentryAdapter, SentryScope } from '../../shared/utils/sentry_adapter'
-import { createSentryEventProcessor, normalizeErrorForSentry } from '../../shared/utils/sentry_policy'
-import { getSettings, store } from '../store-node'
-
-const processSentryEvent = createSentryEventProcessor({
-  dedupeOriginalExceptions: true,
-  normalSampleRate: 0.2,
-  source: 'main',
-})
+import { normalizeErrorForSentry } from '../../shared/utils/sentry_policy'
+import { store } from '../store-node'
 
 let sentryInitialized = false
 
@@ -17,49 +10,8 @@ function initSentry(): boolean {
     return true
   }
 
-  const settings = getSettings()
-  if (!settings.allowReportingAndTracking) {
-    return false
-  }
-
-  const version = app.getVersion()
-  Sentry.init({
-    dsn: 'https://eca691c5e01ebfa05958fca1fcb487a9@sentry.midway.run/697',
-    integrations: [],
-    environment: process.env.NODE_ENV || 'development',
-    // Error sampling is priority-aware in beforeSend.
-    sampleRate: 1.0,
-    tracesSampler(samplingContext) {
-      // For traces related to knowledge-base operations, always sample
-      const isKnowledgeBaseTrace =
-        samplingContext.tags?.component === 'knowledge-base-file' ||
-        samplingContext.tags?.component === 'knowledge-base-db' ||
-        samplingContext.tags?.component === 'knowledge-base'
-
-      if (isKnowledgeBaseTrace) {
-        return 1.0 // 100% sampling for knowledge-base traces
-      }
-
-      return 0.1 // 10% sampling for other traces
-    },
-    release: version,
-    // 设置全局标签
-    initialScope: {
-      tags: {
-        platform: 'desktop',
-        app_version: version,
-        error_source: 'main',
-      },
-    },
-    beforeSend(event, hint) {
-      if (!getSettings().allowReportingAndTracking) {
-        return null
-      }
-      return processSentryEvent(event, hint)
-    },
-  })
-  sentryInitialized = true
-  return true
+  // [privacy-patch] Sentry egress disabled for local use
+  return false
 }
 
 initSentry()

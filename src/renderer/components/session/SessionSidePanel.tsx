@@ -1,9 +1,8 @@
 import { resolveSessionMode } from '@chatbox/core/session/mode-policy'
 import { Loader, Text } from '@mantine/core'
-import { AutomationAdjacentAttr, TestId } from '@shared/automation/testids'
-import { BUILT_IN_BROWSER_MAX_TABS, type BuiltInBrowserTabs } from '@shared/built-in-browser'
+import { TestId } from '@shared/automation/testids'
 import type { SessionHeader } from '@shared/types'
-import { IconAdjustmentsHorizontal, IconHistory, IconPlus, type IconProps, IconWorld, IconX } from '@tabler/icons-react'
+import { IconAdjustmentsHorizontal, IconHistory, type IconProps, IconX } from '@tabler/icons-react'
 import clsx from 'clsx'
 import {
   type ElementType,
@@ -16,15 +15,12 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { rendererApplication } from '@/app/renderer-application'
-import { BuiltInBrowserView, useBuiltInBrowserTabs } from '@/components/chat/BuiltInBrowserPanel'
 import { ICON_SIZE, ICON_STROKE_WIDTH, IconButton } from '@/components/common/IconButton'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
 import { SettingsDensityProvider } from '@/components/settings/SettingsLayout'
 import { AppTooltip as Tooltip } from '@/components/ui/tooltip'
 import { GLASS_SURFACE_CLASS, GLASS_TINT_CLASS } from '@/lib/glass-surface'
-import type { BuiltInBrowser } from '@/platform/interfaces'
 import { useSessionAgentMode } from '@/stores/session/agent-mode'
-import * as toastActions from '@/stores/toastActions'
 import { DEFAULT_SESSION_PANEL, type SessionPanelTab, uiStore, useUIStore } from '@/stores/uiStore'
 import { SessionSettingsContent } from './SessionSettingsContent'
 import { applySessionEdit, type SessionEdit } from './session-edit'
@@ -32,10 +28,6 @@ import ThreadHistoryList from './ThreadHistoryList'
 
 export const SESSION_PANEL_MIN_WIDTH = 320
 
-function reportPanelError(error: unknown): undefined {
-  toastActions.add(error instanceof Error ? error.message : String(error))
-  return undefined
-}
 const SESSION_PANEL_MAX_RATIO = 0.7
 
 /**
@@ -93,7 +85,6 @@ function PanelTab({
   onSelect,
   onClose,
   testId,
-  browserTabId,
 }: {
   icon: ElementType<IconProps>
   label: string
@@ -103,7 +94,6 @@ function PanelTab({
   onSelect: () => void
   onClose?: () => void
   testId?: string
-  browserTabId?: string
 }) {
   const { t } = useTranslation()
   const tab = (
@@ -113,7 +103,6 @@ function PanelTab({
       aria-selected={active}
       aria-label={label}
       data-testid={testId}
-      {...(browserTabId ? { [AutomationAdjacentAttr.browserTabId]: browserTabId } : {})}
       data-active={active || undefined}
       onClick={onSelect}
       onKeyDown={(event) => {
@@ -195,80 +184,14 @@ function useResizeHandle(container: React.RefObject<HTMLElement>) {
 
 /**
  * Conversation side panel: pinned tools (conversation settings, thread history) on the left of
- * the tab strip and content tabs (the built-in browser's pages) after them. The panel pushes the
- * chat aside rather than covering it. A page the model starts reading opens the panel when it is
- * closed and otherwise waits in its tab with a status mark, without taking the user's tab away.
+ * the tab strip. The panel pushes the chat aside rather than covering it.
  */
-export function SessionSidePanel({
-  session,
-  builtInBrowser,
-}: {
-  session: SessionHeader
-  builtInBrowser?: BuiltInBrowser
-}) {
-  return builtInBrowser ? (
-    <BrowserBackedSessionPanel session={session} builtInBrowser={builtInBrowser} />
-  ) : (
-    <SessionPanelHost session={session} />
-  )
+export function SessionSidePanel({ session }: { session: SessionHeader }) {
+  return <SessionPanelHost session={session} />
 }
 
-function BrowserBackedSessionPanel({
-  session,
-  builtInBrowser,
-}: {
-  session: SessionHeader
-  builtInBrowser: BuiltInBrowser
-}) {
-  const browserTabs = useBuiltInBrowserTabs(builtInBrowser)
-  return <SessionPanelHost session={session} builtInBrowser={builtInBrowser} browserTabs={browserTabs} />
-}
-
-/**
- * Keeps the panel in step with the conversation's browser tabs: a tab that starts reading is
- * brought forward (or marked unseen), and a tab that closes leaves the panel.
- */
-export function useBrowserTabPanelSync(sessionId: string, browserTabs: BuiltInBrowserTabs | undefined) {
-  const readingKey = browserTabs?.tabs
-    .filter((tab) => tab.reading)
-    .map((tab) => tab.id)
-    .join(' ')
-  const tabsKey = browserTabs?.tabs.map((tab) => tab.id).join(' ')
-  const previousTabs = useRef<string[]>([])
-  const previousReading = useRef<string[]>([])
-
-  // Only a tab that starts reading is revealed; one still reading when another finishes is not.
-  useEffect(() => {
-    const reading = readingKey ? readingKey.split(' ') : []
-    for (const id of reading) {
-      if (!previousReading.current.includes(id)) uiStore.getState().revealSessionWebTab(sessionId, id)
-    }
-    previousReading.current = reading
-  }, [readingKey, sessionId])
-
-  // A tab closed by the user, by clearing browser data or by the main process leaves the panel.
-  useEffect(() => {
-    const current = tabsKey ? tabsKey.split(' ') : []
-    for (const [index, id] of previousTabs.current.entries()) {
-      if (current.includes(id)) continue
-      const neighbour = current[Math.min(index, current.length - 1)]
-      uiStore.getState().forgetSessionWebTab(sessionId, id, neighbour)
-    }
-    previousTabs.current = current
-  }, [tabsKey, sessionId])
-}
-
-function SessionPanelHost({
-  session,
-  builtInBrowser,
-  browserTabs,
-}: {
-  session: SessionHeader
-  builtInBrowser?: BuiltInBrowser
-  browserTabs?: BuiltInBrowserTabs
-}) {
+function SessionPanelHost({ session }: { session: SessionHeader }) {
   const open = useUIStore((s) => s.sessionPanels[session.id]?.open ?? false)
-  useBrowserTabPanelSync(session.id, browserTabs)
 
   useEffect(() => {
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -282,21 +205,13 @@ function SessionPanelHost({
   }, [session.id])
 
   if (!open) return null
-  return <OpenSessionPanel session={session} builtInBrowser={builtInBrowser} browserTabs={browserTabs} />
+  return <OpenSessionPanel session={session} />
 }
 
-/** Panel tab keys: the pinned tools, then `web:<browser tab id>` for each page. */
-type PanelTabKey = 'settings' | 'threads' | `web:${string}`
+/** Panel tab keys: the pinned tools. */
+type PanelTabKey = 'settings' | 'threads'
 
-function OpenSessionPanel({
-  session,
-  builtInBrowser,
-  browserTabs,
-}: {
-  session: SessionHeader
-  builtInBrowser?: BuiltInBrowser
-  browserTabs?: BuiltInBrowserTabs
-}) {
+function OpenSessionPanel({ session }: { session: SessionHeader }) {
   const { t } = useTranslation()
   const panel = useSessionPanel(session.id)
   const width = useUIStore((s) => s.sessionPanelWidth)
@@ -307,18 +222,10 @@ function OpenSessionPanel({
   const threadQuery = rendererApplication.sessionHooks.useSessionThreads(session.id)
   const onEdit = usePersistedSessionEdit(session)
   const showThreads = mode === 'chat' || threadQuery.threads.length > 1
-  const pages = builtInBrowser ? (browserTabs?.tabs ?? []) : []
 
-  const tabs: PanelTabKey[] = [
-    'settings',
-    ...(showThreads ? (['threads'] as const) : []),
-    ...pages.map((page) => `web:${page.id}` as const),
-  ]
-  const requested: PanelTabKey = panel.tab === 'web' ? `web:${panel.webTab ?? ''}` : panel.tab
-  // Until the first tab list arrives, a web tab the panel was on stays chosen instead of falling back.
-  const loadingPages = Boolean(builtInBrowser) && !browserTabs && panel.tab === 'web'
-  const activeTab: PanelTabKey = tabs.includes(requested) || loadingPages ? requested : 'settings'
-  const activePage = pages.find((page) => activeTab === `web:${page.id}`)
+  const tabs: PanelTabKey[] = ['settings', ...(showThreads ? (['threads'] as const) : [])]
+  const requested: PanelTabKey = panel.tab === 'web' ? 'settings' : panel.tab
+  const activeTab: PanelTabKey = tabs.includes(requested) ? requested : 'settings'
 
   useLayoutEffect(() => {
     const strip = tabStripRef.current
@@ -332,7 +239,7 @@ function OpenSessionPanel({
     const observer = new ResizeObserver(revealActiveTab)
     observer.observe(strip)
     return () => observer.disconnect()
-  }, [activeTab, activePage?.title, activePage?.url, pages.length])
+  }, [activeTab])
 
   useEffect(() => {
     const strip = tabStripRef.current
@@ -348,16 +255,7 @@ function OpenSessionPanel({
     return () => strip.removeEventListener('wheel', onWheel)
   }, [])
 
-  const show = (key: PanelTabKey) => {
-    if (key === 'settings' || key === 'threads') showSessionPanelTab(session.id, key)
-    else showSessionPanelTab(session.id, 'web', key.slice('web:'.length))
-  }
-
-  const openPage = async () => {
-    if (!builtInBrowser) return
-    const id = await builtInBrowser.openTab().catch(reportPanelError)
-    if (id) showSessionPanelTab(session.id, 'web', id)
-  }
+  const show = (key: PanelTabKey) => showSessionPanelTab(session.id, key)
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.ctrlKey && event.key === 'Tab') {
@@ -419,45 +317,10 @@ function OpenSessionPanel({
             testId={TestId.sessionPanel.tabThreads}
           />
         )}
-        {pages.length > 0 && <span className="mx-0.5 h-4 w-px shrink-0 bg-chatbox-border-primary" aria-hidden />}
         <div
           ref={tabStripRef}
           className="flex h-full min-w-0 flex-1 items-center gap-1 overflow-x-auto overflow-y-hidden [scrollbar-width:thin]"
-        >
-          {pages.map((page) => {
-            const key = `web:${page.id}` as const
-            const active = activeTab === key
-            return (
-              <PanelTab
-                key={page.id}
-                icon={IconWorld}
-                label={page.title || page.url || t('New tab')}
-                active={active}
-                status={
-                  page.reading || (!active && page.loading)
-                    ? 'loading'
-                    : panel.unseenWebTabs.includes(page.id)
-                      ? 'unseen'
-                      : undefined
-                }
-                onSelect={() => show(key)}
-                onClose={() => void builtInBrowser?.closeTab(page.id).catch(reportPanelError)}
-                testId={TestId.sessionPanel.tabWeb}
-                browserTabId={page.id}
-              />
-            )
-          })}
-        </div>
-        {builtInBrowser && pages.length < BUILT_IN_BROWSER_MAX_TABS && (
-          <IconButton
-            icon={IconPlus}
-            iconSize={ICON_SIZE.inline}
-            className="shrink-0"
-            aria-label={t('New tab')}
-            data-testid={TestId.sessionPanel.newWebTab}
-            onClick={() => void openPage()}
-          />
-        )}
+        />
         <IconButton
           icon={IconX}
           iconSize={ICON_SIZE.inline}
@@ -467,21 +330,15 @@ function OpenSessionPanel({
           onClick={() => closeSessionPanel(session.id)}
         />
       </div>
-      {activePage && builtInBrowser ? (
-        <BuiltInBrowserView key={activePage.id} builtInBrowser={builtInBrowser} tab={activePage} />
-      ) : loadingPages ? (
-        <div className="min-h-0 flex-1" role="tabpanel" />
-      ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3" role="tabpanel">
-          {activeTab === 'threads' ? (
-            <ThreadHistoryList session={session} />
-          ) : (
-            <SettingsDensityProvider density="compact">
-              <SessionSettingsContent session={session} mode={mode} onEdit={onEdit} />
-            </SettingsDensityProvider>
-          )}
-        </div>
-      )}
+      <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3" role="tabpanel">
+        {activeTab === 'threads' ? (
+          <ThreadHistoryList session={session} />
+        ) : (
+          <SettingsDensityProvider density="compact">
+            <SessionSettingsContent session={session} mode={mode} onEdit={onEdit} />
+          </SettingsDensityProvider>
+        )}
+      </div>
     </aside>
   )
 }

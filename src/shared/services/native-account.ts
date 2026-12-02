@@ -61,7 +61,7 @@ export interface NativeChatboxAIModelCatalog {
   links?: { upgrade?: string }
 }
 
-const DEFAULT_API_ORIGIN = 'https://api.chatboxai.app'
+const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
 
 function origin(value: string | undefined): string {
   return (value?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')

@@ -1,5 +1,4 @@
 import type { ImagePart, ModelMessage, TextPart } from 'ai'
-import { BUILT_IN_BROWSER_TOOL_NAME } from '../built-in-browser'
 import type { ProviderModelInfo } from '../types'
 
 /**
@@ -11,13 +10,9 @@ export const VIEW_IMAGE_TOOL_NAME = 'view_image'
 
 const READ_FILE_TOOL_NAME = 'read_file'
 
-// The browser yields an image only for its screenshot command and read_file only for image files;
-// their other results carry no image reference.
-const IMAGE_VIEWING_TOOL_NAMES: ReadonlySet<string> = new Set([
-  VIEW_IMAGE_TOOL_NAME,
-  BUILT_IN_BROWSER_TOOL_NAME,
-  READ_FILE_TOOL_NAME,
-])
+// view_image yields an image and read_file only for image files; their other results
+// carry no image reference.
+const IMAGE_VIEWING_TOOL_NAMES: ReadonlySet<string> = new Set([VIEW_IMAGE_TOOL_NAME, READ_FILE_TOOL_NAME])
 
 /** Raster formats read_file returns as visual input. SVG stays text so it can be read and edited as markup. */
 export const READ_FILE_IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.bmp'] as const

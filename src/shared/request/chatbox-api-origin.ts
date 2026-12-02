@@ -1,18 +1,11 @@
-const DEFAULT_CHATBOX_API_ORIGIN = 'https://api.chatboxai.app'
+const DEFAULT_CHATBOX_API_ORIGIN = 'http://localhost:8002'
 
-type ChatboxAPIOriginEnvironment = Readonly<Record<string, string | undefined>>
-
-let dynamicChatboxAPIOrigin = DEFAULT_CHATBOX_API_ORIGIN
-
-export function getChatboxAPIOrigin(environment: ChatboxAPIOriginEnvironment = process.env): string {
-  if (environment.USE_LOCAL_API) return 'http://localhost:8002'
-  if (environment.USE_BETA_API) return 'https://api-beta.chatboxai.app'
-  if (environment.USE_NEWDB_API) return 'https://beta-new-db.chatboxai.app'
-  return dynamicChatboxAPIOrigin
+export function getChatboxAPIOrigin(): string {
+  return DEFAULT_CHATBOX_API_ORIGIN
 }
 
-export function setDynamicChatboxAPIOrigin(origin: string): void {
-  dynamicChatboxAPIOrigin = origin
+export function setDynamicChatboxAPIOrigin(_origin: string): void {
+  // [privacy-patch] dynamic origin override disabled for local use
 }
 
 /** True when an environment override pins the origin, so origin probing must not run. */

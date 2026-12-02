@@ -1,18 +1,15 @@
 import { isApprovalPauseReason } from '@chatbox/core/message-approval'
 import NiceModal from '@ebay/nice-modal-react'
 import { Alert, Box, Button, Code, Collapse, Group, Paper, Stack, Text, Tooltip, UnstyledButton } from '@mantine/core'
-import { BUILT_IN_BROWSER_TOOL_NAME, builtInBrowserCommandOf } from '@shared/built-in-browser'
 import { workExecutionFeedback } from '@shared/mobile-work/execution-feedback'
 import { ChatboxAIAPIError } from '@shared/models/errors'
 import { SANDBOX_EXEC_ERROR_CODES } from '@shared/sandbox-provider'
 import { getToolResultImageReference } from '@shared/tool-result-image'
 import { KNOWLEDGE_BASE_TOOL_NAME, knowledgeBaseCommandOf } from '@shared/tools/knowledge-base'
 import type { MessageToolCallPart } from '@shared/types'
-import { formatFileSize } from '@shared/utils'
 import { getWorkArtifacts } from '@shared/work-artifacts'
 import { stepNeedsUserAction } from '@shared/work-timeline'
 import {
-  IconBrowser,
   IconCheck,
   IconChevronDown,
   IconCircleXFilled,
@@ -28,14 +25,12 @@ import {
   IconFileSearch,
   IconFolderSearch,
   IconInfoCircle,
-  IconListSearch,
   IconLoader,
   IconPackage,
   IconPhoto,
   IconPlayerPlay,
   IconSparkles,
   IconTerminal,
-  IconUpload,
   IconWorld,
   IconWriting,
   IconX,
@@ -94,8 +89,6 @@ const APPROVAL_PAYLOAD_MAX_HEIGHT = 'min(240px, 35vh)'
 const WRAPPABLE_TEXT_STYLE = { overflowWrap: 'anywhere' } as const
 const PREFORMATTED_OVERFLOW_STYLE = { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } as const
 const PRELINE_OVERFLOW_STYLE = { whiteSpace: 'pre-line', lineHeight: 1.5, overflowWrap: 'anywhere' } as const
-/** A page snapshot is an outline whose indentation shows what contains what. */
-const OUTLINE_OVERFLOW_STYLE = { ...PRELINE_OVERFLOW_STYLE, whiteSpace: 'pre-wrap' } as const
 const GIT_BASH_DOWNLOAD_URL = 'https://git-scm.com/downloads/win'
 const WSL_INSTALL_URL = 'https://learn.microsoft.com/windows/wsl/install'
 
@@ -265,39 +258,15 @@ const toolIconMap: Record<string, React.ElementType> = {
   view_image: IconPhoto,
 }
 
-const browserCommandIconMap = {
-  read: IconBrowser,
-  snapshot: IconListSearch,
-  run: IconCode,
-  upload: IconUpload,
-  screenshot: IconPhoto,
-}
-
 const knowledgeBaseCommandIconMap = { search: IconDatabase, read: IconFile, list: IconFileSearch }
 
 const getToolIcon = (toolName: string, args?: unknown) =>
-  toolName === BUILT_IN_BROWSER_TOOL_NAME
-    ? browserCommandIconMap[builtInBrowserCommandOf(args) ?? 'read']
-    : toolName === KNOWLEDGE_BASE_TOOL_NAME
-      ? knowledgeBaseCommandIconMap[knowledgeBaseCommandOf(args) ?? 'search']
-      : toolIconMap[toolName] || IconCode
+  toolName === KNOWLEDGE_BASE_TOOL_NAME
+    ? knowledgeBaseCommandIconMap[knowledgeBaseCommandOf(args) ?? 'search']
+    : toolIconMap[toolName] || IconCode
 
-const pageTextStyle = (part: MessageToolCallPart) =>
-  part.toolName === BUILT_IN_BROWSER_TOOL_NAME && builtInBrowserCommandOf(part.args) === 'snapshot'
-    ? OUTLINE_OVERFLOW_STYLE
-    : PRELINE_OVERFLOW_STYLE
-
-/**
- * parse_link and the browser's read and snapshot commands return a page as text. A snapshot that
- * failed returns its error as a result, which the general view shows.
- */
-const isPageReadPart = (part: MessageToolCallPart) => {
-  if (part.toolName === 'parse_link') return true
-  if (part.toolName !== BUILT_IN_BROWSER_TOOL_NAME) return false
-  const command = builtInBrowserCommandOf(part.args)
-  if (command === 'snapshot') return !getFirstStringValue(part.result, ['error'])
-  return command === 'read'
-}
+/** parse_link returns a page as text. */
+const isPageReadPart = (part: MessageToolCallPart) => part.toolName === 'parse_link'
 
 // ─── Pill Header (shared) ───────────────────────────────────────────
 
@@ -661,7 +630,7 @@ const ParseLinkUI: FC<{ part: MessageToolCallPart }> = ({ part }) => {
           {isError ? (
             <ToolCallErrorDetails part={part} />
           ) : (
-            <Text size="sm" c="chatbox-tertiary" style={pageTextStyle(part)}>
+            <Text size="sm" c="chatbox-tertiary" style={PRELINE_OVERFLOW_STYLE}>
               {content}
             </Text>
           )}
@@ -688,7 +657,7 @@ const ParseLinkDetails: FC<{ part: MessageToolCallPart }> = ({ part }) => {
         <ToolCallErrorDetails part={part} />
       ) : (
         content && (
-          <Text size="sm" c="chatbox-tertiary" style={pageTextStyle(part)}>
+          <Text size="sm" c="chatbox-tertiary" style={PRELINE_OVERFLOW_STYLE}>
             {content}
           </Text>
         )
@@ -895,7 +864,6 @@ const DesktopCreateDownloadUI: FC<{ part: MessageToolCallPart } & ToolCallAction
           await NiceModal.show('artifact-preview', {
             htmlCode: '',
             previewUrl: preview.url,
-            sandboxPath: filePath,
             sessionId,
             uniqueId: messageId ? `${messageId}-tool-${part.toolCallId}` : undefined,
           })
@@ -1294,29 +1262,6 @@ function getFirstStringValue(source: unknown, keys: string[]): string | undefine
   return undefined
 }
 
-/** The site an upload went to and the name and size of each file, or the requested files before it ran. */
-function getBrowserUploadSummary(part: MessageToolCallPart): string | undefined {
-  const result = part.result as { site?: unknown; files?: unknown } | undefined
-  const handed = Array.isArray(result?.files)
-    ? result.files.flatMap((file: { name?: unknown; size?: unknown }) =>
-        typeof file?.name === 'string' && typeof file.size === 'number'
-          ? [`${file.name} (${formatFileSize(file.size)})`]
-          : []
-      )
-    : []
-  if (handed.length) {
-    const site = typeof result?.site === 'string' ? result.site : undefined
-    return [site, handed.join(', ')].filter(Boolean).join(' · ')
-  }
-  const requested = (part.args as { files?: unknown } | undefined)?.files
-  return Array.isArray(requested)
-    ? requested
-        .filter((file): file is string => typeof file === 'string')
-        .map((file) => getLocalFileName(file))
-        .join(', ') || undefined
-    : undefined
-}
-
 function truncateSummary(value: string, maxLength = 56): string {
   return value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value
 }
@@ -1611,11 +1556,9 @@ const TimelineToolCallStepContent: FC<TimelineToolCallStepProps & { commandResul
         ? getFirstStringValue(part.args, ['code'])
         : part.toolName === 'create_download'
           ? getFirstStringValue(part.result, ['file_path']) || getFirstStringValue(part.args, ['file_path'])
-          : part.toolName === BUILT_IN_BROWSER_TOOL_NAME && builtInBrowserCommandOf(part.args) === 'upload'
-            ? getBrowserUploadSummary(part)
-            : part.toolName === 'parse_link' || part.toolName === BUILT_IN_BROWSER_TOOL_NAME
-              ? getFirstStringValue(part.args, ['url']) || getFirstStringValue(part.result, ['title', 'url'])
-              : part.toolName === KNOWLEDGE_BASE_TOOL_NAME
+           : part.toolName === 'parse_link'
+             ? getFirstStringValue(part.args, ['url']) || getFirstStringValue(part.result, ['title', 'url'])
+             : part.toolName === KNOWLEDGE_BASE_TOOL_NAME
                 ? getFirstStringValue(part.args, ['query']) || getFirstStringValue(part.result, ['filename'])
                 : getFirstStringValue(part.args, [
                     'path',

@@ -44,7 +44,7 @@ describe('getNextClientNotification', () => {
       ).resolves.toEqual(response.data)
 
       expect(ofetchMock).toHaveBeenCalledWith(
-        'https://api.chatboxai.app/api/client_notifications/next',
+        'http://localhost:8002/api/client_notifications/next',
         expect.objectContaining({
           body: {
             locale: 'zh-Hant',

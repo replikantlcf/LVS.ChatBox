@@ -96,7 +96,7 @@ describe('provider API request routing', () => {
     await apiRequest.get('https://provider.example/v1/models', {}, { useProxy: true, retry: 0 })
 
     expect(rendererFetch).toHaveBeenCalledWith(
-      'https://cors-proxy.chatboxai.app/proxy-api/completions',
+      'http://127.0.0.1/proxy-api/completions', // [privacy-patch] vendor cors-proxy neutralized
       expect.objectContaining({ method: 'GET' })
     )
     const headers = rendererFetch.mock.calls[0][1].headers as Headers

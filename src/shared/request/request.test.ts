@@ -19,7 +19,7 @@ describe('createAfetch', () => {
     vi.stubGlobal('fetch', fetchMock)
 
     const afetch = createAfetch(platformInfo)
-    const url = 'https://api.chatboxai.app/gateway/openai/v1/chat/completions'
+    const url = 'http://localhost:8002/gateway/openai/v1/chat/completions'
 
     await afetch(url, {
       headers: {
@@ -62,7 +62,7 @@ describe('createAfetch', () => {
     const afetch = createAfetch(platformInfo)
 
     await expect(
-      afetch('https://api.chatboxai.app/gateway/openai/v1/chat/completions', {}, { parseChatboxRemoteError: true })
+      afetch('http://localhost:8002/gateway/openai/v1/chat/completions', {}, { parseChatboxRemoteError: true })
     ).rejects.toMatchObject({
       code: clientCode,
       requestId: 'req-from-body',
@@ -83,7 +83,7 @@ describe('createAfetch', () => {
     const afetch = createAfetch(platformInfo)
 
     await expect(
-      afetch('https://api.chatboxai.app/gateway/openai/v1/chat/completions', {}, { parseChatboxRemoteError: true })
+      afetch('http://localhost:8002/gateway/openai/v1/chat/completions', {}, { parseChatboxRemoteError: true })
     ).rejects.toMatchObject({
       code: 10001,
       statusCode: 500,
@@ -236,7 +236,7 @@ describe('image points balance error', () => {
       : createAfetch(platformInfo, fetchMock)
     await expect(
       afetch(
-        'https://api.chatboxai.app/api/images/async_generations',
+        'http://localhost:8002/api/images/async_generations',
         { method: 'POST' },
         { retry: 2, parseChatboxRemoteError: true }
       )

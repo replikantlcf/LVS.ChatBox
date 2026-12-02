@@ -16,7 +16,7 @@ export interface NativeDocumentParserFile {
   upload(url: string): Promise<void>
 }
 
-const DEFAULT_API_ORIGIN = 'https://api.chatboxai.app'
+const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
 
 function resolveOrigin(value: string | undefined): string {
   return (value?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')

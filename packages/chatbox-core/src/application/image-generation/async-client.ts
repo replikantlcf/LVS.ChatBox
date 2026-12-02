@@ -43,7 +43,7 @@ export interface ImageGenerationAsyncClientOptions {
 
 /** Shared ChatboxAI protocol; the service owns polling and local cancellation. */
 export function createImageGenerationAsyncClient(options: ImageGenerationAsyncClientOptions) {
-  const origin = (options.apiOrigin ?? 'https://api.chatboxai.app').replace(/\/+$/, '')
+  const origin = (options.apiOrigin ?? 'http://localhost:8002').replace(/\/+$/, '')
   const headers = async () => ({
     ...(await options.getHeaders?.()),
     Authorization: `Bearer ${await options.getLicenseKey()}`,

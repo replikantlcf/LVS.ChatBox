@@ -16,12 +16,6 @@ import { languageNameMap } from '@/i18n/locales'
 import { mcpController } from '@/packages/mcp/controller'
 import { generateCommandExplanation } from '@/packages/model-calls/command-explanation'
 import { buildAgentMemoryTools, buildPausedAgentMemoryTools } from '@/packages/model-calls/toolsets/agent-memory'
-import { getBuiltInBrowserToolSet } from '@/packages/model-calls/toolsets/built-in-browser'
-import {
-  BUILT_IN_BROWSER_SKILL_DESCRIPTION,
-  BUILT_IN_BROWSER_SKILL_NAME,
-  builtInBrowserSkillBody,
-} from '@/packages/model-calls/toolsets/built-in-browser-skill'
 import { buildChatboxCliToolSet } from '@/packages/model-calls/toolsets/chatbox-cli'
 import { buildCodeExecutionTools } from '@/packages/model-calls/toolsets/code-execution'
 import { buildFileTools, fileToolSetDescription } from '@/packages/model-calls/toolsets/file'
@@ -33,7 +27,6 @@ import { remapPhantomHomePath } from '@/packages/model-calls/toolsets/sandbox-pa
 import { getToolSet as getSessionAttachmentRagToolSet } from '@/packages/model-calls/toolsets/session-attachment-rag'
 import {
   buildViewImageToolSet,
-  type ImageToolResults,
   isViewImageAvailable,
   withImageFileReading,
 } from '@/packages/model-calls/toolsets/view-image'
@@ -100,7 +93,7 @@ export interface BuildToolsOptions {
    * prompt assembly on the same view of memoryEnabled/language within one
    * request; falls back to the live store for callers without one.
    */
-  globalSettings?: Pick<Settings, 'memoryEnabled' | 'language'>
+  globalSettings?: Pick<Settings, 'memoryEnabled' | 'language' | 'memoryEntryMaxChars' | 'memoryPromptMaxChars'>
   /**
    * Frozen workspace-instructions text from the session's SessionPromptContextSnapshot.
    * When set (agent mode), it is used verbatim instead of re-reading AGENTS.md
@@ -387,14 +380,6 @@ In long conversations, earlier tool results may be compressed or summarized. Put
     : ''
   if (includeAgentTools) {
     instructions += options.workspaceInstructionsOverride ?? (await buildWorkspaceInstructions(userWorkingDirectories))
-    instructions += `
-## Git
-When you create a Git branch, prefix its name with \`chatbox/\` (for example \`chatbox/fix-login-retry\`).
-
-When you create a Git commit that includes code changes, append this exact trailer to the commit message:
-
-\`Co-authored-by: Chatbox <chatbox@chatboxai.com>\`
-`
   }
   if (sessionAttachmentRagToolSet) {
     instructions += sessionAttachmentRagToolSet.description
@@ -535,7 +520,6 @@ When you create a Git commit that includes code changes, append this exact trail
   // Image viewing: agent mode + vision. prepareStepMessages bounds replay for every
   // protocol; chat-completions style protocols also use it to inject real user image parts.
   let prepareStepMessages: BuildToolsResult['prepareStepMessages']
-  let imageResults: ImageToolResults | undefined
   const includeViewImageTool = includeAgentTools && model.isSupportVision() && isViewImageAvailable()
   if (includeViewImageTool) {
     const viewImageToolSet = buildViewImageToolSet({
@@ -547,27 +531,6 @@ When you create a Git commit that includes code changes, append this exact trail
     tools = { ...tools, ...viewImageToolSet.tools }
     if (tools.read_file) tools.read_file = withImageFileReading(tools.read_file, viewImageToolSet)
     prepareStepMessages = viewImageToolSet.injectImagesIntoStepMessages
-    imageResults = viewImageToolSet.imageResults
-  }
-
-  // The built-in browser is a Work Mode tool; only desktop platforms provide it. Its screenshot
-  // command needs the image results of a vision model.
-  const browserSessionId = options.sessionId ?? codeExecution?.sessionId
-  const builtInBrowserToolSet =
-    includeAgentTools && browserSessionId
-      ? getBuiltInBrowserToolSet(platform.builtInBrowser?.forSession(browserSessionId), {
-          hasParseLink: includeParseLinkTool,
-          imageResults,
-          fileAccess: {
-            sessionId: codeExecution?.sessionId,
-            provider: codeExecution?.provider,
-            userWorkingDirectories: options.sessionSettings?.workingDirectories,
-            fullAccess: commandApprovalMode === 'full_access',
-          },
-        })
-      : null
-  if (builtInBrowserToolSet) {
-    tools = { ...tools, ...builtInBrowserToolSet.tools }
   }
 
   if (includeAgentTools) {
@@ -585,15 +548,7 @@ When you create a Git commit that includes code changes, append this exact trail
   if (includeAgentTools) {
     const allSkills = await getDiscoveredSkills()
     const skillSettings = settingsStore.getState().getSettings().skills
-    const toolsetSkills = builtInBrowserToolSet
-      ? [
-          {
-            name: BUILT_IN_BROWSER_SKILL_NAME,
-            description: BUILT_IN_BROWSER_SKILL_DESCRIPTION,
-            body: builtInBrowserSkillBody({ screenshot: imageResults !== undefined }),
-          },
-        ]
-      : []
+    const toolsetSkills: { name: string; description: string; body: string }[] = []
     const enabledSkills = [
       ...allSkills.filter(
         (s) => skillSettings.enabledSkillNames.includes(s.name) && !toolsetSkills.some((skill) => skill.name === s.name)
@@ -612,14 +567,14 @@ When you create a Git commit that includes code changes, append this exact trail
       codeExecution !== undefined
     )
     tools.load_skill = buildLoadSkillTool(options, toolsetSkills)
-    if (enabledSkills.some((skill) => skill.name === 'chatbox-product-info')) {
-      const chatboxCliToolSet = buildChatboxCliToolSet({
-        sessionId: options.sessionId,
-        onUsed: options.onAgentModeActivated,
-      })
-      instructions += chatboxCliToolSet.description
-      tools = { ...tools, ...chatboxCliToolSet.tools }
-    }
+    // The virtual CLI is a standalone agent tool (account/settings/chats/image); it is
+    // no longer gated on the removed chatbox-product-info skill.
+    const chatboxCliToolSet = buildChatboxCliToolSet({
+      sessionId: options.sessionId,
+      onUsed: options.onAgentModeActivated,
+    })
+    instructions += chatboxCliToolSet.description
+    tools = { ...tools, ...chatboxCliToolSet.tools }
     if (legacyCommandTools) tools.user_exec = buildUserExecTool(options)
     if (codeExecution) {
       tools.install_skill = buildInstallSkillTool(options)
@@ -644,6 +599,7 @@ When you create a Git commit that includes code changes, append this exact trail
       : buildAgentMemoryTools({
           languageName: languageNameMap[globalSettingsForTools.language],
           scope: memoryScope,
+          entryMaxChars: globalSettingsForTools.memoryEntryMaxChars,
         })
     instructions += memoryToolSet.description
     tools = { ...tools, ...memoryToolSet.tools }

@@ -8,11 +8,9 @@ import { ofetch } from 'ofetch'
 import { z } from 'zod'
 import { getLogger } from '@/lib/utils'
 import { type ClaimedAgentModeReward, ClaimFreeAgentModeRewardResponseSchema } from '@/packages/agent-mode-reward'
-import { VibedropEmailRequiredError } from '@/packages/vibedrop-errors'
 import platform from '@/platform'
 import { authInfoStore } from '@/stores/authInfoStore'
 import { CHATBOX_BUILD_CHANNEL, USE_BETA_CHATBOX, USE_LOCAL_CHATBOX } from '@/variables'
-import { ApiError } from '../../shared/models/errors'
 import * as chatboxaiAPI from '../../shared/request/chatboxai_pool'
 import { createAfetch, createAuthenticatedAfetch, uploadFile } from '../../shared/request/request'
 import {
@@ -138,21 +136,9 @@ const getChatboxHeaders = async () => {
 
 // ========== 各个接口方法 ==========
 
-export async function checkNeedUpdate(version: string, os: string, config: Config, settings: Settings) {
-  type Response = {
-    need_update?: boolean
-  }
-  // const res = await ofetch<Response>(`${RELEASE_ORIGIN}/chatbox_need_update/${version}`, {
-  const res = await ofetch<Response>(`${getAPIOrigin()}/chatbox_need_update/${version}`, {
-    method: 'POST',
-    retry: 3,
-    body: {
-      uuid: config.uuid,
-      os: os,
-      allowReportingAndTracking: settings.allowReportingAndTracking ? 1 : 0,
-    },
-  })
-  return !!res.need_update
+export function checkNeedUpdate(_version: string, _os: string, _config: Config, _settings: Settings): Promise<boolean> {
+  // [privacy-patch] update-check phone-home disabled; no network call at all
+  return Promise.resolve(false)
 }
 
 // export async function getSponsorAd(): Promise<null | SponsorAd> {
@@ -209,17 +195,12 @@ export async function listCopilotsByCursor(
   return res
 }
 
-export async function recordCopilotUsage(params: {
+export function recordCopilotUsage(_params: {
   id: string
   action: 'create_session' | 'create_thread' | 'create_message' | 'use_copilot'
-}) {
-  await ofetch(`${getAPIOrigin()}/api/system_copilots/record_usage`, {
-    method: 'POST',
-    body: {
-      ...params,
-      device_id: (await platform.getConfig()).uuid,
-    },
-  })
+}): Promise<void> {
+  // [privacy-patch] copilot usage telemetry disabled for local use
+  return Promise.resolve()
 }
 
 export async function recordCopilotShare(detail: CopilotDetail) {
@@ -594,7 +575,7 @@ export async function parseUserLinkFree(params: { url: string }) {
     text: string
   }
   const afetch = await getAfetch()
-  const res = await afetch(`https://cors-proxy.chatboxai.app/api/fetch-webpage`, {
+  const res = await afetch(`http://127.0.0.1/api/fetch-webpage`, { // [privacy-patch] vendor cors-proxy neutralized
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -809,24 +790,9 @@ export async function getChatboxAIModelList(params: { licenseKey?: string; langu
   return data.data
 }
 
-export async function recordAdvancedModelListClick(params: { licenseKey: string; modelId?: string }) {
-  const afetch = await getAfetch()
-  await afetch(
-    `${getAPIOrigin()}/api/user/behavior_events/record`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...(await getChatboxHeaders()),
-      },
-      body: JSON.stringify({
-        event: 'advanced_model_list_clicked',
-        license_key: params.licenseKey,
-        metadata: params.modelId ? { model_id: params.modelId } : undefined,
-      }),
-    },
-    { parseChatboxRemoteError: true }
-  )
+export function recordAdvancedModelListClick(_params: { licenseKey: string; modelId?: string }): Promise<void> {
+  // [privacy-patch] behavior event telemetry disabled for local use
+  return Promise.resolve()
 }
 
 export async function reportContent(params: { id: string; type: string; details: string }) {
@@ -1108,45 +1074,6 @@ export async function getUserProfile() {
   )
   const json: Response = await res.json()
   return json.data
-}
-
-/**
- * Issue (or fetch the cached) VibeDrop publish key for the logged-in user.
- * chatbox-backend acts as a trusted VibeDrop partner: it derives the email from
- * the JWT and returns a key bound to that account. Throws
- * VibedropEmailRequiredError when the account has no email.
- */
-export async function issueVibedropKey(): Promise<{ vdKey: string; tier: string }> {
-  const afetch = await getAuthenticatedAfetch()
-  try {
-    const res = await afetch(
-      `${getAPIOrigin()}/api/vibedrop/issue-key`,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          ...(await getChatboxHeaders()),
-        },
-      },
-      // No retry: issue-key is a fast upsert; email_required is a deterministic
-      // 400 and retrying it just wastes a round-trip (afetch retries all non-2xx).
-      { retry: 0 }
-    )
-    const json: { vd_key: string; tier: string } = await res.json()
-    return { vdKey: json.vd_key, tier: json.tier }
-  } catch (e) {
-    if (e instanceof ApiError && e.responseBody) {
-      try {
-        const parsed = JSON.parse(e.responseBody)
-        if (parsed?.error?.code === 'email_required') {
-          throw new VibedropEmailRequiredError('email required')
-        }
-      } catch (parseErr) {
-        if (parseErr instanceof VibedropEmailRequiredError) throw parseErr
-      }
-    }
-    throw e
-  }
 }
 
 export interface UserLicense {

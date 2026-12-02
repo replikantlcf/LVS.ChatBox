@@ -2,7 +2,7 @@ import { Box } from '@mui/material'
 import type { MouseEvent } from 'react'
 import ReactMarkdown from 'react-markdown'
 
-const NOTIFICATION_ASSET_ORIGIN = 'https://assets.chatboxai.app'
+const NOTIFICATION_ASSET_ORIGIN = 'http://127.0.0.1'
 const NOTIFICATION_ASSET_PATH = '/notifications/'
 const LOCAL_NOTIFICATION_ASSET_ORIGINS = new Set(['http://127.0.0.1:8003', 'http://localhost:8003'])
 const ALLOWED_ELEMENTS = [

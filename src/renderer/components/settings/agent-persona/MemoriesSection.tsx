@@ -1,7 +1,7 @@
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core'
 import type { LocalMemoryCandidate } from '@shared/agent-persona/memory-import'
 import type { MemoryEntry } from '@shared/types/agent-persona'
-import { MEMORY_MAX_ENTRIES } from '@shared/types/agent-persona'
+import { MEMORY_MAX_ENTRIES, MEMORY_PROMPT_MAX_CHARS } from '@shared/types/agent-persona'
 import { IconRefresh } from '@tabler/icons-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,13 +13,24 @@ import {
   importMemories,
   listMemories,
   markLocalMemoryAutoScanCompleted,
+  setMemoryPinned,
 } from '@/stores/agentPersonaStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 import { add as addToast } from '@/stores/toastActions'
 import { MemoryEntryItem } from './MemoryEntryItem'
 import { MemoryImportReviewModal } from './MemoryImportReviewModal'
 
+/** Approximate the prompt budget the memories would occupy (mirrors buildMemoriesSection). */
+function estimateMemoryBudget(memories: MemoryEntry[]): number {
+  return memories.reduce(
+    (total, entry) => total + `- [${entry.id}]${entry.pinned ? ' (pinned)' : ''} ${entry.content}`.length + 1,
+    0
+  )
+}
+
 export function MemoriesSection() {
   const { t } = useTranslation()
+  const memoryPromptMaxChars = useSettingsStore((s) => s.memoryPromptMaxChars)
   const [memories, setMemories] = useState<MemoryEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [scanning, setScanning] = useState(false)
@@ -83,6 +94,14 @@ export function MemoriesSection() {
     [refresh]
   )
 
+  const handleTogglePin = useCallback(
+    async (entry: MemoryEntry) => {
+      await setMemoryPinned(entry.id, !entry.pinned)
+      await refresh()
+    },
+    [refresh]
+  )
+
   const handleImport = useCallback(async () => {
     const selected = candidates.filter((candidate) => selectedCandidateIds.includes(candidate.id))
     if (selected.length === 0) return
@@ -136,6 +155,15 @@ export function MemoriesSection() {
             <Badge size="sm" variant="light" color="chatbox-secondary">
               {memories.length}/{MEMORY_MAX_ENTRIES}
             </Badge>
+            {memories.length > 0 && (
+              <Text fz={12} c="chatbox-tertiary">
+                {t('{{used}} / {{budget}} chars · {{pinned}} pinned', {
+                  used: estimateMemoryBudget(memories),
+                  budget: memoryPromptMaxChars ?? MEMORY_PROMPT_MAX_CHARS,
+                  pinned: memories.filter((entry) => entry.pinned).length,
+                })}
+              </Text>
+            )}
             {platform.scanLocalAgentMemories && (
               <Button
                 size="compact-sm"
@@ -185,9 +213,21 @@ export function MemoriesSection() {
             </Text>
           </SettingsListItem>
         )}
-        {memories.map((entry) => (
-          <MemoryEntryItem key={entry.id} entry={entry} onDelete={() => void handleDelete(entry.id)} />
-        ))}
+        {[...memories]
+          .sort((a, b) => {
+            const ap = a.pinned ? 1 : 0
+            const bp = b.pinned ? 1 : 0
+            if (ap !== bp) return bp - ap
+            return b.createdAt - a.createdAt
+          })
+          .map((entry) => (
+            <MemoryEntryItem
+              key={entry.id}
+              entry={entry}
+              onDelete={() => void handleDelete(entry.id)}
+              onTogglePin={() => void handleTogglePin(entry)}
+            />
+          ))}
       </SettingsSection>
       <MemoryImportReviewModal
         opened={reviewOpened}

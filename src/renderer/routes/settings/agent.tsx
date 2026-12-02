@@ -1,7 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { NumberInput } from '@mantine/core'
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopilotMemoriesSection, MemoriesSection, SoulEditor } from '@/components/settings/agent-persona'
-import { SettingSwitchRow, SettingsListItem, SettingsPage, SettingsSection } from '@/components/settings/SettingsLayout'
+import { SettingRow, SettingSwitchRow, SettingsListItem, SettingsPage, SettingsSection } from '@/components/settings/SettingsLayout'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useUIStore } from '@/stores/uiStore'
 import { featureFlags } from '@/utils/feature-flags'
@@ -15,10 +17,14 @@ export function RouteComponent() {
   const smartSwitchingDefault = useUIStore((s) => s.agentModeSmartSwitchingDefault)
   const setAgentModeSmartSwitchingDefault = useUIStore((s) => s.setAgentModeSmartSwitchingDefault)
   const memoryEnabled = useSettingsStore((s) => s.memoryEnabled !== false)
+  const memoryEntryMaxChars = useSettingsStore((s) => s.memoryEntryMaxChars)
+  const memoryPromptMaxChars = useSettingsStore((s) => s.memoryPromptMaxChars)
   const setSettings = useSettingsStore((s) => s.setSettings)
   // Memory is global and platform-independent; Smart Switching and Soul only mean
   // something where agent mode runs, so the page narrows to memory elsewhere.
   const showAgentSettings = featureFlags.agentMode
+  const memoryEntryMaxCharsId = useId()
+  const memoryPromptMaxCharsId = useId()
 
   return (
     <SettingsPage
@@ -43,6 +49,47 @@ export function RouteComponent() {
           )}
           checked={memoryEnabled}
           onChange={(checked) => setSettings({ memoryEnabled: checked })}
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('Memory limits')}
+        description={t('Newer facts are kept first; oldest are dropped when the budget is exceeded. Pinned facts are exempt.')}
+      >
+        <SettingRow
+          id={memoryEntryMaxCharsId}
+          label={t('Max characters per fact')}
+          control={
+            <NumberInput
+              value={memoryEntryMaxChars}
+              onChange={(value) =>
+                setSettings({ memoryEntryMaxChars: typeof value === 'number' ? value : undefined })
+              }
+              min={100}
+              max={10_000}
+              step={50}
+              clampBehavior="strict"
+              style={{ width: 140 }}
+            />
+          }
+        />
+        <SettingRow
+          id={memoryPromptMaxCharsId}
+          label={t('Max characters injected into the prompt')}
+          control={
+            <NumberInput
+              value={memoryPromptMaxChars}
+              onChange={(value) =>
+                setSettings({ memoryPromptMaxChars: typeof value === 'number' ? value : undefined })
+              }
+              min={1_000}
+              max={100_000}
+              step={500}
+              thousandSeparator=","
+              clampBehavior="strict"
+              style={{ width: 160 }}
+            />
+          }
         />
       </SettingsSection>
 

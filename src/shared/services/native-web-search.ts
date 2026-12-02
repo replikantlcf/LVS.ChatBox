@@ -83,7 +83,7 @@ export interface NativeWebSearchOptions {
 }
 
 const TAVILY_DEFAULT_HOST = 'https://api.tavily.com'
-const CHATBOX_DEFAULT_ORIGIN = 'https://api.chatboxai.app'
+const CHATBOX_DEFAULT_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
 const DEFAULT_MAX_RESULTS = 8
 /** DeepSeek search accepts queries of at most 128 characters. */
 const DEEPSEEK_MAX_QUERY_LENGTH = 128

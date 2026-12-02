@@ -66,12 +66,21 @@ export interface MemoryStorageScope {
   reload(): Promise<void>
 }
 
+export interface MemoryLimits {
+  entryMaxChars?: number
+}
+
 export interface MemoryServiceOptions {
   storage: Pick<KeyValueStoragePort, 'get' | 'set'>
   preferenceLists?: {
     owners: StoredPreferenceList<CopilotMemoryOwner>
     tokens: StoredPreferenceList<CopilotMemoryStateToken>
   }
+  /**
+   * User-tunable memory limits, read lazily so settings edits apply to the next
+   * mutation without re-creating the service. Falls back to the built-in constants.
+   */
+  getLimits?: () => MemoryLimits
   now?: () => number
   createId?: () => string
   createStateToken?: () => string
@@ -205,6 +214,39 @@ export class MemoryService {
       return deleted
     })
   }
+  /**
+   * Pin / unpin a global memory entry. Pinned facts are eviction-proof in the
+   * prompt budget. Returns false when the id is unknown.
+   */
+  setMemoryPinned(id: string, pinned: boolean): Promise<boolean> {
+    return this.enqueue(async () => {
+      const memories = await this.readMemories()
+      const target = memories.find((entry) => entry.id === id)
+      if (!target) return false
+      if (Boolean(target.pinned) === pinned) return true
+      await this.writeMemories(memories.map((entry) => (entry.id === id ? { ...entry, pinned } : entry)))
+      return true
+    })
+  }
+  private setCopilotMemoryPinned(
+    copilotId: string,
+    memoryId: string,
+    pinned: boolean,
+    epoch: number,
+    lifecycleToken: string | undefined
+  ): Promise<boolean> {
+    return this.enqueue(async () => {
+      if (!(await this.isCurrentCopilotScope(copilotId, epoch, lifecycleToken))) return false
+      const record = await this.readCopilotMemories()
+      const memories = record[copilotId] ?? []
+      const target = memories.find((entry) => entry.id === memoryId)
+      if (!target) return false
+      if (Boolean(target.pinned) === pinned) return true
+      const next = memories.map((entry) => (entry.id === memoryId ? { ...entry, pinned } : entry))
+      await this.writeCopilotMemories({ ...record, [copilotId]: next })
+      return true
+    })
+  }
   importMemories(contents: string[]): Promise<ImportMemoriesResult> {
     return this.enqueue(async () => {
       const memories = await this.readMemories()
@@ -217,10 +259,11 @@ export class MemoryService {
         skippedTooLong: 0,
         skippedLimit: 0,
       }
-      for (const content of contents) {
+       const entryMaxChars = this.entryMaxChars()
+       for (const content of contents) {
         const trimmed = content.trim()
         if (!trimmed) result.skippedEmpty++
-        else if (trimmed.length > MEMORY_ENTRY_MAX_CHARS) result.skippedTooLong++
+        else if (trimmed.length > entryMaxChars) result.skippedTooLong++
         else if (seen.has(trimmed)) result.skippedDuplicate++
         else if (memories.length + additions.length >= MEMORY_MAX_ENTRIES) result.skippedLimit++
         else {
@@ -341,6 +384,11 @@ export class MemoryService {
       ? this.deleteCopilotMemoryEntry(scope.copilotId, id, scope.epoch, scope.lifecycleToken ?? '')
       : this.deleteMemoryEntry(id)
   }
+  setMemoryPinnedForScope(scope: MemoryScope, id: string, pinned: boolean): Promise<boolean> {
+    return scope.type === 'copilot'
+      ? this.setCopilotMemoryPinned(scope.copilotId, id, pinned, scope.epoch, scope.lifecycleToken ?? '')
+      : this.setMemoryPinned(id, pinned)
+  }
 
   private async isCurrentCopilotScope(id: string, epoch: number, lifecycleToken: string | undefined): Promise<boolean> {
     if (epoch !== this.copilotMemoryEpoch(id)) return false
@@ -392,11 +440,16 @@ export class MemoryService {
     return this.enqueue(() => this.preferences.pausedScope(snapshot, id))
   }
 
+  private entryMaxChars(): number {
+    return this.options.getLimits?.().entryMaxChars ?? MEMORY_ENTRY_MAX_CHARS
+  }
+
   private addition(memories: MemoryEntry[], content: string): AddMemoryResult {
+    const entryMaxChars = this.entryMaxChars()
     const trimmed = content.trim()
     if (!trimmed) return { ok: false, error: 'Memory content is empty.' }
-    if (trimmed.length > MEMORY_ENTRY_MAX_CHARS)
-      return { ok: false, error: `Memory content exceeds ${MEMORY_ENTRY_MAX_CHARS} characters. Save a shorter fact.` }
+    if (trimmed.length > entryMaxChars)
+      return { ok: false, error: `Memory content exceeds ${entryMaxChars} characters. Save a shorter fact.` }
     if (memories.some((entry) => entry.content === trimmed))
       return { ok: false, error: 'An identical memory already exists.' }
     if (memories.length >= MEMORY_MAX_ENTRIES)

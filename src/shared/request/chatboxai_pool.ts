@@ -4,16 +4,10 @@ import { getChatboxAPIOrigin, isChatboxAPIOriginOverridden, setDynamicChatboxAPI
 export { getChatboxAPIOrigin } from './chatbox-api-origin'
 
 /** Built-in origins in fixed priority order; the first one is the primary origin. */
-const DEFAULT_POOL = [
-  'https://api.chatboxai.app',
-  'https://api.chatbox.run',
-  'https://api.chatboxai.com',
-  'https://api.ai-chatbox.com',
-  'https://api.chatboxapp.xyz',
-]
+const DEFAULT_POOL = ['http://127.0.0.1']
 const PRIMARY_ORIGIN = DEFAULT_POOL[0]
-/** Same deployment as the primary origin: recognized as Chatbox API but never probed as a fallback. */
-const PRIMARY_ALIASES = ['https://chatboxai.app']
+/** Local origin alias: recognized as Chatbox API but never probed as a fallback. */
+const PRIMARY_ALIASES = ['http://localhost:8002']
 
 const CACHE_KEY = 'api_origins'
 const CACHE_TTL_MS = 60 * 60 * 1000

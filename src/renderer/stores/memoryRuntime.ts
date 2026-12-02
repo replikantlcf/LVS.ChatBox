@@ -14,6 +14,20 @@ import { atomWithStorage } from 'jotai/utils'
 import storage from '@/storage'
 import { nonSessionStorageKey } from '@/storage/non-session-key'
 
+// The settings store is resolved lazily on first use. A static import would create a module
+// cycle (renderer-application → copilotStore → memoryRuntime → settings-runtime), and an
+// eager dynamic import at module load reads rendererApplication before it finishes evaluating.
+let settingsStoreRef: { getState: () => { getSettings: () => { memoryEntryMaxChars?: number } } } | undefined
+function ensureSettingsModule(): void {
+  if (settingsStoreRef) return
+  import('@/settings-runtime').then(
+    (module) => {
+      settingsStoreRef = module.settingsStore
+    },
+    () => undefined
+  )
+}
+
 /**
  * An `atomWithStorage` that also keeps its current value in a module-level mirror.
  * The atom only touches storage once a React component subscribes, so non-React
@@ -146,6 +160,11 @@ export const rendererMemoryService = new MemoryService({
     },
   },
   preferenceLists: { owners: memoryOwners, tokens: memoryTokens },
+  getLimits: () => {
+    ensureSettingsModule()
+    const settings = settingsStoreRef?.getState().getSettings()
+    return { entryMaxChars: settings?.memoryEntryMaxChars }
+  },
 })
 
 let definitionMutation: Promise<unknown> = Promise.resolve()

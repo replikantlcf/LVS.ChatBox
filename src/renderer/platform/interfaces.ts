@@ -4,12 +4,6 @@ import type { FileEditRequest, FileEditResult } from '@shared/file-edits'
 import type { SessionRowStorePort } from '@chatbox/core/ports'
 import type { LocalMemoryScanResult } from '@shared/agent-persona/memory-import'
 import type { AnalyticsEventParams } from '@shared/analytics'
-import type {
-  BuiltInBrowserRequest,
-  BuiltInBrowserResults,
-  BuiltInBrowserTabs,
-  BuiltInBrowserViewRequest,
-} from '@shared/built-in-browser'
 import type { PlatformType as SharedPlatformType } from '@shared/platform'
 import type {
   SandboxExecLanguage,
@@ -42,39 +36,8 @@ export interface Storage {
   setAllStoreValues(data: { [key: string]: any }): Promise<void>
 }
 
-/** One tab of a conversation's built-in browser, as the side panel drives it. */
-export interface BuiltInBrowserTabControls {
-  navigate(url: string): Promise<void>
-  goBack(): Promise<void>
-  goForward(): Promise<void>
-  reload(): Promise<void>
-  stop(): Promise<void>
-  /** Snapshot requests resolve to a still of the page; visible captures keep the page shown. */
-  setView(request: BuiltInBrowserViewRequest): Promise<string | null>
-}
-
-/** Desktop-only browser with its own persistent profile for reading rendered or signed-in pages. */
-export interface BuiltInBrowser {
-  /** Performs one request on the conversation's pages; aborting `signal` cancels it. */
-  request<Request extends BuiltInBrowserRequest>(
-    request: Request,
-    options?: { timeoutMs?: number; signal?: AbortSignal }
-  ): Promise<BuiltInBrowserResults[Request['kind']]>
-  getTabs(): Promise<BuiltInBrowserTabs>
-  onTabsChange(callback: (tabs: BuiltInBrowserTabs) => void): () => void
-  /** Opens an empty tab and resolves to its id. */
-  openTab(): Promise<string>
-  closeTab(tabId: string): Promise<void>
-  tab(tabId: string): BuiltInBrowserTabControls
-  /** Closes every conversation's tabs and clears the shared website profile, signing out of websites. */
-  clearData(): Promise<void>
-  /** Closes the conversation's tabs and removes the files its runs downloaded. */
-  dispose(): Promise<void>
-}
-
 export interface Platform extends Storage {
   type: PlatformType
-  builtInBrowser?: BuiltInBrowser & { forSession(sessionId: string): BuiltInBrowser }
   /** Whether this platform is backed by the Electron main/preload bridge. */
   isDesktopLike: boolean
 

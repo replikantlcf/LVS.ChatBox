@@ -23,7 +23,7 @@ export interface NativeLicenseRequestOptions {
   headers?: Record<string, string>
 }
 
-const DEFAULT_API_ORIGIN = 'https://api.chatboxai.app'
+const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
 
 function resolveOrigin(origin: string | undefined): string {
   return (origin?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')

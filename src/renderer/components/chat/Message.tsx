@@ -555,9 +555,6 @@ const _Message: FC<Props> = (props) => {
   const onCodeCopy = useCallback(() => {
     trackWithSessionName(JK_EVENTS.COPY_CODE_CLICK)
   }, [trackWithSessionName])
-  const onPreviewWebpage = useCallback(() => {
-    trackWithSessionName(JK_EVENTS.PREVIEW_WEBPAGE_CLICK)
-  }, [trackWithSessionName])
 
   const contentParts = msg.contentParts || []
   const leadingStatuses = useMemo(
@@ -665,23 +662,13 @@ const _Message: FC<Props> = (props) => {
           enableMermaidRendering={enableMermaidRendering}
           generating={msg.generating}
           onCodeCopy={onCodeCopy}
-          onPreviewWebpage={onPreviewWebpage}
         >
           {part.text || ''}
         </Markdown>
       ) : (
         <div className="break-words [overflow-wrap:anywhere] whitespace-pre-line">{part.text}</div>
       ),
-    [
-      enableMarkdownRendering,
-      enableLaTeXRendering,
-      enableMermaidRendering,
-      msg.generating,
-      msg.id,
-      onCodeCopy,
-      onPreviewWebpage,
-      sessionId,
-    ]
+    [enableMarkdownRendering, enableLaTeXRendering, enableMermaidRendering, msg.generating, msg.id, onCodeCopy, sessionId]
   )
 
   const renderCollapseButton = (className?: string) => (
@@ -928,12 +915,11 @@ const _Message: FC<Props> = (props) => {
                           sessionId={sessionId}
                           enableLaTeXRendering={enableLaTeXRendering}
                           enableMermaidRendering={enableMermaidRendering}
-                          generating={msg.generating}
-                          onCodeCopy={onCodeCopy}
-                          onPreviewWebpage={onPreviewWebpage}
-                        >
-                          {item.text || ''}
-                        </Markdown>
+                           generating={msg.generating}
+                           onCodeCopy={onCodeCopy}
+                         >
+                           {item.text || ''}
+                         </Markdown>
                       ) : (
                         <StreamingTextFade
                           text={item.text}

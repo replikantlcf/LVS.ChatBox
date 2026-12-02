@@ -22,7 +22,6 @@ import { IndexedDBSessionMetaStorage, type SessionMetaStorage } from '@/storage/
 import { IndexedDBSessionRowStore } from '@/storage/SessionRowStorage'
 import { rememberFileNativePath } from '@/utils/file-native-path'
 import { getOS } from '../packages/navigator'
-import { DesktopBuiltInBrowser } from './desktop-built-in-browser'
 import type { Exporter, Platform, PlatformType } from './interfaces'
 import DesktopKnowledgeBaseController from './knowledge-base/desktop-controller'
 import DesktopSessionAttachmentRagController from './session-attachment-rag/desktop-controller'
@@ -40,7 +39,6 @@ export default class DesktopPlatform implements Platform {
 
   public exporter: Exporter
   public resourceFiles: ReturnType<typeof desktopResourceFiles>
-  public builtInBrowser?: DesktopBuiltInBrowser
 
   private _kbController?: DesktopKnowledgeBaseController
   private _sessionAttachmentRagController?: DesktopSessionAttachmentRagController
@@ -53,7 +51,6 @@ export default class DesktopPlatform implements Platform {
     this.ipc = ipc
     this.exporter = new DesktopExporter(ipc)
     this.resourceFiles = desktopResourceFiles(ipc)
-    this.builtInBrowser = new DesktopBuiltInBrowser(ipc)
   }
 
   public getStorageType(): string {

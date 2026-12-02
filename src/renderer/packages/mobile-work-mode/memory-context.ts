@@ -45,10 +45,19 @@ export async function prepareCapacitorMemoryContext(
   )
   const toolsAvailable = enabled && request.model.isSupportToolUse('agent')
   const memory = toolsAvailable
-    ? buildAgentMemoryTools({ scope, languageName: languageNameMap[request.globalSettings.language] })
+    ? buildAgentMemoryTools({
+        scope,
+        languageName: languageNameMap[request.globalSettings.language],
+        entryMaxChars: request.globalSettings.memoryEntryMaxChars,
+      })
     : { tools: {}, description: '' }
   const memories =
-    enabled && snapshot ? buildMemoriesSection(snapshot.memories, { includeToolGuidance: toolsAvailable }) : ''
+    enabled && snapshot
+      ? buildMemoriesSection(snapshot.memories, {
+          includeToolGuidance: toolsAvailable,
+          promptMaxChars: request.globalSettings.memoryPromptMaxChars,
+        })
+      : ''
   return {
     tools: memory.tools,
     instructions: `${memories}${memory.description}`,

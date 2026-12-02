@@ -271,4 +271,31 @@ describe('MemoryService', () => {
       error: null,
     })
   })
+
+  test('pins and unpins a memory entry', async () => {
+    const { memory } = harness()
+    const added = await memory.addMemory('User prefers pnpm')
+    if (!added.ok) throw new Error('expected add to succeed')
+    const id = added.entry.id
+    expect(await memory.setMemoryPinned(id, true)).toBe(true)
+    expect((await memory.listMemories())[0]).toMatchObject({ id, pinned: true })
+    expect(await memory.setMemoryPinned(id, false)).toBe(true)
+    expect((await memory.listMemories())[0]).toMatchObject({ id, pinned: false })
+    expect(await memory.setMemoryPinned('unknown', true)).toBe(false)
+  })
+
+  test('honours a user-tunable per-entry limit for additions and imports', async () => {
+    const memory = new MemoryService({
+      storage: new InMemoryKeyValueStorage(),
+      now: () => 123,
+      createId: () => 'm',
+      getLimits: () => ({ entryMaxChars: 10 }),
+    })
+    const rejected = await memory.addMemory('a fact that is too long')
+    expect(rejected.ok).toBe(false)
+    const accepted = await memory.addMemory('short')
+    expect(accepted.ok).toBe(true)
+    const imported = await memory.importMemories(['ok', 'way too long to import'])
+    expect(imported).toMatchObject({ imported: 1, skippedTooLong: 1 })
+  })
 })

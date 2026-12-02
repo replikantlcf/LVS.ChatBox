@@ -136,6 +136,7 @@ export type { AddMemoryResult, ImportMemoriesResult } from '@chatbox/core/applic
 export const listMemories = rendererMemoryService.listMemories.bind(rendererMemoryService)
 export const addMemory = rendererMemoryService.addMemory.bind(rendererMemoryService)
 export const deleteMemory = rendererMemoryService.deleteMemory.bind(rendererMemoryService)
+export const setMemoryPinned = rendererMemoryService.setMemoryPinned.bind(rendererMemoryService)
 export const importMemories = rendererMemoryService.importMemories.bind(rendererMemoryService)
 export const copilotMemoryEpoch = rendererMemoryService.copilotMemoryEpoch.bind(rendererMemoryService)
 export const listAllCopilotMemories = rendererMemoryService.listAllCopilotMemories.bind(rendererMemoryService)
@@ -147,6 +148,7 @@ export const retireCopilotMemories = rendererMemoryService.retireCopilotMemories
 export const listMemoriesForScope = rendererMemoryService.listMemoriesForScope.bind(rendererMemoryService)
 export const addMemoryForScope = rendererMemoryService.addMemoryForScope.bind(rendererMemoryService)
 export const deleteMemoryForScope = rendererMemoryService.deleteMemoryForScope.bind(rendererMemoryService)
+export const setMemoryPinnedForScope = rendererMemoryService.setMemoryPinnedForScope.bind(rendererMemoryService)
 
 function normalizedDirectories(workingDirectories: string[] | undefined): string[] {
   return [

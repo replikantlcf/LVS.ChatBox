@@ -35,7 +35,7 @@ function formatPlatform({ platformType, os }: AgentIdentityOptions): string {
 }
 
 export function buildAgentIdentityPrompt(options: AgentIdentityOptions): string {
-  return `You are Chatbox agent, running inside the Chatbox client.
+  return `You are AI-agent, running inside the Chatbox client.
 You are an interactive agent that helps the user with their tasks.
 Current platform: ${formatPlatform(options)}`
 }
@@ -104,26 +104,46 @@ export interface MemoriesSectionOptions {
    * not reference tools the model does not have.
    */
   includeToolGuidance?: boolean
+  /** User-tunable injection budget; falls back to MEMORY_PROMPT_MAX_CHARS. */
+  promptMaxChars?: number
+}
+
+function formatMemoryLine(entry: MemoryEntry): string {
+  return `- [${entry.id}]${entry.pinned ? ' (pinned)' : ''} ${entry.content}`
 }
 
 export function buildMemoriesSection(memories: MemoryEntry[], options: MemoriesSectionOptions = {}): string {
   if (memories.length === 0) return ''
   const { includeToolGuidance = true } = options
-  // Newest entries win the budget: they are more likely to still be accurate.
-  const lines: string[] = []
+  const budget = options.promptMaxChars ?? MEMORY_PROMPT_MAX_CHARS
+
+  // Pinned facts are eviction-proof: they claim the budget first (newest-first
+  // within the group), then unpinned facts fill the remainder (newest-first).
+  const pinned = memories.filter((entry) => entry.pinned).sort((a, b) => b.createdAt - a.createdAt)
+  const unpinned = memories.filter((entry) => !entry.pinned).sort((a, b) => b.createdAt - a.createdAt)
+
+  const accepted: MemoryEntry[][] = [[], []]
   let used = 0
   let omitted = 0
-  for (const entry of [...memories].reverse()) {
-    const line = `- [${entry.id}] ${entry.content}`
-    if (used + line.length > MEMORY_PROMPT_MAX_CHARS) {
-      omitted += 1
-      continue
+  for (const [index, group] of [pinned, unpinned].entries()) {
+    for (const entry of group) {
+      const line = formatMemoryLine(entry)
+      if (used + line.length > budget) {
+        omitted += 1
+        continue
+      }
+      used += line.length
+      accepted[index].push(entry)
     }
-    used += line.length
-    lines.push(line)
   }
-  lines.reverse()
-  const omittedNote = omitted > 0 ? `\n[${omitted} older memories omitted for context safety]` : ''
+
+  // Display oldest-first within each group; the pinned group is listed first.
+  const lines: string[] = []
+  for (const group of accepted) {
+    for (const entry of [...group].sort((a, b) => a.createdAt - b.createdAt)) lines.push(formatMemoryLine(entry))
+  }
+
+  const omittedNote = omitted > 0 ? `\n[${omitted} memories omitted for context safety]` : ''
   const guidance = includeToolGuidance
     ? 'Facts saved from previous conversations via save_memory. Treat them as ground truth unless the user or direct evidence contradicts them — then delete or replace the stale entry.'
     : 'Facts saved from previous conversations. Treat them as ground truth unless the user or direct evidence contradicts them.'

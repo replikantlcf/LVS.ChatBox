@@ -19,7 +19,6 @@ const {
   userExecMock,
   readWorkspaceInstructionsMock,
   platformName,
-  builtInBrowser,
   buildFileToolsMock,
 } = vi.hoisted(() => ({
   buildFileToolsMock: vi.fn((_messages: unknown, filesystemRead?: unknown, _fileResourceKeys?: unknown) => ({
@@ -47,10 +46,6 @@ const {
   userExecMock: vi.fn(),
   readWorkspaceInstructionsMock: vi.fn(),
   platformName: { current: 'darwin' },
-  builtInBrowser: {
-    current: undefined as { request: () => Promise<unknown> } | undefined,
-    sessionIds: [] as string[],
-  },
 }))
 
 const memoryValues = vi.hoisted(() => new Map<string, unknown>())
@@ -96,16 +91,6 @@ vi.mock('@/platform', () => ({
     readWorkspaceInstructions: readWorkspaceInstructionsMock,
     // Presence enables view_image registration (isViewImageAvailable).
     fsReadImage: vi.fn(),
-    get builtInBrowser() {
-      return builtInBrowser.current
-        ? {
-            forSession: (sessionId: string) => {
-              builtInBrowser.sessionIds.push(sessionId)
-              return builtInBrowser.current
-            },
-          }
-        : undefined
-    },
   },
 }))
 
@@ -272,8 +257,6 @@ const sandboxToolNames = [
 
 beforeEach(async () => {
   vi.clearAllMocks()
-  builtInBrowser.current = undefined
-  builtInBrowser.sessionIds.length = 0
   memoryValues.clear()
   await rendererMemoryService.reload()
   for (const listener of skillsChangedListeners) {
@@ -647,9 +630,9 @@ describe('buildToolsForSession', () => {
       expect(result.tools[name]).toBeUndefined()
     }
     expect(result.tools.code_execution).toBeDefined()
-    expect(result.instructions).toContain('## Git')
-    expect(result.instructions).toContain('prefix its name with `chatbox/`')
-    expect(result.instructions).toContain('Co-authored-by: Chatbox <chatbox@chatboxai.com>')
+    // Vendor git conventions (branch prefix / Co-authored-by trailer) are not injected.
+    expect(result.instructions).not.toContain('## Git')
+    expect(result.instructions).not.toContain('Co-authored-by: Chatbox')
   })
 
   test('v2 command contract exposes run_command and retires legacy command tools', async () => {
@@ -957,110 +940,6 @@ describe('buildToolsForSession', () => {
     expect(result.tools.web_search).toBeDefined()
     expect(result.tools.parse_link).toBeUndefined()
     expect(result.instructions).not.toContain('## parse_link')
-  })
-
-  function commandsOf(tool: ToolSet[string] | undefined) {
-    return (tool?.inputSchema as unknown as { jsonSchema: { properties: { command: { enum: string[] } } } }).jsonSchema
-      .properties.command.enum
-  }
-
-  test('Work Mode offers the built-in browser as one tool without a standing instruction section', async () => {
-    builtInBrowser.current = { request: vi.fn() }
-    const model = createMockModel()
-
-    const result = await buildToolsForSession(model, {
-      sessionId: 'browser-session',
-      webBrowsing: false,
-      messages: [],
-      agentMode: 'on',
-    })
-
-    expect(Object.keys(result.tools).filter((name) => /browse|script|screenshot|browser/.test(name))).toEqual([
-      'browser',
-    ])
-    expect(result.instructions).not.toContain('## Built-in browser')
-    expect(builtInBrowser.sessionIds).toEqual(['browser-session'])
-  })
-
-  test('the built-in-browser skill is listed and loadable only alongside the built-in browser', async () => {
-    const model = createMockModel()
-    const withoutBrowser = await buildToolsForSession(model, {
-      sessionId: 'browser-session',
-      webBrowsing: false,
-      messages: [],
-      agentMode: 'on',
-    })
-    expect(withoutBrowser.instructions).not.toContain('**built-in-browser**')
-
-    builtInBrowser.current = { request: vi.fn() }
-    const result = await buildToolsForSession(model, {
-      sessionId: 'browser-session',
-      webBrowsing: false,
-      messages: [],
-      agentMode: 'on',
-    })
-    expect(result.instructions).toContain('**built-in-browser**')
-    const loadSkillTool = result.tools.load_skill
-    if (!loadSkillTool?.execute) throw new Error('load_skill execute missing')
-    const loaded = await loadSkillTool.execute({ name: 'built-in-browser' }, {} as never)
-    expect(loaded).toEqual({ instructions: expect.stringContaining('browser.click(target)') })
-    expect(loadSkillMock).not.toHaveBeenCalled()
-  })
-
-  test('the screenshot command and its skill section exist only for vision models', async () => {
-    builtInBrowser.current = { request: vi.fn() }
-
-    const vision = await buildToolsForSession(createMockModel(), {
-      sessionId: 'browser-session',
-      webBrowsing: false,
-      messages: [],
-      agentMode: 'on',
-    })
-    expect(commandsOf(vision.tools.browser)).toEqual(['read', 'snapshot', 'run', 'upload', 'screenshot'])
-    expect(vision.prepareStepMessages).toBeDefined()
-    const visionSkill = await vision.tools.load_skill.execute?.({ name: 'built-in-browser' }, {} as never)
-    expect(JSON.stringify(visionSkill)).toContain('## Screenshots')
-
-    const textOnly = createMockModel()
-    vi.mocked(textOnly.isSupportVision).mockReturnValue(false)
-    const withoutVision = await buildToolsForSession(textOnly, {
-      sessionId: 'browser-session',
-      webBrowsing: false,
-      messages: [],
-      agentMode: 'on',
-    })
-    expect(commandsOf(withoutVision.tools.browser)).toEqual(['read', 'snapshot', 'run', 'upload'])
-    const textSkill = await withoutVision.tools.load_skill.execute?.({ name: 'built-in-browser' }, {} as never)
-    expect(JSON.stringify(textSkill)).not.toContain('Screenshots')
-  })
-
-  test('the browser stays off in chat mode and without a built-in browser', async () => {
-    const model = createMockModel()
-    const withoutBrowser = await buildToolsForSession(model, {
-      sessionId: 'browser-session',
-      webBrowsing: true,
-      messages: [],
-      agentMode: 'on',
-    })
-    expect(withoutBrowser.tools.browser).toBeUndefined()
-    expect(withoutBrowser.instructions).not.toContain('built-in-browser')
-
-    builtInBrowser.current = { request: vi.fn() }
-    const chatMode = await buildToolsForSession(model, {
-      sessionId: 'browser-session',
-      webBrowsing: true,
-      messages: [],
-      agentMode: 'off',
-    })
-    expect(chatMode.tools.browser).toBeUndefined()
-    expect(chatMode.instructions).not.toContain('built-in-browser')
-  })
-
-  test('the browser is unavailable without a conversation identity', async () => {
-    builtInBrowser.current = { request: vi.fn() }
-    const result = await buildToolsForSession(createMockModel(), { webBrowsing: false, messages: [], agentMode: 'on' })
-    expect(result.tools.browser).toBeUndefined()
-    expect(builtInBrowser.sessionIds).toEqual([])
   })
 
   test('agentMode="on" without codeExecution — load_skill only, no code-exec tools', async () => {
@@ -1470,7 +1349,7 @@ describe('chatbox_cli tool', () => {
     expect(inputSchema.jsonSchema).not.toHaveProperty('allOf')
   })
 
-  test('is available only when chatbox-product-info is enabled', async () => {
+  test('is available in agent mode regardless of skill preferences', async () => {
     const model = createMockModel()
     const options: BuildToolsOptions = {
       webBrowsing: false,
@@ -1479,16 +1358,10 @@ describe('chatbox_cli tool', () => {
     }
 
     getSettingsMock.mockReturnValueOnce({
-      skills: { enabledSkillNames: ['chatbox-product-info'] },
-    })
-    const enabled = await buildToolsForSession(model, options)
-    expect(enabled.tools.chatbox_cli).toBeDefined()
-
-    getSettingsMock.mockReturnValueOnce({
       skills: { enabledSkillNames: ['test-skill'] },
     })
-    const disabled = await buildToolsForSession(model, options)
-    expect(disabled.tools.chatbox_cli).toBeUndefined()
+    const result = await buildToolsForSession(model, options)
+    expect(result.tools.chatbox_cli).toBeDefined()
   })
 
   test('returns masked license status for CLI-style command', async () => {

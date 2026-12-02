@@ -69,7 +69,10 @@ function displayPath(homeDirectory: string, filePath: string): string {
   return relative && !relative.startsWith('..') ? path.join('~', relative) : filePath
 }
 
-export async function scanLocalMemoryCandidates(homeDirectory = os.homedir()): Promise<LocalMemoryScanResult> {
+export async function scanLocalMemoryCandidates(
+  homeDirectory = os.homedir(),
+  entryMaxChars = MEMORY_ENTRY_MAX_CHARS
+): Promise<LocalMemoryScanResult> {
   const files = await findSourceFiles(homeDirectory)
   const candidates: LocalMemoryCandidate[] = []
   const seen = new Set<string>()
@@ -83,7 +86,7 @@ export async function scanLocalMemoryCandidates(homeDirectory = os.homedir()): P
         continue
       }
       for (const content of parsed.entries) {
-        if (content.length > MEMORY_ENTRY_MAX_CHARS || seen.has(content)) continue
+        if (content.length > entryMaxChars || seen.has(content)) continue
         seen.add(content)
         candidates.push({
           id: `${file.source}:${file.filePath}:${candidates.length}`,

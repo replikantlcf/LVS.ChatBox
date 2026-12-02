@@ -15,6 +15,9 @@ export default function RemoteDialogWindow() {
   const [dialogConfig, setDialogConfig] = useState<remote.DialogConfig | null>(null)
 
   const checkRemoteDialog = async () => {
+    // [privacy-patch] remote marketing dialog disabled for local use
+    const enabled = false
+    if (!enabled) return
     const config = await platform.getConfig()
     const settings = settingsStore.getState().getSettings()
     const version = await platform.getVersion()
@@ -46,7 +49,7 @@ export default function RemoteDialogWindow() {
     }
   }, [open])
 
-  const onClose = (event?: any, reason?: 'backdropClick' | 'escapeKeyDown') => {
+  const onClose = (_event?: any, reason?: 'backdropClick' | 'escapeKeyDown') => {
     if (reason === 'backdropClick') {
       return
     }
@@ -59,8 +62,10 @@ export default function RemoteDialogWindow() {
         <DialogContentText>
           <Markdown>{dialogConfig?.markdown || ''}</Markdown>
           <Box>
-            {dialogConfig?.buttons.map((button, index) => (
-              <Button onClick={() => platform.openLink(button.url)}>{button.label}</Button>
+            {dialogConfig?.buttons.map((button) => (
+              <Button key={button.url} onClick={() => platform.openLink(button.url)}>
+                {button.label}
+              </Button>
             ))}
           </Box>
         </DialogContentText>

@@ -29,7 +29,7 @@ describe('ChatboxAI image protocol', () => {
     await expect(client.submit(request)).resolves.toEqual(response)
     expect(fetchWithOptions).toHaveBeenNthCalledWith(
       1,
-      'https://api.chatboxai.app/api/images/async_generations',
+      'http://localhost:8002/api/images/async_generations',
       {
         method: 'POST',
         headers: {
@@ -45,7 +45,7 @@ describe('ChatboxAI image protocol', () => {
     await client.poll('task-1', controller.signal)
     expect(fetchWithOptions).toHaveBeenNthCalledWith(
       2,
-      'https://api.chatboxai.app/api/images/async_generations/task-1',
+      'http://localhost:8002/api/images/async_generations/task-1',
       expect.objectContaining({ method: 'GET', signal: controller.signal }),
       { parseChatboxRemoteError: true, retry: 2 }
     )

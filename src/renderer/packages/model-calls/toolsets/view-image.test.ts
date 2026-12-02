@@ -376,8 +376,8 @@ describe('view_image without tool-result image support (user-message injection)'
           {
             type: 'tool-call' as const,
             toolCallId: 'shot-call',
-            toolName: 'browser',
-            input: { command: 'screenshot' },
+            toolName: 'view_image',
+            input: { file_path: 'https://example.com/' },
           },
         ],
       },
@@ -387,7 +387,7 @@ describe('view_image without tool-result image support (user-message injection)'
           {
             type: 'tool-result' as const,
             toolCallId: 'shot-call',
-            toolName: 'browser',
+            toolName: 'view_image',
             output: { type: 'text' as const, value: viewImageAttachmentNotice('https://example.com/') },
           },
         ],

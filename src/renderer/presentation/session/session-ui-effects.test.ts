@@ -3,8 +3,6 @@ import { InMemorySessionRecordStore, InMemorySessionRowStore } from '@chatbox/co
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
-  dispose: vi.fn().mockResolvedValue(undefined),
-  forSession: vi.fn(),
   clearBrowser: vi.fn(),
   abort: vi.fn(),
   cleanup: vi.fn(),
@@ -14,7 +12,7 @@ vi.mock('@/app/renderer-application', () => ({
   rendererApplication: { generationRuntime: { abort: mocks.abort } },
 }))
 vi.mock('@/packages/session-startup-recovery', () => ({ sessionStartupRecovery: { forget: mocks.cleanup } }))
-vi.mock('@/platform', () => ({ default: { type: 'desktop', builtInBrowser: { forSession: mocks.forSession } } }))
+vi.mock('@/platform', () => ({ default: { type: 'desktop' } }))
 vi.mock('@/stores/session/naming', () => ({
   clearSessionNameGenerationState: mocks.cleanup,
   syncSessionAutoTitle: vi.fn(),
@@ -67,30 +65,22 @@ describe('session browser cleanup', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
-    mocks.forSession.mockReturnValue({ dispose: mocks.dispose })
   })
 
-  it.each([{ ids: ['a'] }, { ids: ['a', 'b'] }])(
-    'releases browser pages and UI state for deletion of $ids',
-    async ({ ids }) => {
-      const events = new SessionEventBus()
-      const unsubscribe = registerSessionUiEffects(events)
-      await events.publish({ type: 'session-deleted', ids })
-      expect(mocks.forSession.mock.calls).toEqual(ids.map((id) => [id]))
-      expect(mocks.clearBrowser.mock.calls).toEqual(ids.map((id) => [id]))
-      expect(mocks.dispose).toHaveBeenCalledTimes(ids.length)
-      unsubscribe()
-      await events.publish({ type: 'session-deleted', ids: ['after-unsubscribe'] })
-      expect(mocks.dispose).toHaveBeenCalledTimes(ids.length)
-    }
-  )
+  it.each([{ ids: ['a'] }, { ids: ['a', 'b'] }])('clears UI state for deletion of $ids', async ({ ids }) => {
+    const events = new SessionEventBus()
+    const unsubscribe = registerSessionUiEffects(events)
+    await events.publish({ type: 'session-deleted', ids })
+    expect(mocks.clearBrowser.mock.calls).toEqual(ids.map((id) => [id]))
+    unsubscribe()
+  })
 
-  it('keeps the page until deletion succeeds', async () => {
+  it('aborts generation on will-delete without clearing panel state', async () => {
     const events = new SessionEventBus()
     const unsubscribe = registerSessionUiEffects(events)
     await events.publish({ type: 'session-will-delete', ids: ['a'], operation: 'session deletion' })
     expect(mocks.abort).toHaveBeenCalledWith('a', undefined, 'session-deleted')
-    expect(mocks.dispose).not.toHaveBeenCalled()
+    expect(mocks.clearBrowser).not.toHaveBeenCalled()
     unsubscribe()
   })
 })

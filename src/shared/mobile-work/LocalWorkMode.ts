@@ -16,7 +16,7 @@ import {
 import { buildLocalFilesystemTools } from './filesystem-tools'
 import type { MobileExecutionService } from './MobileExecutionService'
 import { buildMobileProductInfoTool, type MobileProductInfoHost } from './product-info-tools'
-import { isMobileSkillEnabled, type MobileSkillPreferences } from './skill-settings'
+import type { MobileSkillPreferences } from './skill-settings'
 import { textToBase64 } from './workspace-path'
 import type { LocalWorkspacePort } from './workspace-port'
 
@@ -102,7 +102,8 @@ export class LocalWorkMode<W extends LocalWorkspacePort> {
       }
     }
     const baseTools: ToolSet = {
-      ...(this.productInfoHost && isMobileSkillEnabled('chatbox-product-info', context.skillPreferences)
+      // The virtual CLI is a standalone tool, no longer gated on the removed skill.
+      ...(this.productInfoHost
         ? { chatbox_cli: buildMobileProductInfoTool(this.productInfoHost(), context.signal, context.sessionId) }
         : {}),
       load_skill: tool({

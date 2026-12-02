@@ -29,12 +29,6 @@ function cleanupDeletedSessionRuntimeState(sessionId: string): void {
   uiStore.getState().removeSessionKnowledgeBase(sessionId)
   uiStore.getState().clearSessionAgentMode(sessionId)
   uiStore.getState().clearSessionPanel(sessionId)
-  platform.builtInBrowser
-    ?.forSession(sessionId)
-    .dispose()
-    .catch((error: unknown) => {
-      console.warn('Failed to release the deleted conversation browser:', error)
-    })
   clearSessionNameGenerationState(sessionId)
   clearSessionActivity(sessionId)
   platform.sandboxReset?.({ sessionId }).catch(() => {})

@@ -18,7 +18,7 @@ import {
 describe('buildAgentIdentityPrompt', () => {
   test('formats desktop macOS', () => {
     const prompt = buildAgentIdentityPrompt({ platformType: 'desktop', os: 'Mac' })
-    expect(prompt).toContain('You are Chatbox agent, running inside the Chatbox client.')
+    expect(prompt).toContain('You are AI-agent, running inside the Chatbox client.')
     expect(prompt).toContain('Current platform: Desktop (macOS)')
   })
 
@@ -161,7 +161,40 @@ describe('buildMemoriesSection', () => {
     // Newest survives, oldest is dropped.
     expect(section).toContain('[m19]')
     expect(section).not.toContain('[m0]')
-    expect(section).toContain('older memories omitted')
+    expect(section).toContain('memories omitted')
+  })
+
+  test('honours a custom prompt budget', () => {
+    const bigEntry = 'y'.repeat(900)
+    const memories = Array.from({ length: 20 }, (_, i) => ({
+      id: `m${i}`,
+      content: `${i}-${bigEntry}`,
+      createdAt: i,
+    }))
+    // A ~1000 budget fits only the newest entry (~903 chars).
+    const section = buildMemoriesSection(memories, { promptMaxChars: 1000 })
+    expect(section).toContain('[m19]')
+    expect(section).not.toContain('[m18]')
+    expect(section).toContain('memories omitted')
+  })
+
+  test('pinned facts claim the budget before unpinned ones and are marked', () => {
+    const bigEntry = 'y'.repeat(900)
+    const oldPinned = { id: 'pinned', content: `old-${bigEntry}`, createdAt: 1, pinned: true }
+    const newest = { id: 'new', content: `new-${bigEntry}`, createdAt: 100 }
+    const section = buildMemoriesSection([oldPinned, newest], { promptMaxChars: 1200 })
+    // The old pinned fact survives while the newer unpinned one is evicted.
+    expect(section).toContain('[pinned] (pinned)')
+    expect(section).not.toContain('[new]')
+    expect(section).toContain('memories omitted')
+  })
+
+  test('lists pinned entries before unpinned ones', () => {
+    const section = buildMemoriesSection([
+      { id: 'a', content: 'fact a', createdAt: 1 },
+      { id: 'p', content: 'fact p', createdAt: 2, pinned: true },
+    ])
+    expect(section.indexOf('[p]')).toBeLessThan(section.indexOf('[a]'))
   })
 })
 
@@ -173,7 +206,7 @@ describe('buildAgentPersonaPrompt', () => {
       soul: 'Persona body text.',
       memories: [{ id: 'm1', content: 'A fact', createdAt: 1 }],
     })
-    const identityIx = prompt.indexOf('You are Chatbox agent')
+    const identityIx = prompt.indexOf('You are AI-agent')
     const soulIx = prompt.indexOf('## Soul')
     const memoriesIx = prompt.indexOf('## Memories')
     expect(identityIx).toBeGreaterThanOrEqual(0)

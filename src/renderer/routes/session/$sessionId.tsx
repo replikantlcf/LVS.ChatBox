@@ -1,4 +1,3 @@
-import { resolveSessionMode } from '@chatbox/core/session/mode-policy'
 import { Box, Button, Loader } from '@mantine/core'
 import type { ModelProvider } from '@shared/types'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
@@ -37,7 +36,6 @@ import { showSessionArchiveUndo } from '@/presentation/session/session-archive-n
 import { useAuthInfoStore } from '@/stores/authInfoStore'
 import { applyChatboxLicenseDefaultModelToSession } from '@/stores/defaultChatModel'
 import { lastUsedModelStore } from '@/stores/lastUsedModelStore'
-import { useSessionAgentMode } from '@/stores/session/agent-mode'
 import { switchCurrentSession } from '@/stores/session/crud'
 import { submitNewUserMessage } from '@/stores/session/messages'
 import { startNewThread } from '@/stores/session/threads'
@@ -107,11 +105,6 @@ function RouteComponent() {
   const widthFull = useUIStore((s) => s.widthFull)
   const isSmallScreen = useIsSmallScreen()
   const setLastUsedChatModel = useStore(lastUsedModelStore, (state) => state.setChatModel)
-  const isWorkMode = resolveSessionMode(useSessionAgentMode(currentSessionId).value) === 'work'
-  const builtInBrowser = useMemo(
-    () => (!isSmallScreen && isWorkMode ? platform.builtInBrowser?.forSession(currentSessionId) : undefined),
-    [isSmallScreen, isWorkMode, currentSessionId]
-  )
 
   useEffect(() => {
     setOnScreenSession(currentSessionId)
@@ -348,7 +341,7 @@ function RouteComponent() {
       {isSmallScreen ? (
         <SessionSheet session={currentSession} sessionId={currentSessionId} />
       ) : (
-        <SessionSidePanel key={currentSessionId} session={currentSession} builtInBrowser={builtInBrowser} />
+        <SessionSidePanel key={currentSessionId} session={currentSession} />
       )}
     </div>
   ) : (
