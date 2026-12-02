@@ -52,7 +52,7 @@ const ExportChat = NiceModal.create(() => {
         <AdaptiveSelect
           label={t('Format')}
           classNames={{ dropdown: 'pointer-events-auto' }}
-          data={['Markdown', 'TXT', 'HTML']}
+          data={['Markdown', 'TXT', 'HTML', 'JSON']}
           value={format}
           onChange={(e) => e && setFormat(e as ExportChatFormat)}
         />

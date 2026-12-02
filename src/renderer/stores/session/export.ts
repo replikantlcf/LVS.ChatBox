@@ -28,9 +28,11 @@ export async function exportSessionChat(
       ? await formatChatAsMarkdown(read.header.name, threads)
       : format === 'TXT'
         ? await formatChatAsTxt(read.header.name, threads)
-        : includeAllBranches
-          ? await formatChatAsInteractiveHtml(read, includeArchived)
-          : await formatChatAsHtml(read.header.name, threads)
+        : format === 'JSON'
+          ? await formatSessionAsJson(read)
+          : includeAllBranches
+            ? await formatChatAsInteractiveHtml(read, includeArchived)
+            : await formatChatAsHtml(read.header.name, threads)
   await read.assertCurrent()
   const extension = format === 'Markdown' ? 'md' : format.toLowerCase()
   await platform.exporter.exportTextFile(`${read.header.name}.${extension}`, exported)

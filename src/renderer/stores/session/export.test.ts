@@ -84,6 +84,13 @@ describe('row session export', () => {
     expect(mocks.exportFile.mock.calls[0]?.[1]).toBe(JSON.stringify([['question', 'branch-active']]))
   })
 
+  it('exports the session as a .json file with the full session payload', async () => {
+    await exportSessionChat('session-1', 'all_threads', 'JSON')
+    const [filename, content] = mocks.exportFile.mock.calls[0] as [string, string]
+    expect(filename).toBe('Branched session.json')
+    expect(JSON.parse(content)).toMatchObject(createBranchedSession())
+  })
+
   it('passes the independent row source to interactive HTML', async () => {
     await exportSessionChat('session-1', 'all_threads', 'HTML', true)
     expect(mocks.interactive.mock.calls[0]?.[0].header.name).toBe('Branched session')

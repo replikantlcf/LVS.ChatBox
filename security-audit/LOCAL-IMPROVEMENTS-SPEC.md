@@ -210,6 +210,7 @@ RAG-бд. **Критерии:** бэкап на чистой установке 
 
 ### p.18 [P2, S] Экспорт сессии в MD/JSON
 **Реализация:** экспорт диалога в Markdown/JSON (аналог экспорта чата). **Усилие:** S.
+**Статус:** ✅ Реализовано — Markdown уже был в ExportChat; добавлен **JSON**: `ExportChatFormat += 'JSON'`; `exportSessionChat` → `formatSessionAsJson` (`.json`); опция 'JSON' в модалке. Unit +1 (export 9/9, JSON-файл с full session payload); bандл содержит формат-массив c JSON; tsc чист; полный сьют green (4 pre-existing).
 
 ### p.19 [P2, S] Импорт из других локальных агентов
 **Реализация:** расширить `local-memory-scanner.ts` на конфиги/сессии. **Усилие:** S.
