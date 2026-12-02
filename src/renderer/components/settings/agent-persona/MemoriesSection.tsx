@@ -1,8 +1,8 @@
-import { Badge, Button, Flex, Loader, Text } from '@mantine/core'
+import { Badge, Button, FileButton, Flex, Loader, Text } from '@mantine/core'
 import type { LocalMemoryCandidate } from '@shared/agent-persona/memory-import'
 import type { MemoryEntry } from '@shared/types/agent-persona'
 import { MEMORY_MAX_ENTRIES, MEMORY_PROMPT_MAX_CHARS, MEMORY_PROMPT_MAX_ENTRIES } from '@shared/types/agent-persona'
-import { IconRefresh } from '@tabler/icons-react'
+import { IconDownload, IconRefresh, IconUpload } from '@tabler/icons-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SettingsListItem, SettingsSection } from '@/components/settings/SettingsLayout'
@@ -35,6 +35,59 @@ function estimateMemoryBudget(memories: MemoryEntry[], budget: number, maxEntrie
     acceptedCount += 1
   }
   return used
+}
+
+const MEMORIES_EXPORT_VERSION = 1
+
+export function memoriesToJSON(memories: MemoryEntry[]): string {
+  return JSON.stringify(
+    {
+      version: MEMORIES_EXPORT_VERSION,
+      exportedAt: new Date().toISOString(),
+      memories: memories.map((entry) => ({
+        id: entry.id,
+        content: entry.content,
+        pinned: Boolean(entry.pinned),
+        createdAt: entry.createdAt,
+      })),
+    },
+    null,
+    2
+  )
+}
+
+export function memoriesToMarkdown(memories: MemoryEntry[]): string {
+  const lines = ['# Chatbox Memories', '']
+  for (const entry of memories) {
+    lines.push(`- [${entry.id}]${entry.pinned ? ' (pinned)' : ''} ${entry.content}`)
+  }
+  return `${lines.join('\n')}\n`
+}
+
+/** Parse a JSON or Markdown export back into memory contents. */
+export function parseMemoriesExport(text: string): string[] {
+  const trimmed = text.trim()
+  if (!trimmed) return []
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      const data = JSON.parse(trimmed)
+      const list: unknown[] = Array.isArray(data) ? data : Array.isArray(data?.memories) ? data.memories : []
+      return list
+        .map((entry) =>
+          typeof entry === 'string' ? entry : entry && typeof entry === 'object' && 'content' in entry && typeof entry.content === 'string' ? entry.content : ''
+        )
+        .filter((content: string) => content.trim().length > 0)
+    } catch {
+      return []
+    }
+  }
+  // Markdown: lines of the form "- [id] (pinned) content" or plain "- content".
+  return trimmed
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('- '))
+    .map((line) => line.slice(2).replace(/^\[[^\]]+\]\s*/, '').replace(/^\(pinned\)\s*/, ''))
+    .filter((content) => content.trim().length > 0)
 }
 
 export function MemoriesSection() {
@@ -154,6 +207,51 @@ export function MemoriesSection() {
     await scanLocalMemories(entries, true)
   }, [scanLocalMemories])
 
+  const handleExport = useCallback(
+    async (format: 'json' | 'markdown') => {
+      if (memories.length === 0) return
+      const content = format === 'json' ? memoriesToJSON(memories) : memoriesToMarkdown(memories)
+      const filename = format === 'json' ? 'chatbox-memories.json' : 'chatbox-memories.md'
+      try {
+        await platform.exporter.exportTextFile(filename, content)
+        addToast(t('Exported {{count}} memories.', { count: memories.length }))
+      } catch {
+        addToast(t('Failed to export memories.'))
+      }
+    },
+    [memories, t]
+  )
+
+  const handleImportFile = useCallback(
+    async (file: File | null) => {
+      if (!file) return
+      setImporting(true)
+      try {
+        const text = await file.text()
+        const contents = parseMemoriesExport(text)
+        if (contents.length === 0) {
+          addToast(t('No memories found in the file.'))
+          return
+        }
+        const result = await importMemories(contents)
+        const entries = await listMemories()
+        setMemories(entries)
+        const skippedEntries = result.skippedDuplicate + result.skippedEmpty + result.skippedTooLong + result.skippedLimit
+        addToast(
+          t(
+            'Imported {{imported}} memories. {{skipped}} duplicate, invalid, oversized, or over-limit entries were skipped.',
+            { imported: result.imported, skipped: skippedEntries }
+          )
+        )
+      } catch {
+        addToast(t('Failed to import memories.'))
+      } finally {
+        setImporting(false)
+      }
+    },
+    [t]
+  )
+
   return (
     <>
       <SettingsSection
@@ -199,6 +297,33 @@ export function MemoriesSection() {
                 {t('Scan again')}
               </Button>
             )}
+            <Button
+              size="compact-sm"
+              variant="subtle"
+              color="chatbox-gray"
+              leftSection={<IconDownload size={14} />}
+              disabled={memories.length === 0}
+              onClick={() => void handleExport('json')}
+            >
+              {t('Export')}
+            </Button>
+            <FileButton
+              accept=".json,.md,.markdown,application/json,text/markdown,text/plain"
+              onChange={(file) => void handleImportFile(file)}
+            >
+              {(props) => (
+                <Button
+                  {...props}
+                  size="compact-sm"
+                  variant="subtle"
+                  color="chatbox-gray"
+                  leftSection={<IconUpload size={14} />}
+                  loading={importing}
+                >
+                  {t('Import')}
+                </Button>
+              )}
+            </FileButton>
           </Flex>
         }
       >

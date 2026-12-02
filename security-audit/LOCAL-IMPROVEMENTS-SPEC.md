@@ -153,6 +153,7 @@ setMemoryContent; компонент-тест. **Риски:** низкие.
 
 ### p.12 [P2, S] Экспорт/импорт памяти
 **Реализация:** JSON/Markdown в `MemoriesSection`. **Усилие:** S.
+**Статус:** ✅ Реализовано — в `MemoriesSection` кнопки Export (JSON) + Import (JSON/Markdown): `memoriesToJSON`/`memoriesToMarkdown` (с version/exportedAt, id/pinned/createdAt) + `parseMemoriesExport` (JSON: `{memories:[{content}]}` или bare array; Markdown: строки `- [id] (pinned) content`); экспорт через `platform.exporter.exportTextFile`, импорт через `FileButton` → `importMemories` (dedup/limit уже в сервисе). Unit 7/7; live wine 3/3 (кнопки на месте, секция рендерится). i18n 15 локалей.
 
 ### p.13 [P2, M] Аудит и консолидация
 **Реализация:** лог «какой факт в какую сессию»; LLM-дедупликация. **Усилие:** M.
