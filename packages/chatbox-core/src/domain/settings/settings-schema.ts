@@ -58,6 +58,10 @@ export const ProviderModelInfoSchema = z.object({
     .catch([]),
   contextWindow: z.number().optional().catch(undefined),
   maxOutput: z.number().optional().catch(undefined),
+  // Per-model endpoint override. When set, this host is used for the model's calls
+  // instead of the provider-level apiHost (e.g. one model served from a different
+  // local endpoint than the rest of the provider).
+  apiHost: z.string().optional().catch(undefined),
 })
 
 export const OAuthCredentialsSchema = z.object({
@@ -76,6 +80,8 @@ export const ProviderSettingsSchema = z.object({
   apiKey: z.string().optional().catch(undefined),
   apiHost: z.string().optional().catch(undefined),
   apiPath: z.string().optional().catch(undefined),
+  // Ordered fallback endpoints tried after the primary apiHost fails (failover).
+  fallbackApiHosts: z.array(z.string()).optional().catch([]),
   models: z.array(ProviderModelInfoSchema).optional().catch(undefined),
   modelGroups: z.array(ProviderModelGroupSchema).optional().catch(undefined),
   excludedModels: z.array(z.string()).optional().catch(undefined),

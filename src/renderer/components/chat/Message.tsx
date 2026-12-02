@@ -529,6 +529,15 @@ const _Message: FC<Props> = (props) => {
           label: `${(msg.firstTokenLatency / 1000).toFixed(1)}s`,
           tooltip: t('First token latency') as string,
         })
+      // Streaming speed: output tokens per second of total generation time.
+      const outputTokens = msg.usage?.outputTokens
+      const durationMs = msg.generationDuration
+      if (outputTokens && durationMs && durationMs > 0) {
+        tips.push({
+          label: `${(outputTokens / (durationMs / 1000)).toFixed(1)} tok/s`,
+          tooltip: t('Streaming speed') as string,
+        })
+      }
     }
   } else if (props.sessionType === 'picture') {
     if (props.msg.role === 'assistant' && props.msg.style) {

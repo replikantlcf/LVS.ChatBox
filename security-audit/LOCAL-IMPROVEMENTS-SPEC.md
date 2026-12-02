@@ -72,9 +72,11 @@ getMergeOptionGroups` (`base-config.ts:43-91`) → `CustomOpenAI.listModels`
 ### p.4 [P2, S–M] Пер-модельный endpoint и failover
 **Реализация:** поле `apiHost` в `ProviderModelInfoSchema` (override провайдера) +
 список fallback в `ProviderSettingsSchema`. **Усилие:** S–M.
+**Статус:** 🟡 Частично. (1) Per-model endpoint override — ✅: `ProviderModelInfoSchema.apiHost` + `resolveModelEndpoints()` (модель → провайдер → fallbacks, dedup case-insensitive) + применение в `createCustomProviderModel` (override имеет приоритет). Unit 5/5; live wine 2/2: модель с override на работающий :11434 → PONG, модель на dead-хосте провайдера → не PONG. (2) Fallback-список: `ProviderSettingsSchema.fallbackApiHosts` + `resolveModelEndpoints` — ✅ схема/хелпер; **отложено:** фактический failover-retry в request/streaming-слое (попытать эндпоинты по порядку при ошибке) — отдельный этап.
 
 ### p.5 [P2, S] Скорость стриминга (tokens/sec, TTFT)
 **Реализация:** метрики в message-bubble для локальных моделей. **Усилие:** S.
+**Статус:** ✅ Реализовано — TTFT уже был (`msg.firstTokenLatency` + `showFirstTokenLatency`); добавлен **tokens/sec** в `Message.tsx` (`outputTokens / generationDuration` → "X.X tok/s" с tooltip «Streaming speed»), рядом с TTFT под тем же toggle; i18n 15 локалей. Live wine 3/3: PONG + TTFT (s) + tok/s отображаются (mock-модель отдаёт usage в final SSE chunk). tsc чист; полный сьют 8548 passed / 4 pre-existing.
 
 ---
 

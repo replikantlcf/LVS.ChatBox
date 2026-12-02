@@ -576,6 +576,7 @@
   "Find Files": "ファイルを検索",
   "Finishing": "完了中",
   "First token latency": "最初のTokenまでの待機時間",
+  "Streaming speed": "ストリーミング速度",
   "Focus on the Input Box": "入力ボックスにフォーカス",
   "Focus on the Input Box and Enter Web Browsing Mode": "入力ボックスにフォーカスしてWebブラウジングモードを開始",
   "Follow System": "システム設定に従う",
