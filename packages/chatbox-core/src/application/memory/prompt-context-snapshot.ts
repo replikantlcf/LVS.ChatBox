@@ -49,7 +49,9 @@ export function sessionPromptContextSnapshotMatchesMemoryState(
     memoryScope.type === 'copilot'
       ? snapshot.memoryCopilotId === memoryScope.copilotId &&
         (getSnapshotCopilotLifecycleToken(snapshot) ?? '') === (memoryScope.lifecycleToken ?? '')
-      : snapshot.memoryCopilotId === undefined
+      : memoryScope.type === 'project'
+        ? snapshot.memoryCopilotId === undefined && snapshot.memoryProjectKey === memoryScope.projectKey
+        : snapshot.memoryCopilotId === undefined && snapshot.memoryProjectKey === undefined
   return (
     matchesScope &&
     (snapshot.memoryEnabled ?? true) === memoryEnabled &&
@@ -83,9 +85,15 @@ async function reloadSnapshotMemories(
     reloaded.memoryCopilotId = memoryScope.copilotId
     if (memoryScope.lifecycleToken) reloaded.memoryCopilotLifecycleToken = memoryScope.lifecycleToken
     else delete reloaded.memoryCopilotLifecycleToken
+    delete reloaded.memoryProjectKey
+  } else if (memoryScope.type === 'project') {
+    delete reloaded.memoryCopilotId
+    delete reloaded.memoryCopilotLifecycleToken
+    reloaded.memoryProjectKey = memoryScope.projectKey
   } else {
     delete reloaded.memoryCopilotId
     delete reloaded.memoryCopilotLifecycleToken
+    delete reloaded.memoryProjectKey
   }
   return reloaded
 }

@@ -1,0 +1,58 @@
+=== All external domains referenced in source (top 40) ===
+     84 https://chatboxai.app
+     69 https://github.com
+     40 https://download.chatboxai.app
+     39 https://api.openai.com
+     34 https://api.chatboxai.app
+     22 https://skills.sh
+     17 https://api.anthropic.com
+     16 https://opencode.ai
+     15 https://svgl.app
+     14 https://api.deepseek.com
+     11 https://openrouter.ai
+     11 https://api.githubcopilot.com
+     11 http://ollama
+     10 https://my-proxy.com
+     10 https://images.test
+      9 https://open.bigmodel.cn
+      9 https://dashscope.aliyuncs.com
+      8 https://one.test
+      8 https://existing-site.vibedrop.site
+      7 https://static.chatboxai.app
+      7 https://site-1.vibedrop.site
+      7 https://chat.qwen.ai
+      6 https://vibedrop.cc
+      6 https://app.vibedrop.cc
+      5 https://upload.test
+      5 https://proxy.test
+      5 https://generativelanguage.googleapis.com
+      5 https://assets.chatboxai.app
+      5 https://api.chatboxai.com
+      4 https://www.electronjs.org
+      4 https://web.chatboxai.app
+      4 https://two.test
+      4 https://first-site.vibedrop.site
+      4 https://docs.anthropic.com
+      4 https://console.anthropic.com
+      4 https://app.local
+      4 https://app.chatboxai.app
+      4 https://api.moonshot.cn
+      4 https://api.mistral.ai
+      4 https://api.minimax.io
+
+=== updatable feed URLs ===
+      const feedUrls = [
+        'https://chatboxai.app/api/auto_upgrade',
+        'https://api.chatboxai.app/api/auto_upgrade',
+        'https://api.ai-chatbox.com/api/auto_upgrade',
+        'https://api.chatboxapp.xyz/api/auto_upgrade',
+        'https://api.chatboxai.com/api/auto_upgrade',
+      ]
+
+=== CORS proxy ===
+597:  const res = await afetch(`https://cors-proxy.chatboxai.app/api/fetch-webpage`, {
+
+=== VibeDrop ===
+13:const VIBEDROP_API_ORIGIN = 'https://api.vibedrop.cc'
+15:export const VIBEDROP_MANAGE_URL = 'https://app.vibedrop.cc'
+98:  const { status, json } = await postJson(`${VIBEDROP_API_ORIGIN}/v1/sites/inline`, body, vdKey)

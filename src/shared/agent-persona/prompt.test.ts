@@ -11,9 +11,12 @@ import {
   buildAgentPersonaPrompt,
   buildMemoriesSection,
   buildSoulSection,
+  cosineSimilarity,
   DEFAULT_SOUL_PERSONA,
   extractSoulContent,
+  selectMemoriesForPrompt,
 } from './prompt'
+import type { MemoryEntry } from '@shared/types/agent-persona'
 
 describe('buildAgentIdentityPrompt', () => {
   test('formats desktop macOS', () => {
@@ -178,6 +181,37 @@ describe('buildMemoriesSection', () => {
     expect(section).toContain('memories omitted')
   })
 
+  test('caps the number of injected entries via promptMaxEntries', () => {
+    // Plenty of room in the char budget; only the entry cap should bite.
+    const memories = Array.from({ length: 12 }, (_, i) => ({
+      id: `m${i}`,
+      content: `fact ${i}`,
+      createdAt: i,
+    }))
+    const section = buildMemoriesSection(memories, { promptMaxEntries: 5 })
+    // Newest survive (newest-first), oldest dropped.
+    expect(section).toContain('[m11]')
+    expect(section).toContain('[m7]')
+    expect(section).not.toContain('[m6]')
+    expect(section).not.toContain('[m0]')
+    expect(section).toContain('memories omitted')
+  })
+
+  test('pinned entries claim the entry cap before unpinned ones', () => {
+    const pinned = { id: 'p', content: 'pinned fact', createdAt: 1, pinned: true }
+    const unpinned = Array.from({ length: 5 }, (_, i) => ({
+      id: `u${i}`,
+      content: `fact ${i}`,
+      createdAt: i + 10,
+    }))
+    const section = buildMemoriesSection([pinned, ...unpinned], { promptMaxEntries: 3 })
+    // Pinned survives plus the two newest unpinned; older unpinned are dropped.
+    expect(section).toContain('[p] (pinned)')
+    expect(section).toContain('[u4]')
+    expect(section).toContain('[u3]')
+    expect(section).not.toContain('[u2]')
+  })
+
   test('pinned facts claim the budget before unpinned ones and are marked', () => {
     const bigEntry = 'y'.repeat(900)
     const oldPinned = { id: 'pinned', content: `old-${bigEntry}`, createdAt: 1, pinned: true }
@@ -214,6 +248,32 @@ describe('buildAgentPersonaPrompt', () => {
     expect(memoriesIx).toBeGreaterThan(soulIx)
   })
 
+  test('applies the user-tunable memory budget and entry cap', () => {
+    const memories = Array.from({ length: 12 }, (_, i) => ({
+      id: `m${i}`,
+      content: `fact ${i}`,
+      createdAt: i,
+    }))
+    // Default (no options) would keep all 12; the caps must trim them.
+    const uncapped = buildAgentPersonaPrompt({
+      platformType: 'desktop',
+      os: 'Windows',
+      soul: 'Persona.',
+      memories,
+    })
+    expect(uncapped).toContain('[m0]')
+    const capped = buildAgentPersonaPrompt({
+      platformType: 'desktop',
+      os: 'Windows',
+      soul: 'Persona.',
+      memories,
+      promptMaxEntries: 3,
+    })
+    expect(capped).toContain('[m11]')
+    expect(capped).not.toContain('[m0]')
+    expect(capped).toContain('memories omitted')
+  })
+
   test('places Copilot overlay inside Soul and before Memories', () => {
     const prompt = buildAgentPersonaPrompt({
       platformType: 'desktop',
@@ -225,5 +285,88 @@ describe('buildAgentPersonaPrompt', () => {
     const overlayIx = prompt.indexOf('You are a pirate copilot.')
     expect(overlayIx).toBeGreaterThan(prompt.indexOf('Persona body text.'))
     expect(overlayIx).toBeLessThan(prompt.indexOf('## Memories'))
+  })
+})
+
+describe('cosineSimilarity', () => {
+  test('returns 1 for parallel vectors and 0 for orthogonal', () => {
+    expect(cosineSimilarity([1, 2, 3], [2, 4, 6])).toBeCloseTo(1)
+    expect(cosineSimilarity([1, 0], [0, 1])).toBeCloseTo(0)
+  })
+
+  test('returns -Infinity for non-comparable vectors', () => {
+    expect(cosineSimilarity([1, 2], [1, 2, 3])).toBe(Number.NEGATIVE_INFINITY)
+    expect(cosineSimilarity([], [])).toBe(Number.NEGATIVE_INFINITY)
+    expect(cosineSimilarity([0, 0], [1, 1])).toBe(Number.NEGATIVE_INFINITY)
+  })
+})
+
+describe('selectMemoriesForPrompt', () => {
+  const entry = (id: string, createdAt: number, extra: Partial<MemoryEntry> = {}): MemoryEntry => ({
+    id,
+    content: `fact ${id}`,
+    createdAt,
+    ...extra,
+  })
+
+  test('ranks unpinned by similarity to the query embedding', () => {
+    const memories = [
+      entry('a', 1, { embedding: [1, 0] }), // most similar to [1,0]
+      entry('b', 2, { embedding: [0, 1] }), // orthogonal
+      entry('c', 3, { embedding: [0.9, 0.1] }), // second most similar
+    ]
+    const { accepted, omitted } = selectMemoriesForPrompt(memories, {
+      budget: 10_000,
+      maxEntries: 2,
+      queryEmbedding: [1, 0],
+    })
+    expect(omitted).toBe(1)
+    expect(accepted.map((m) => m.id)).toEqual(['a', 'c'])
+  })
+
+  test('pinned facts are eviction-proof even when less similar', () => {
+    const memories = [
+      entry('p', 1, { pinned: true, embedding: [0, 1] }),
+      entry('a', 2, { embedding: [1, 0] }),
+      entry('b', 3, { embedding: [0.9, 0.1] }),
+    ]
+    const { accepted } = selectMemoriesForPrompt(memories, {
+      budget: 10_000,
+      maxEntries: 2,
+      queryEmbedding: [1, 0],
+    })
+    expect(accepted.map((m) => m.id)).toContain('p')
+    expect(accepted).toHaveLength(2)
+  })
+
+  test('falls back to recency when no query embedding is provided', () => {
+    const memories = [entry('a', 1), entry('b', 2), entry('c', 3)]
+    const { accepted } = selectMemoriesForPrompt(memories, { budget: 10_000, maxEntries: 2 })
+    expect(accepted.map((m) => m.id)).toEqual(['c', 'b'])
+  })
+
+  test('embeds unembeddable entries after embedded ones when ranking by similarity', () => {
+    const memories = [
+      entry('plain', 99), // no embedding, very recent
+      entry('a', 1, { embedding: [1, 0] }),
+    ]
+    const { accepted } = selectMemoriesForPrompt(memories, {
+      budget: 10_000,
+      maxEntries: 2,
+      queryEmbedding: [1, 0],
+    })
+    expect(accepted.map((m) => m.id)).toEqual(['a', 'plain'])
+  })
+
+  test('respects the character budget', () => {
+    const memories = [entry('a', 1, { embedding: [1, 0] }), entry('b', 2, { embedding: [1, 0] })]
+    // Budget small enough for a single "- [x] fact x" line (~14 chars) only.
+    const { accepted, omitted } = selectMemoriesForPrompt(memories, {
+      budget: 20,
+      maxEntries: 10,
+      queryEmbedding: [1, 0],
+    })
+    expect(accepted).toHaveLength(1)
+    expect(omitted).toBe(1)
   })
 })

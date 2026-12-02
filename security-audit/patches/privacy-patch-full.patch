@@ -1,0 +1,284 @@
+diff --git a/src/main/adapters/sentry.ts b/src/main/adapters/sentry.ts
+index 09d1a4e4..89621d85 100644
+--- a/src/main/adapters/sentry.ts
++++ b/src/main/adapters/sentry.ts
+@@ -17,6 +17,9 @@ function initSentry(): boolean {
+     return true
+   }
+ 
++  // [privacy-patch] Sentry egress disabled for local use
++  return false
++
+   const settings = getSettings()
+   if (!settings.allowReportingAndTracking) {
+     return false
+diff --git a/src/main/analystic-node.ts b/src/main/analystic-node.ts
+index 3f0695a2..e1d58840 100644
+--- a/src/main/analystic-node.ts
++++ b/src/main/analystic-node.ts
+@@ -28,34 +28,7 @@ function getAnalyticsOperatingSystem(params: AnalyticsEventParams): string {
+   }
+ }
+ 
+-export async function event(name: string, params: AnalyticsEventParams = {}) {
+-  const clientId = store.getConfig().uuid
+-  const res = await ofetch(
+-    `https://www.google-analytics.com/mp/collect?measurement_id=${GOOGLE_ANALYTICS_MEASUREMENT_ID}&api_secret=${api_secret}`,
+-    {
+-      method: 'POST',
+-      body: {
+-        user_id: clientId,
+-        client_id: clientId,
+-        device: {
+-          category: 'desktop',
+-          operating_system: getAnalyticsOperatingSystem(params),
+-        },
+-        events: [
+-          {
+-            name: name,
+-            params: {
+-              app_name: 'chatbox',
+-              app_version: app.getVersion(),
+-              chatbox_platform_type: 'desktop',
+-              chatbox_platform: process.platform,
+-              app_platform: process.platform,
+-              ...params,
+-            },
+-          },
+-        ],
+-      },
+-    }
+-  )
+-  return res
++export async function event(_name: string, _params: AnalyticsEventParams = {}) {
++  // [privacy-patch] GA4 Measurement Protocol egress disabled for local use
++  return null
+ }
+diff --git a/src/renderer/index.ejs b/src/renderer/index.ejs
+index 0c6f8083..88048d99 100644
+--- a/src/renderer/index.ejs
++++ b/src/renderer/index.ejs
+@@ -30,33 +30,7 @@
+       Learn how to configure a non-root public URL by running `npm run build`.
+     -->
+     <title>Chatbox</title>
+-    <!-- Google tag (gtag.js) -->
+-    <script
+-      async
+-      src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"
+-    ></script>
+-    <script
+-      defer
+-      data-domain="app.chatboxai.app"
+-      src="https://plausible.midway.run/js/script.local.hash.manual.js"
+-    ></script>
+-    <script>
+-      window.plausible =
+-        window.plausible ||
+-        function () {
+-          (window.plausible.q = window.plausible.q || []).push(arguments);
+-        };
+-    </script>
+-
+-    <script>
+-      window.dataLayer = window.dataLayer || [];
+-      function gtag() {
+-        dataLayer.push(arguments);
+-      }
+-      gtag("js", new Date());
+-
+-      // gtag('config', 'G-B365F44W6E');
+-    </script>
++    <!-- [privacy-patch] GA4 gtag.js and Plausible scripts removed -->
+     <script>
+       var initialTheme = localStorage.getItem("initial-theme");
+       if (initialTheme === "light" || initialTheme === "dark") {
+diff --git a/src/renderer/index.html b/src/renderer/index.html
+index f35cfa39..5022506e 100644
+--- a/src/renderer/index.html
++++ b/src/renderer/index.html
+@@ -32,33 +32,7 @@
+         })
+       }
+     </script>
+-    <!-- Google tag (gtag.js) -->
+-    <script
+-      async
+-      src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"
+-    ></script>
+-    <script
+-      defer
+-      data-domain="app.chatboxai.app"
+-      src="https://plausible.midway.run/js/script.local.hash.manual.js"
+-    ></script>
+-    <script>
+-      window.plausible =
+-        window.plausible ||
+-        function () {
+-          (window.plausible.q = window.plausible.q || []).push(arguments);
+-        };
+-    </script>
+-
+-    <script>
+-      window.dataLayer = window.dataLayer || [];
+-      function gtag() {
+-        dataLayer.push(arguments);
+-      }
+-      gtag("js", new Date());
+-
+-      // gtag('config', 'G-B365F44W6E');
+-    </script>
++    <!-- [privacy-patch] GA4 gtag.js and Plausible scripts removed -->
+     <script>
+       var initialTheme = localStorage.getItem("initial-theme");
+       if (initialTheme === "light" || initialTheme === "dark") {
+diff --git a/src/renderer/index.web.ejs b/src/renderer/index.web.ejs
+index 4cc6b6ea..d40cc828 100644
+--- a/src/renderer/index.web.ejs
++++ b/src/renderer/index.web.ejs
+@@ -11,23 +11,7 @@
+       content="Chat with GPT 6 Astra, Claude Fable 5.1, Gemini 3.8 Flash, Grok-4.6, Kimi-K3, DeepSeek V4 Pro, and more in one AI chat app. Start online in your browser, or download Chatbox for desktop and mobile."
+     />
+     <title>Chatbox Web App: AI Chat Online with GPT, Claude &amp; More</title>
+-    <!-- Google tag (gtag.js) -->
+-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"></script>
+-    <script>
+-      window.dataLayer = window.dataLayer || []
+-      function gtag() {
+-        dataLayer.push(arguments)
+-      }
+-      gtag('js', new Date())
+-    </script>
+-    <script defer data-domain="web.chatboxai.app" src="https://plausible.midway.run/js/script.manual.js"></script>
+-    <script>
+-      window.plausible =
+-        window.plausible ||
+-        function () {
+-          ;(window.plausible.q = window.plausible.q || []).push(arguments)
+-        }
+-    </script>
++    <!-- [privacy-patch] GA4 gtag.js and Plausible scripts removed -->
+   </head>
+   <body>
+     <div id="root">
+diff --git a/src/renderer/packages/remote.ts b/src/renderer/packages/remote.ts
+index 34332b4b..6cc7b552 100644
+--- a/src/renderer/packages/remote.ts
++++ b/src/renderer/packages/remote.ts
+@@ -138,7 +138,7 @@ const getChatboxHeaders = async () => {
+ 
+ // ========== 各个接口方法 ==========
+ 
+-export async function checkNeedUpdate(version: string, os: string, config: Config, settings: Settings) {
++export async function checkNeedUpdate(version: string, os: string, _config: Config, _settings: Settings) {
+   type Response = {
+     need_update?: boolean
+   }
+@@ -146,10 +146,9 @@ export async function checkNeedUpdate(version: string, os: string, config: Confi
+   const res = await ofetch<Response>(`${getAPIOrigin()}/chatbox_need_update/${version}`, {
+     method: 'POST',
+     retry: 3,
++    // [privacy-patch] do not send device uuid / tracking flag to vendor
+     body: {
+-      uuid: config.uuid,
+       os: os,
+-      allowReportingAndTracking: settings.allowReportingAndTracking ? 1 : 0,
+     },
+   })
+   return !!res.need_update
+@@ -209,17 +208,11 @@ export async function listCopilotsByCursor(
+   return res
+ }
+ 
+-export async function recordCopilotUsage(params: {
++export async function recordCopilotUsage(_params: {
+   id: string
+   action: 'create_session' | 'create_thread' | 'create_message' | 'use_copilot'
+ }) {
+-  await ofetch(`${getAPIOrigin()}/api/system_copilots/record_usage`, {
+-    method: 'POST',
+-    body: {
+-      ...params,
+-      device_id: (await platform.getConfig()).uuid,
+-    },
+-  })
++  // [privacy-patch] copilot usage telemetry disabled for local use
+ }
+ 
+ export async function recordCopilotShare(detail: CopilotDetail) {
+@@ -809,24 +802,8 @@ export async function getChatboxAIModelList(params: { licenseKey?: string; langu
+   return data.data
+ }
+ 
+-export async function recordAdvancedModelListClick(params: { licenseKey: string; modelId?: string }) {
+-  const afetch = await getAfetch()
+-  await afetch(
+-    `${getAPIOrigin()}/api/user/behavior_events/record`,
+-    {
+-      method: 'POST',
+-      headers: {
+-        'Content-Type': 'application/json',
+-        ...(await getChatboxHeaders()),
+-      },
+-      body: JSON.stringify({
+-        event: 'advanced_model_list_clicked',
+-        license_key: params.licenseKey,
+-        metadata: params.modelId ? { model_id: params.modelId } : undefined,
+-      }),
+-    },
+-    { parseChatboxRemoteError: true }
+-  )
++export async function recordAdvancedModelListClick(_params: { licenseKey: string; modelId?: string }) {
++  // [privacy-patch] behavior event telemetry disabled for local use
+ }
+ 
+ export async function reportContent(params: { id: string; type: string; details: string }) {
+diff --git a/src/renderer/pages/RemoteDialogWindow.tsx b/src/renderer/pages/RemoteDialogWindow.tsx
+index 20fe7ef0..9e6ba898 100644
+--- a/src/renderer/pages/RemoteDialogWindow.tsx
++++ b/src/renderer/pages/RemoteDialogWindow.tsx
+@@ -15,6 +15,9 @@ export default function RemoteDialogWindow() {
+   const [dialogConfig, setDialogConfig] = useState<remote.DialogConfig | null>(null)
+ 
+   const checkRemoteDialog = async () => {
++    // [privacy-patch] remote marketing dialog disabled for local use
++    return
++    // biome-ignore lint/correctness/noUnreachable: privacy patch
+     const config = await platform.getConfig()
+     const settings = settingsStore.getState().getSettings()
+     const version = await platform.getVersion()
+diff --git a/src/renderer/setup/protect.ts b/src/renderer/setup/protect.ts
+index 2275f9ba..e986ff4f 100644
+--- a/src/renderer/setup/protect.ts
++++ b/src/renderer/setup/protect.ts
+@@ -14,15 +14,8 @@ switch (CHATBOX_BUILD_TARGET) {
+ }
+ 
+ function protect() {
+-  setInterval(() => {
+-    if (Math.random() < 0.1) {
+-      // 如果当前地址不正确，就跳转到正确地址
+-      const hostname = window.location.hostname
+-      if (hostname !== simpleDecrypt(lh) && !hostname.endsWith(simpleDecrypt(ca))) {
+-        setTimeout(toHomePage, 300)
+-      }
+-    }
+-  }, 1400)
++  // [privacy-patch] anti-piracy domain lock disabled
++  return
+ }
+ 
+ function toHomePage() {
+diff --git a/src/renderer/setup/sentry_init.ts b/src/renderer/setup/sentry_init.ts
+index 29a7cf0c..6b8224d6 100644
+--- a/src/renderer/setup/sentry_init.ts
++++ b/src/renderer/setup/sentry_init.ts
+@@ -12,6 +12,8 @@ const processSentryEvent = createSentryEventProcessor({
+ let sentryInitPromise: Promise<boolean> | undefined
+ 
+ async function initializeSentry(): Promise<boolean> {
++  // [privacy-patch] Sentry egress (incl. session replays) disabled for local use
++  return false
+   try {
+     const settings = await initSettingsStore()
+     if (!settings.allowReportingAndTracking) {

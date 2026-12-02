@@ -75,3 +75,35 @@ describe('createPausedMemoryTools', () => {
     }
   )
 })
+
+describe('createMemoryToolContext', () => {
+  it('maps a project scope to the persisted tool context', () => {
+    expect(createMemoryToolContext({ type: 'project', projectKey: '/repo/a' }, true)).toEqual({
+      version: 1,
+      enabled: true,
+      scope: { type: 'project', projectKey: '/repo/a' },
+    })
+  })
+
+  it('saves to the project store through the project-scoped tool', async () => {
+    const memory = new MemoryService({ storage: new InMemoryKeyValueStorage() })
+    const targetMessage = {
+      id: 'msg',
+      role: 'assistant',
+      contentParts: [
+        {
+          type: 'tool-call',
+          toolName: 'save_memory',
+          toolCallId: 'call',
+          state: 'call',
+          memoryToolContext: createMemoryToolContext({ type: 'project', projectKey: '/repo/a' }, true),
+        },
+      ],
+    }
+    const { tools } = createPausedMemoryTools({ memory, targetMessage: targetMessage as unknown as Message })
+    const result = await tools.save_memory.execute?.({ content: 'project fact' }, execution('call'))
+    expect(result).toHaveProperty('message')
+    expect((await memory.listProjectMemories('/repo/a')).map((m) => m.content)).toEqual(['project fact'])
+    expect(await memory.listMemories()).toEqual([])
+  })
+})

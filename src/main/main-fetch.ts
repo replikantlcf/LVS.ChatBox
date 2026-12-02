@@ -1,4 +1,5 @@
 import { net } from 'electron'
+import { enforceLocalOnly } from '../shared/request/local-only'
 import type { FetchImplementation } from '../shared/request/request'
 
 function isHarmonyBuild(): boolean {
@@ -105,6 +106,7 @@ async function harmonyNetRequest(input: RequestInfo | URL, init: RequestInit = {
  * use the lower-level Chromium-backed net.request API.
  */
 export const mainFetch: FetchImplementation = (input, init) => {
+  enforceLocalOnly(input)
   if (isHarmonyBuild()) {
     return harmonyNetRequest(input, init)
   }
@@ -113,5 +115,6 @@ export const mainFetch: FetchImplementation = (input, init) => {
 
 /** Use the default Electron session so Desktop direct requests honor the app's proxy configuration. */
 export const desktopSessionFetch: FetchImplementation = (input, init) => {
+  enforceLocalOnly(input)
   return net.fetch(getRequestUrl(input), init)
 }

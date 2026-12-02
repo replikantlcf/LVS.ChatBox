@@ -47,6 +47,7 @@ import { applyDevLaunchHashToUrl, buildDevLaunchHash, parseDevLaunchOptions } fr
 import type { FileEditRequest } from '../shared/file-edits'
 import { KNOWN_LOCAL_PARSER_ERROR_CODES } from '../shared/file-parse-errors'
 import { startChatboxAPIOriginProbing } from '../shared/request/chatboxai_pool'
+import { setLocalOnlyPolicy } from '../shared/request/local-only'
 import { VIEW_IMAGE_MAX_READ_BYTES } from '../shared/tools/view-image'
 import { flushSentry, sentry } from './adapters/sentry'
 import { registerAgentPersonaHandlers } from './agent-persona/ipc-handlers'
@@ -57,7 +58,6 @@ import { formatTooLargeFileRead, readRegularFileBytesBounded } from './bounded-f
 import { handleDeepLink } from './deeplinks'
 import { registerDesktopDirectRequestHandlers } from './desktop-direct-request'
 import { editTextFile, writeTextFile } from './file-mutations'
-import { parseFile } from './file-parser'
 import { isQuitForInstallRequested } from './installer-command'
 import Locale from './locales'
 import { mainFetch } from './main-fetch'
@@ -67,7 +67,6 @@ import { registerOAuthHandlers } from './oauth'
 import * as proxy from './proxy'
 import { getMainRuntimePolicy } from './qa-runtime'
 import { getQaWindowPlacementMode, resolveQaWindowBounds } from './qa-window'
-import { runRipgrepSearch } from './ripgrep-search'
 import { cleanupSandboxResources, registerSandboxHandlers } from './sandbox'
 import { bufferToArrayBuffer } from './sandbox/read-file-base64'
 import { registerSkillsHandlers } from './skills'
@@ -755,6 +754,9 @@ if (quitForInstallRequested) {
   app
     .whenReady()
     .then(async () => {
+      // Apply the local-only policy before any request, so origin probing is
+      // skipped when it is on.
+      refreshLocalOnlyPolicy()
       // Main is a separate JS context from the renderer, so it selects its own Chatbox API origin.
       startChatboxAPIOriginProbing({ fetch: mainFetch })
       await knowledgeBaseInitPromise
@@ -872,13 +874,24 @@ app.on('open-url', async (_event, url) => {
 
 registerFileTransferIpc()
 
+/** Re-apply the local-only network policy from persisted settings (main context). */
+function refreshLocalOnlyPolicy(): void {
+  const s = getSettings()
+  setLocalOnlyPolicy({
+    enabled: s.localOnlyMode === true,
+    allowedHosts: Array.isArray(s.localOnlyAllowedHosts) ? s.localOnlyAllowedHosts : [],
+  })
+}
+
 ipcMain.handle('getStoreValue', (event, key) => {
   return store.get(key)
 })
 ipcMain.handle('setStoreValue', (event, key, dataJson) => {
   // 仅在传输层用 JSON 序列化，存储层用原生数据，避免存储层 JSON 损坏后无法自动处理的情况
   const data = JSON.parse(dataJson)
-  return store.set(key, data)
+  const result = store.set(key, data)
+  if (key === 'settings') refreshLocalOnlyPolicy()
+  return result
 })
 ipcMain.handle('delStoreValue', (event, key) => {
   return store.delete(key)
@@ -892,6 +905,7 @@ ipcMain.handle('getAllStoreKeys', (event) => {
 ipcMain.handle('setAllStoreValues', (event, dataJson) => {
   const data = JSON.parse(dataJson)
   store.store = { ...store.store, ...data }
+  refreshLocalOnlyPolicy()
 })
 
 ipcMain.handle('getStoreBlob', async (event, key) => {
@@ -1039,9 +1053,11 @@ ipcMain.handle('ensureAutoLaunch', (event, enable: boolean) => {
   return autoLauncher.ensure(enable)
 })
 
-ipcMain.handle('parseFileLocally', async (event, dataJSON: string) => {
+ ipcMain.handle('parseFileLocally', async (event, dataJSON: string) => {
   const params: { filePath: string } = JSON.parse(dataJSON)
   try {
+    // Lazy: file-parser pulls heavy deps (chardet/epub/iconv-lite); load on first use.
+    const { parseFile } = await import('./file-parser')
     const data = await parseFile(params.filePath)
     return JSON.stringify({ text: data, isSupported: true })
   } catch (e) {
@@ -1138,6 +1154,8 @@ ipcMain.handle('fs:list', async (_event, params: { dirPath: string }) => {
 ipcMain.handle(
   'fs:search',
   async (_event, params: { pattern: string; dirPath: string; regex?: boolean; include?: string }) => {
+    // Lazy: ripgrep-search bundles a native binary; load on first use.
+    const { runRipgrepSearch } = await import('./ripgrep-search')
     return runRipgrepSearch({
       root: params.dirPath,
       pattern: params.pattern,

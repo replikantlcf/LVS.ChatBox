@@ -1,0 +1,108 @@
+=== grep G-B365F44W6E ===
+src/renderer/index.ejs:36:      src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"
+src/renderer/index.ejs:58:      // gtag('config', 'G-B365F44W6E');
+src/renderer/index.web.ejs:15:    <script async src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"></script>
+src/renderer/index.html:38:      src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"
+src/renderer/index.html:60:      // gtag('config', 'G-B365F44W6E');
+src/shared/analytics.ts:1:export const GOOGLE_ANALYTICS_MEASUREMENT_ID = 'G-B365F44W6E'
+
+=== src/main/analystic-node.ts (key lines) ===
+const api_secret = `3H5zJ3WTSAm-4jOajRDP7A`
+
+function getAnalyticsOperatingSystem(params: AnalyticsEventParams): string {
+  const platform = typeof params.chatbox_platform === 'string' ? params.chatbox_platform : process.platform
+  switch (platform) {
+    case 'win32':
+      return 'Windows'
+    case 'darwin':
+      // gtag 在 web/mobile 端自动采集的 macOS 取值是 'Macintosh'，保持同一维度值避免报表分裂
+      return 'Macintosh'
+    case 'linux':
+      return 'Linux'
+    case 'harmony':
+      return 'HarmonyOS'
+    default:
+      return platform
+  }
+}
+
+export async function event(name: string, params: AnalyticsEventParams = {}) {
+  const clientId = store.getConfig().uuid
+  const res = await ofetch(
+    `https://www.google-analytics.com/mp/collect?measurement_id=${GOOGLE_ANALYTICS_MEASUREMENT_ID}&api_secret=${api_secret}`,
+        user_id: clientId,
+        client_id: clientId,
+        device: {
+          category: 'desktop',
+          operating_system: getAnalyticsOperatingSystem(params),
+        },
+        events: [
+          {
+            name: name,
+            params: {
+              app_name: 'chatbox',
+              app_version: app.getVersion(),
+              chatbox_platform_type: 'desktop',
+              chatbox_platform: process.platform,
+              app_platform: process.platform,
+              ...params,
+            },
+
+=== desktop_platform.ts trackingEvent ===
+  public initTracking(): void {
+    // Desktop events are sent through the main-process Measurement Protocol bridge.
+  }
+  public async trackingEvent(name: string, params: AnalyticsEventParams): Promise<void> {
+    const chatboxPlatform = await this.getPlatform()
+    const dataJson = JSON.stringify({
+      name,
+      params: {
+        ...params,
+        chatbox_platform_type: 'desktop',
+        chatbox_platform: chatboxPlatform,
+      },
+    })
+    await this.ipc.invoke('analysticTrackingEvent', dataJson)
+  }
+
+
+=== ipc handler in main.ts ===
+ipcMain.handle('analysticTrackingEvent', (event, dataJson) => {
+  const data = JSON.parse(dataJson)
+  analystic.event(data.name, data.params).catch((e) => {
+    log.error('analystic_tracking_event', e)
+  })
+
+=== web_platform.ts initTracking ===
+  public async initTracking() {
+    const conf = await this.getConfig()
+    window.gtag('config', GOOGLE_ANALYTICS_MEASUREMENT_ID, {
+      app_name: 'chatbox',
+      user_id: conf.uuid,
+      client_id: conf.uuid,
+      app_version: await this.getVersion(),
+      chatbox_platform_type: 'web',
+      chatbox_platform: await this.getPlatform(),
+      app_platform: await this.getPlatform(),
+    })
+  }
+  public trackingEvent(name: string, params: AnalyticsEventParams) {
+    window.gtag('event', name, params)
+  }
+
+=== mobile_platform.ts initTracking ===
+  public async initTracking() {
+    const conf = await this.getConfig()
+    window.gtag('config', GOOGLE_ANALYTICS_MEASUREMENT_ID, {
+      app_name: 'chatbox',
+      user_id: conf.uuid,
+      client_id: conf.uuid,
+      app_version: await this.getVersion(),
+      chatbox_platform_type: 'mobile',
+      chatbox_platform: await this.getPlatform(),
+      app_platform: await this.getPlatform(),
+    })
+  }
+  public trackingEvent(name: string, params: AnalyticsEventParams) {
+    window.gtag('event', name, params)
+  }

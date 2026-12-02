@@ -24,7 +24,7 @@ import type {
   Settings,
 } from '@shared/types'
 import type { ModelDependencies } from '@shared/types/adapters'
-import { combineMemoryStateTokens } from '@shared/types/agent-persona'
+import { combineMemoryStateTokens, projectKeyFromWorkingDirectory } from '@shared/types/agent-persona'
 import { sequenceMessages } from '@shared/utils/message'
 import {
   resolveReasoningReplayPolicy,
@@ -237,11 +237,18 @@ export async function prepareAgentGenerationHarness(
   // switch is off, stored memories are neither injected nor maintained in
   // either mode (Soul/identity are unaffected).
   const memorySelection = await getCopilotMemorySelection(session.copilotId)
-  const memoryScope = memorySelection.scope
+  let memoryScope = memorySelection.scope
+  // Project scope: when no copilot memory store is active and a working directory
+  // is set, scope memory to that project (global + project facts) so facts do not
+  // leak between projects.
+  if (memoryScope.type === 'global') {
+    const projectKey = projectKeyFromWorkingDirectory(settings.workingDirectories?.[0])
+    if (projectKey) memoryScope = { type: 'project', projectKey }
+  }
   const memoryEnabled = memoryScope.type === 'copilot' || globalSettings.memoryEnabled !== false
   const memoryStateToken = combineMemoryStateTokens(
     memorySelection.memoryStateToken,
-    memoryScope.type === 'global' ? globalSettings.memoryStateToken : ''
+    memoryScope.type === 'global' || memoryScope.type === 'project' ? globalSettings.memoryStateToken : ''
   )
   const promptContextSnapshot = await resolveSessionPromptContextSnapshot({
     effectiveAgentMode,
@@ -407,6 +414,8 @@ export async function prepareAgentGenerationHarness(
       memories: memoryEnabled ? promptContextSnapshot.memories : [],
       platformType: platform.type,
       os: getOS(),
+      promptMaxChars: globalSettings.memoryPromptMaxChars,
+      promptMaxEntries: globalSettings.memoryPromptMaxEntries,
     })
     const runtimeMetadata = injectDefaultMetadata
       ? `\n## Runtime\nCurrent model: ${model.modelId}\nSession context captured: ${formatTimestampWithZone(promptContextSnapshot.capturedAt, promptContextSnapshot.capturedUtcOffsetMinutes)}\n${SYSTEM_REMINDER_PROMPT_INSTRUCTION}`

@@ -37,6 +37,7 @@ import { PREVIEW_LINES } from '@/packages/context-management/attachment-payload'
 import * as localParser from '@/packages/local-parser'
 import { prepareLocalWorkAttachment } from '@/packages/mobile-work-mode/attachments'
 import * as remote from '@/packages/remote'
+import { isLocalOnlyEnabled } from '@shared/request/local-only'
 import { estimateTokens } from '@/packages/token'
 import platform from '@/platform'
 import storage from '@/storage'
@@ -352,6 +353,14 @@ async function canUseSessionAttachmentRag(): Promise<boolean> {
     log.debug(
       `${SESSION_ATTACHMENT_RAG_LOG_PREFIX} Capability skipped: missing active Chatbox license, hasLicense=${Boolean(licenseKey)}, method=${settingsStore.getState().licenseActivationMethod ?? 'none'}, platform=${platform.type}`
     )
+    sessionRagCapabilityCache = { key: capabilityCacheKey, value: false }
+    return false
+  }
+
+  if (isLocalOnlyEnabled()) {
+    // The RAG config is a vendor endpoint; in local-only mode it is unreachable,
+    // so report the capability as unavailable without firing the request.
+    log.debug(`${SESSION_ATTACHMENT_RAG_LOG_PREFIX} Capability skipped: local-only mode active`)
     sessionRagCapabilityCache = { key: capabilityCacheKey, value: false }
     return false
   }

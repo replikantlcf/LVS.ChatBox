@@ -1,0 +1,37 @@
+=== plausible script in HTML ===
+src/renderer/index.html:43:      src="https://plausible.midway.run/js/script.local.hash.manual.js"
+src/renderer/index.html:46:      window.plausible =
+src/renderer/index.html:47:        window.plausible ||
+src/renderer/index.html:49:          (window.plausible.q = window.plausible.q || []).push(arguments);
+src/renderer/index.ejs:41:      src="https://plausible.midway.run/js/script.local.hash.manual.js"
+src/renderer/index.ejs:44:      window.plausible =
+src/renderer/index.ejs:45:        window.plausible ||
+src/renderer/index.ejs:47:          (window.plausible.q = window.plausible.q || []).push(arguments);
+src/renderer/index.web.ejs:23:    <script defer data-domain="web.chatboxai.app" src="https://plausible.midway.run/js/script.manual.js"></script>
+src/renderer/index.web.ejs:25:      window.plausible =
+src/renderer/index.web.ejs:26:        window.plausible ||
+src/renderer/index.web.ejs:28:          ;(window.plausible.q = window.plausible.q || []).push(arguments)
+
+=== trackEvent gating ===
+export function trackEvent(event: string, props: Record<string, unknown> = {}) {
+  if (typeof window === 'undefined' || !window.plausible) {
+    return
+  }
+  // The Plausible script tag loads unconditionally in index.html, so the opt-out
+  // must be enforced here, same as trackJkEvent/trackingEvent.
+  if (!settingsStore.getState().allowReportingAndTracking) {
+    return
+  }
+  // plausible_init also applies this globally. Keeping it here guarantees that
+  // events fired during startup cannot expose a dynamic route before init finishes.
+  window.plausible(event, { props, u: normalizePlausibleUrl(window.location.href) })
+}
+
+=== plausible_init gating ===
+    if (window.plausible) {
+      // 统一使用脱敏 URL，并只为功能事件补充低基数版本属性。
+      const originalPlausible = window.plausible
+      const enhancedPlausible: Plausible = (event, options) => {
+        if (!settingsStore.getState().allowReportingAndTracking) {
+          return
+        }

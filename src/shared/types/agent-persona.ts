@@ -10,6 +10,12 @@ export const MEMORY_MAX_ENTRIES = 100
 export const MEMORY_ENTRY_MAX_CHARS = 1_000
 /** Max total characters of memory content injected into the system prompt. */
 export const MEMORY_PROMPT_MAX_CHARS = 8_000
+/**
+ * Max number of memory entries injected into the system prompt. Defaults to the
+ * storage cap (MEMORY_MAX_ENTRIES) so there is no artificial count limit beyond
+ * what is stored; user-tunable via `memoryPromptMaxEntries`.
+ */
+export const MEMORY_PROMPT_MAX_ENTRIES = MEMORY_MAX_ENTRIES
 
 export const MEMORY_STATE_TOKEN_MAX_CHARS = 128
 export const EFFECTIVE_MEMORY_STATE_TOKEN_MAX_CHARS = MEMORY_STATE_TOKEN_MAX_CHARS * 2 + 1
@@ -70,14 +76,24 @@ export const MemoryEntrySchema = z.object({
    * Optional for backward compatibility with pre-pin stored entries.
    */
   pinned: z.boolean().optional(),
+  /**
+   * Embedding vector of the content, used for similarity-based recall when the
+   * prompt budget cannot fit every entry. Optional: entries without an embedding
+   * fall back to recency ordering.
+   */
+  embedding: z.array(z.number()).optional().catch(undefined),
+  /** Identifier of the embedding model that produced `embedding` (e.g. "provider:model"). */
+  embeddedModel: z.string().optional().catch(undefined),
 })
 
 export type MemoryEntry = z.infer<typeof MemoryEntrySchema>
 
 /**
- * Which memory store a session reads and writes: the global list, or the own
- * list of the copilot the session was created from (a copilot with memory
- * enabled replaces global memory for its sessions).
+ * Which memory store a session reads and writes: the global list, the own list
+ * of the copilot the session was created from (a copilot with memory enabled
+ * replaces global memory for its sessions), or the list of a project (working
+ * directory). A project scope augments global memory with that project's facts
+ * so facts do not leak between projects.
  *
  * `epoch` pins which incarnation of the copilot id the scope was resolved
  * against, so a write issued later in the generation cannot land in the list of
@@ -87,6 +103,22 @@ export type MemoryEntry = z.infer<typeof MemoryEntrySchema>
 export type MemoryScope =
   | { type: 'global' }
   | { type: 'copilot'; copilotId: string; epoch: number; lifecycleToken?: string }
+  | { type: 'project'; projectKey: string }
+
+/**
+ * Derive a stable, platform-normalized key for a project (working directory).
+ * The key is what scopes project memory; it must be stable across runs and
+ * insensitive to trailing slashes / case so the same folder maps to one list.
+ */
+export function projectKeyFromWorkingDirectory(workingDirectory: string | undefined): string | undefined {
+  if (!workingDirectory) return undefined
+  let key = workingDirectory.replace(/\\/g, '/').trim()
+  key = key.replace(/\/+$/, '')
+  if (!key) return undefined
+  // Lowercase the drive letter on Windows-style paths; keep the rest as-is.
+  key = key.replace(/^([a-zA-Z]):/, (drive) => `${drive[0].toUpperCase()}:${drive.slice(2)}`)
+  return key
+}
 
 /** Immutable destination of one emitted memory tool call; persisted with the call. */
 export const MemoryToolContextSchema = z.object({
@@ -99,6 +131,7 @@ export const MemoryToolContextSchema = z.object({
       copilotId: z.string(),
       lifecycleToken: z.string().refine(isMemoryStateToken).optional(),
     }),
+    z.object({ type: z.literal('project'), projectKey: z.string().min(1) }),
   ]),
 })
 export type MemoryToolContext = z.infer<typeof MemoryToolContextSchema>
@@ -121,6 +154,10 @@ export const SessionPromptContextSnapshotSchema = z.object({
   memoryCopilotId: z.string().optional().catch(undefined),
   // Durable Copilot library identity, preserved across toggles and restarts.
   memoryCopilotLifecycleToken: z.string().refine(isMemoryStateToken).optional().catch(undefined),
+  // Project (working directory) whose memory list the memories above were captured
+  // from, alongside the global list. Missing means the memories came from the
+  // global list only (no project scope).
+  memoryProjectKey: z.string().optional().catch(undefined),
   // Whether memories were enabled when this snapshot's memory slice was last
   // resolved. Missing is interpreted as enabled.
   memoryEnabled: z.boolean().optional().catch(undefined),

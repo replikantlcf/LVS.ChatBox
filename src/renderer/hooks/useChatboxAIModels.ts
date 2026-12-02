@@ -67,9 +67,12 @@ const useChatboxAIModels = () => {
   const language = useLanguage()
   const { providerSettings: chatboxAISettings, setProviderSettings } = useProviderSettings(ModelProviderEnum.ChatboxAI)
   const licenseKey = useSettingsStore((state) => state.licenseKey)
+  const localOnlyMode = useSettingsStore((state) => state.localOnlyMode === true)
 
   const { data, ...others } = useQuery({
     queryKey: [CHATBOX_AI_MODELS_QUERY_KEY, language, licenseKey],
+    // The Chatbox AI model list is a vendor endpoint; skip it entirely in local-only mode.
+    enabled: !localOnlyMode,
     queryFn: async () => {
       const [manifest, modelList] = await Promise.all([
         getModelManifest({

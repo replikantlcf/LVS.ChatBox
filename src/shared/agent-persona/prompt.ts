@@ -2,6 +2,7 @@ import type { PlatformType } from '../platform'
 import {
   COPILOT_PROMPT_MAX_CHARS,
   MEMORY_PROMPT_MAX_CHARS,
+  MEMORY_PROMPT_MAX_ENTRIES,
   type MemoryEntry,
   SOUL_MAX_CHARS,
   SOUL_VIRTUAL_PATH,
@@ -106,42 +107,114 @@ export interface MemoriesSectionOptions {
   includeToolGuidance?: boolean
   /** User-tunable injection budget; falls back to MEMORY_PROMPT_MAX_CHARS. */
   promptMaxChars?: number
+  /** User-tunable entry-count cap; falls back to MEMORY_PROMPT_MAX_ENTRIES. */
+  promptMaxEntries?: number
+  /**
+   * Embedding of the current query. When provided, unpinned memories that carry an
+   * embedding are ranked by similarity instead of recency.
+   */
+  queryEmbedding?: number[]
 }
 
 function formatMemoryLine(entry: MemoryEntry): string {
   return `- [${entry.id}]${entry.pinned ? ' (pinned)' : ''} ${entry.content}`
 }
 
+/**
+ * Cosine similarity between two equal-length vectors. Returns -Infinity when the
+ * vectors are not comparable (length mismatch, zero length, or a zero-magnitude
+ * vector) so that non-embeddable entries sort to the end.
+ */
+export function cosineSimilarity(a: number[], b: number[]): number {
+  if (a.length !== b.length || a.length === 0) return Number.NEGATIVE_INFINITY
+  let dot = 0
+  let magnitudeA = 0
+  let magnitudeB = 0
+  for (let i = 0; i < a.length; i++) {
+    dot += a[i] * b[i]
+    magnitudeA += a[i] * a[i]
+    magnitudeB += b[i] * b[i]
+  }
+  if (magnitudeA === 0 || magnitudeB === 0) return Number.NEGATIVE_INFINITY
+  return dot / (Math.sqrt(magnitudeA) * Math.sqrt(magnitudeB))
+}
+
+export interface MemorySelectionOptions {
+  budget: number
+  maxEntries: number
+  /**
+   * Embedding of the current query. When provided, unpinned memories that carry an
+   * embedding are ranked by similarity (highest first); unembeddable entries fall
+   * back to recency. When omitted, the legacy recency ordering is used.
+   */
+  queryEmbedding?: number[]
+}
+
+/**
+ * Select which memories fit the prompt. Pinned facts are eviction-proof (they claim
+ * the budget before any unpinned fact). Unpinned facts are ranked by similarity to
+ * `queryEmbedding` when available, otherwise by recency.
+ */
+export function selectMemoriesForPrompt(
+  memories: MemoryEntry[],
+  options: MemorySelectionOptions
+): { accepted: MemoryEntry[]; omitted: number } {
+  const { budget, maxEntries, queryEmbedding } = options
+
+  const pinned = memories.filter((entry) => entry.pinned).sort((a, b) => b.createdAt - a.createdAt)
+  const unpinned = memories.filter((entry) => !entry.pinned)
+
+  const rankedUnpinned: MemoryEntry[] =
+    queryEmbedding && queryEmbedding.length > 0
+      ? [...unpinned].sort((a, b) => {
+          const aEmbedding = a.embedding
+          const bEmbedding = b.embedding
+          if (aEmbedding && bEmbedding) {
+            return cosineSimilarity(bEmbedding, queryEmbedding) - cosineSimilarity(aEmbedding, queryEmbedding)
+          }
+          if (aEmbedding) return -1
+          if (bEmbedding) return 1
+          return b.createdAt - a.createdAt
+        })
+      : [...unpinned].sort((a, b) => b.createdAt - a.createdAt)
+
+  const accepted: MemoryEntry[] = []
+  let used = 0
+  let omitted = 0
+  for (const entry of [...pinned, ...rankedUnpinned]) {
+    if (accepted.length >= maxEntries) {
+      omitted += 1
+      continue
+    }
+    const line = formatMemoryLine(entry)
+    if (used + line.length > budget) {
+      omitted += 1
+      continue
+    }
+    used += line.length
+    accepted.push(entry)
+  }
+
+  return { accepted, omitted }
+}
+
 export function buildMemoriesSection(memories: MemoryEntry[], options: MemoriesSectionOptions = {}): string {
   if (memories.length === 0) return ''
   const { includeToolGuidance = true } = options
   const budget = options.promptMaxChars ?? MEMORY_PROMPT_MAX_CHARS
+  const maxEntries = options.promptMaxEntries ?? MEMORY_PROMPT_MAX_ENTRIES
 
-  // Pinned facts are eviction-proof: they claim the budget first (newest-first
-  // within the group), then unpinned facts fill the remainder (newest-first).
-  const pinned = memories.filter((entry) => entry.pinned).sort((a, b) => b.createdAt - a.createdAt)
-  const unpinned = memories.filter((entry) => !entry.pinned).sort((a, b) => b.createdAt - a.createdAt)
-
-  const accepted: MemoryEntry[][] = [[], []]
-  let used = 0
-  let omitted = 0
-  for (const [index, group] of [pinned, unpinned].entries()) {
-    for (const entry of group) {
-      const line = formatMemoryLine(entry)
-      if (used + line.length > budget) {
-        omitted += 1
-        continue
-      }
-      used += line.length
-      accepted[index].push(entry)
-    }
-  }
+  const { accepted, omitted } = selectMemoriesForPrompt(memories, {
+    budget,
+    maxEntries,
+    queryEmbedding: options.queryEmbedding,
+  })
 
   // Display oldest-first within each group; the pinned group is listed first.
-  const lines: string[] = []
-  for (const group of accepted) {
-    for (const entry of [...group].sort((a, b) => a.createdAt - b.createdAt)) lines.push(formatMemoryLine(entry))
-  }
+  const lines = [
+    ...accepted.filter((entry) => entry.pinned).sort((a, b) => a.createdAt - b.createdAt),
+    ...accepted.filter((entry) => !entry.pinned).sort((a, b) => a.createdAt - b.createdAt),
+  ].map(formatMemoryLine)
 
   const omittedNote = omitted > 0 ? `\n[${omitted} memories omitted for context safety]` : ''
   const guidance = includeToolGuidance
@@ -162,10 +235,23 @@ export interface AgentPersonaPromptOptions extends AgentIdentityOptions {
   memories: MemoryEntry[]
   /** Frozen Copilot prompt for this conversation; omitted when the session has none. */
   copilotPersona?: string
+  /** User-tunable memory injection budget; falls back to MEMORY_PROMPT_MAX_CHARS. */
+  promptMaxChars?: number
+  /** User-tunable memory entry-count cap; falls back to MEMORY_PROMPT_MAX_ENTRIES. */
+  promptMaxEntries?: number
+  /**
+   * Embedding of the current query for similarity-based memory recall. When omitted,
+   * memories are selected by the legacy recency ordering.
+   */
+  queryEmbedding?: number[]
 }
 
 /** Identity + Soul + Memories — the stable head of the agent-mode system prompt. */
 export function buildAgentPersonaPrompt(options: AgentPersonaPromptOptions): string {
   return `${buildAgentIdentityPrompt(options)}
-${buildSoulSection(options.soul, options.copilotPersona)}${buildMemoriesSection(options.memories)}`
+${buildSoulSection(options.soul, options.copilotPersona)}${buildMemoriesSection(options.memories, {
+    promptMaxChars: options.promptMaxChars,
+    promptMaxEntries: options.promptMaxEntries,
+    queryEmbedding: options.queryEmbedding,
+  })}`
 }

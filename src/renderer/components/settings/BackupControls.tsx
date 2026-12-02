@@ -3,6 +3,7 @@ import type { BackupExportFormat } from '@chatbox/core/backup-export'
 import { type BackupResult, type BackupSelection, getBackupImportPartialResult } from '@chatbox/core/backup-v3'
 import { isAbortError } from '@chatbox/core/utils/abort'
 import { Box, Button, Checkbox, FileButton, Radio, Stack, Text } from '@mantine/core'
+import { TestId } from '@shared/automation/testids'
 import { IconChevronDown, IconChevronRight, IconCircleCheck, IconInfoCircle } from '@tabler/icons-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -97,6 +98,38 @@ export function BackupControls() {
       (names) => setBlocked((current) => (current ? { operation, names } : null)),
       () => {}
     )
+  }
+
+  const fullBackupSelection: BackupSelection = { sessions: true, settings: true, copilots: true, credentials: false }
+
+  // One-click full backup: everything except credentials, no dialog.
+  const fullBackup = async () => {
+    const generating = rendererBackupService.getGeneratingSessionIds(fullBackupSelection)
+    if (generating.length) {
+      showGenerating('export', generating)
+      return
+    }
+    setResult(null)
+    try {
+      const exported = await rendererBackupService.export(fullBackupSelection, 'v3')
+      setResult({
+        operation: 'export',
+        title: t('Backup archive created'),
+        warningCount: exported.complete.counts.warning,
+        missingResources: exported.missingResources,
+        message: exported.cleanupPending
+          ? t('The backup is complete. Temporary files will be cleaned up on the next start.')
+          : t('The backup file is ready.'),
+      })
+    } catch (error) {
+      if (!isAbortError(error))
+        setResult({
+          operation: 'export',
+          title: t('Export failed'),
+          message: error instanceof Error ? error.message : String(error),
+          error: true,
+        })
+    }
   }
 
   const exportBackup = async () => {
@@ -218,6 +251,21 @@ export function BackupControls() {
   return (
     <>
       <SettingsSection title={t('Backup')}>
+        <SettingRow
+          id="full-backup"
+          label={t('Full backup')}
+          description={t('One-click backup of all conversations, settings, memory and copilots.')}
+          control={
+            <Button
+              size="xs"
+              variant="light"
+              data-testid={TestId.settings.fullBackup}
+              onClick={() => void fullBackup()}
+            >
+              {t('Full backup')}
+            </Button>
+          }
+        />
         <SettingRow
           id="export-data"
           label={t('Export Data')}

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { NumberInput } from '@mantine/core'
+import { Input, NumberInput } from '@mantine/core'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CopilotMemoriesSection, MemoriesSection, SoulEditor } from '@/components/settings/agent-persona'
@@ -19,12 +19,18 @@ export function RouteComponent() {
   const memoryEnabled = useSettingsStore((s) => s.memoryEnabled !== false)
   const memoryEntryMaxChars = useSettingsStore((s) => s.memoryEntryMaxChars)
   const memoryPromptMaxChars = useSettingsStore((s) => s.memoryPromptMaxChars)
+  const memoryPromptMaxEntries = useSettingsStore((s) => s.memoryPromptMaxEntries)
   const setSettings = useSettingsStore((s) => s.setSettings)
   // Memory is global and platform-independent; Smart Switching and Soul only mean
   // something where agent mode runs, so the page narrows to memory elsewhere.
   const showAgentSettings = featureFlags.agentMode
   const memoryEntryMaxCharsId = useId()
   const memoryPromptMaxCharsId = useId()
+  const memoryPromptMaxEntriesId = useId()
+  const localOnlyMode = useSettingsStore((s) => s.localOnlyMode === true)
+  const localOnlyAllowedHosts = useSettingsStore((s) => s.localOnlyAllowedHosts ?? [])
+  const localOnlyModeId = useId()
+  const localOnlyHostsId = useId()
 
   return (
     <SettingsPage
@@ -88,6 +94,56 @@ export function RouteComponent() {
               thousandSeparator=","
               clampBehavior="strict"
               style={{ width: 160 }}
+            />
+          }
+        />
+        <SettingRow
+          id={memoryPromptMaxEntriesId}
+          label={t('Max facts injected into the prompt')}
+          control={
+            <NumberInput
+              value={memoryPromptMaxEntries}
+              onChange={(value) =>
+                setSettings({ memoryPromptMaxEntries: typeof value === 'number' ? value : undefined })
+              }
+              min={1}
+              max={100}
+              step={1}
+              clampBehavior="strict"
+              style={{ width: 120 }}
+            />
+          }
+        />
+      </SettingsSection>
+
+      <SettingsSection
+        title={t('Local-only mode')}
+        description={t(
+          'Block all network requests except local endpoints (localhost / LAN) and the hosts below. Useful for offline or air-gapped use.'
+        )}
+      >
+        <SettingSwitchRow
+          id={localOnlyModeId}
+          label={t('Local-only mode')}
+          description={t('Allow only local and allow-listed hosts.')}
+          checked={localOnlyMode}
+          onChange={(checked) => setSettings({ localOnlyMode: checked })}
+        />
+        <SettingRow
+          id={localOnlyHostsId}
+          label={t('Allowed hosts')}
+          control={
+            <Input
+              value={localOnlyAllowedHosts.join(', ')}
+              onChange={(e) => {
+                const hosts = e.currentTarget.value
+                  .split(',')
+                  .map((h) => h.trim())
+                  .filter(Boolean)
+                setSettings({ localOnlyAllowedHosts: hosts })
+              }}
+              placeholder="example.com, api.internal"
+              style={{ width: 260 }}
             />
           }
         />

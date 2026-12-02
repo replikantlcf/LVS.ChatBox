@@ -1,0 +1,1171 @@
+diff --git a/packages/chatbox-core/src/mcp/builtin.ts b/packages/chatbox-core/src/mcp/builtin.ts
+index 43947466..42829dbd 100644
+--- a/packages/chatbox-core/src/mcp/builtin.ts
++++ b/packages/chatbox-core/src/mcp/builtin.ts
+@@ -7,7 +7,7 @@ export interface BuildinMCPServerConfig {
+   url: string
+ }
+ 
+-const BUILTIN_MCP_BASE_URL = 'https://mcp.chatboxai.app'
++const BUILTIN_MCP_BASE_URL = 'http://127.0.0.1' // [privacy-patch] vendor MCP egress neutralized
+ 
+ export const BUILTIN_MCP_SERVERS: BuildinMCPServerConfig[] = [
+   {
+diff --git a/src/main/adapters/sentry.ts b/src/main/adapters/sentry.ts
+index 09d1a4e4..82d39df2 100644
+--- a/src/main/adapters/sentry.ts
++++ b/src/main/adapters/sentry.ts
+@@ -1,14 +1,7 @@
+ import * as Sentry from '@sentry/node'
+-import { app } from 'electron'
+ import type { SentryAdapter, SentryScope } from '../../shared/utils/sentry_adapter'
+-import { createSentryEventProcessor, normalizeErrorForSentry } from '../../shared/utils/sentry_policy'
+-import { getSettings, store } from '../store-node'
+-
+-const processSentryEvent = createSentryEventProcessor({
+-  dedupeOriginalExceptions: true,
+-  normalSampleRate: 0.2,
+-  source: 'main',
+-})
++import { normalizeErrorForSentry } from '../../shared/utils/sentry_policy'
++import { store } from '../store-node'
+ 
+ let sentryInitialized = false
+ 
+@@ -17,49 +10,8 @@ function initSentry(): boolean {
+     return true
+   }
+ 
+-  const settings = getSettings()
+-  if (!settings.allowReportingAndTracking) {
+-    return false
+-  }
+-
+-  const version = app.getVersion()
+-  Sentry.init({
+-    dsn: 'https://eca691c5e01ebfa05958fca1fcb487a9@sentry.midway.run/697',
+-    integrations: [],
+-    environment: process.env.NODE_ENV || 'development',
+-    // Error sampling is priority-aware in beforeSend.
+-    sampleRate: 1.0,
+-    tracesSampler(samplingContext) {
+-      // For traces related to knowledge-base operations, always sample
+-      const isKnowledgeBaseTrace =
+-        samplingContext.tags?.component === 'knowledge-base-file' ||
+-        samplingContext.tags?.component === 'knowledge-base-db' ||
+-        samplingContext.tags?.component === 'knowledge-base'
+-
+-      if (isKnowledgeBaseTrace) {
+-        return 1.0 // 100% sampling for knowledge-base traces
+-      }
+-
+-      return 0.1 // 10% sampling for other traces
+-    },
+-    release: version,
+-    // 设置全局标签
+-    initialScope: {
+-      tags: {
+-        platform: 'desktop',
+-        app_version: version,
+-        error_source: 'main',
+-      },
+-    },
+-    beforeSend(event, hint) {
+-      if (!getSettings().allowReportingAndTracking) {
+-        return null
+-      }
+-      return processSentryEvent(event, hint)
+-    },
+-  })
+-  sentryInitialized = true
+-  return true
++  // [privacy-patch] Sentry egress disabled for local use
++  return false
+ }
+ 
+ initSentry()
+diff --git a/src/main/analystic-node.test.ts b/src/main/analystic-node.test.ts
+index 12fd017b..70f16337 100644
+--- a/src/main/analystic-node.test.ts
++++ b/src/main/analystic-node.test.ts
+@@ -1,98 +1,27 @@
+ import { beforeEach, describe, expect, it, vi } from 'vitest'
+ 
+-const { getConfigMock, getVersionMock, ofetchMock } = vi.hoisted(() => ({
+-  getConfigMock: vi.fn(),
+-  getVersionMock: vi.fn(),
++const { ofetchMock } = vi.hoisted(() => ({
+   ofetchMock: vi.fn(),
+ }))
+ 
+-vi.mock('electron', () => ({
+-  app: {
+-    getVersion: getVersionMock,
+-  },
+-}))
+ vi.mock('ofetch', () => ({
+   ofetch: ofetchMock,
+ }))
+-vi.mock('./store-node', () => ({
+-  getConfig: getConfigMock,
+-}))
+ 
+ import { event } from './analystic-node'
+ 
+-const osByPlatform: Record<string, string> = {
+-  win32: 'Windows',
+-  darwin: 'Macintosh',
+-  linux: 'Linux',
+-}
+-
+-describe('main-process analytics', () => {
++// [privacy-patch] Contract: main-process analytics must never open a network connection.
++describe('main-process analytics (privacy contract)', () => {
+   beforeEach(() => {
+-    getConfigMock.mockReset()
+-    getVersionMock.mockReset()
+     ofetchMock.mockReset()
+-    getConfigMock.mockReturnValue({ uuid: 'installation-uuid' })
+-    getVersionMock.mockReturnValue('1.2.3')
+-    ofetchMock.mockResolvedValue(undefined)
+   })
+ 
+-  it('uses the desktop operating system as the default analytics platform', async () => {
++  it('event() does not trigger any network request', async () => {
+     await event('app_open', { session_id: 123 })
+-
+-    expect(ofetchMock).toHaveBeenCalledWith(
+-      expect.stringContaining('https://www.google-analytics.com/mp/collect'),
+-      expect.objectContaining({
+-        body: expect.objectContaining({
+-          device: {
+-            category: 'desktop',
+-            operating_system: osByPlatform[process.platform],
+-          },
+-          events: [
+-            {
+-              name: 'app_open',
+-              params: expect.objectContaining({
+-                chatbox_platform_type: 'desktop',
+-                chatbox_platform: process.platform,
+-                app_platform: process.platform,
+-              }),
+-            },
+-          ],
+-        }),
+-      })
+-    )
++    expect(ofetchMock).not.toHaveBeenCalled()
+   })
+ 
+-  it('allows Harmony builds to override the operating-system dimension', async () => {
+-    await event('app_open', {
+-      session_id: 123,
+-      chatbox_platform_type: 'desktop',
+-      chatbox_platform: 'harmony',
+-    })
+-
+-    const request = ofetchMock.mock.calls[0][1]
+-    expect(request.body.events[0].params).toEqual(
+-      expect.objectContaining({
+-        chatbox_platform_type: 'desktop',
+-        chatbox_platform: 'harmony',
+-        app_platform: process.platform,
+-      })
+-    )
+-    expect(request.body.device).toEqual({
+-      category: 'desktop',
+-      operating_system: 'HarmonyOS',
+-    })
++  it('returns null so callers can .catch() without a response', async () => {
++    expect(await event('send_message')).toBeNull()
+   })
+-
+-  it.each(Object.entries(osByPlatform))(
+-    'maps %s to the GA operating-system dimension',
+-    async (platform, operatingSystem) => {
+-      await event('app_open', { chatbox_platform: platform })
+-
+-      const request = ofetchMock.mock.calls[0][1]
+-      expect(request.body.device).toEqual({
+-        category: 'desktop',
+-        operating_system: operatingSystem,
+-      })
+-    }
+-  )
+ })
+diff --git a/src/main/analystic-node.ts b/src/main/analystic-node.ts
+index 3f0695a2..4a6171f8 100644
+--- a/src/main/analystic-node.ts
++++ b/src/main/analystic-node.ts
+@@ -1,61 +1,6 @@
+-import { app } from 'electron'
+-import { ofetch } from 'ofetch'
+-import { type AnalyticsEventParams, GOOGLE_ANALYTICS_MEASUREMENT_ID } from '../shared/analytics'
+-import * as store from './store-node'
++import type { AnalyticsEventParams } from '../shared/analytics'
+ 
+-// Measurement Protocol 参考文档
+-// https://developers.google.com/analytics/devguides/collection/protocol/ga4/reference?hl=zh-cn&client_type=gtag
+-// https://developers.google.com/analytics/devguides/collection/protocol/ga4/sending-events?client_type=gtag&hl=zh-cn#required_parameters
+-
+-// 事件名、参数名，必须是字母、数字、下划线的组合
+-
+-const api_secret = `3H5zJ3WTSAm-4jOajRDP7A`
+-
+-function getAnalyticsOperatingSystem(params: AnalyticsEventParams): string {
+-  const platform = typeof params.chatbox_platform === 'string' ? params.chatbox_platform : process.platform
+-  switch (platform) {
+-    case 'win32':
+-      return 'Windows'
+-    case 'darwin':
+-      // gtag 在 web/mobile 端自动采集的 macOS 取值是 'Macintosh'，保持同一维度值避免报表分裂
+-      return 'Macintosh'
+-    case 'linux':
+-      return 'Linux'
+-    case 'harmony':
+-      return 'HarmonyOS'
+-    default:
+-      return platform
+-  }
+-}
+-
+-export async function event(name: string, params: AnalyticsEventParams = {}) {
+-  const clientId = store.getConfig().uuid
+-  const res = await ofetch(
+-    `https://www.google-analytics.com/mp/collect?measurement_id=${GOOGLE_ANALYTICS_MEASUREMENT_ID}&api_secret=${api_secret}`,
+-    {
+-      method: 'POST',
+-      body: {
+-        user_id: clientId,
+-        client_id: clientId,
+-        device: {
+-          category: 'desktop',
+-          operating_system: getAnalyticsOperatingSystem(params),
+-        },
+-        events: [
+-          {
+-            name: name,
+-            params: {
+-              app_name: 'chatbox',
+-              app_version: app.getVersion(),
+-              chatbox_platform_type: 'desktop',
+-              chatbox_platform: process.platform,
+-              app_platform: process.platform,
+-              ...params,
+-            },
+-          },
+-        ],
+-      },
+-    }
+-  )
+-  return res
++export async function event(_name: string, _params: AnalyticsEventParams = {}) {
++  // [privacy-patch] GA4 Measurement Protocol egress disabled for local use
++  return null
+ }
+diff --git a/src/main/app-updater.ts b/src/main/app-updater.ts
+index f43ab9e9..31072ee7 100644
+--- a/src/main/app-updater.ts
++++ b/src/main/app-updater.ts
+@@ -100,12 +100,13 @@ export class AppUpdater {
+ 
+     this.isChecking = true
+     try {
++      // [privacy-patch] vendor update feeds neutralized; auto-update stays inert
+       const feedUrls = [
+-        'https://chatboxai.app/api/auto_upgrade',
+-        'https://api.chatboxai.app/api/auto_upgrade',
+-        'https://api.ai-chatbox.com/api/auto_upgrade',
+-        'https://api.chatboxapp.xyz/api/auto_upgrade',
+-        'https://api.chatboxai.com/api/auto_upgrade',
++        'http://127.0.0.1/api/auto_upgrade',
++        'http://127.0.0.1/api/auto_upgrade',
++        'http://127.0.0.1/api/auto_upgrade',
++        'http://127.0.0.1/api/auto_upgrade',
++        'http://127.0.0.1/api/auto_upgrade',
+       ]
+ 
+       const settings = getSettings()
+diff --git a/src/main/store-node.test.ts b/src/main/store-node.test.ts
+index 7d912d4d..efb4acd0 100644
+--- a/src/main/store-node.test.ts
++++ b/src/main/store-node.test.ts
+@@ -63,7 +63,8 @@ describe('main-process settings boundary', () => {
+     const { getSettings } = await import('./store-node')
+     expect(getSettings()).toBe(settings)
+     await import('./adapters/sentry')
+-    expect(mocks.sentryInit).toHaveBeenCalledTimes(enabled ? 1 : 0)
++    // [privacy-patch] Sentry egress disabled: init must never run regardless of consent
++    expect(mocks.sentryInit).not.toHaveBeenCalled()
+     expect(mocks.set).not.toHaveBeenCalled()
+   })
+ 
+@@ -75,14 +76,12 @@ describe('main-process settings boundary', () => {
+     expect(mocks.set).not.toHaveBeenCalled()
+   })
+ 
+-  it('suppresses reporting if settings become null after Sentry initialization', async () => {
++  it('never initializes Sentry even when tracking consent is enabled', async () => {
++    // [privacy-patch] contract: Sentry.init is unreachable; no beforeSend to inspect
+     mocks.persistedSettings = { ...defaults.settings(), allowReportingAndTracking: true }
+     await import('./adapters/sentry')
+-    const options = mocks.sentryInit.mock.calls[0][0] as {
+-      beforeSend: (event: object, hint: object) => unknown
+-    }
+     mocks.persistedSettings = null
+-    expect(options.beforeSend({}, {})).toBeNull()
++    expect(mocks.sentryInit).not.toHaveBeenCalled()
+     expect(mocks.set).not.toHaveBeenCalled()
+   })
+ })
+diff --git a/src/renderer/components/Artifact.tsx b/src/renderer/components/Artifact.tsx
+index a184e9fc..0bc8d99f 100644
+--- a/src/renderer/components/Artifact.tsx
++++ b/src/renderer/components/Artifact.tsx
+@@ -260,7 +260,7 @@ export function ArtifactWithButtons(props: {
+ export function Artifact(props: { htmlCode: string; previewUrl?: string; reloadSign?: number; className?: string }) {
+   const { htmlCode, previewUrl, reloadSign, className } = props
+   const ref = useRef<HTMLIFrameElement>(null)
+-  const iframeOrigin = 'https://artifact-preview.chatboxai.app/preview'
++  const iframeOrigin = 'http://127.0.0.1/preview' // [privacy-patch] artifact preview egress neutralized
+ 
+   const sendIframeMsg = useCallback((type: 'html', code: string) => {
+     if (!ref.current) {
+diff --git a/src/renderer/components/NotificationMarkdown.tsx b/src/renderer/components/NotificationMarkdown.tsx
+index 06d52f3b..19801800 100644
+--- a/src/renderer/components/NotificationMarkdown.tsx
++++ b/src/renderer/components/NotificationMarkdown.tsx
+@@ -2,7 +2,7 @@ import { Box } from '@mui/material'
+ import type { MouseEvent } from 'react'
+ import ReactMarkdown from 'react-markdown'
+ 
+-const NOTIFICATION_ASSET_ORIGIN = 'https://assets.chatboxai.app'
++const NOTIFICATION_ASSET_ORIGIN = 'http://127.0.0.1'
+ const NOTIFICATION_ASSET_PATH = '/notifications/'
+ const LOCAL_NOTIFICATION_ASSET_ORIGINS = new Set(['http://127.0.0.1:8003', 'http://localhost:8003'])
+ const ALLOWED_ELEMENTS = [
+diff --git a/src/renderer/index.ejs b/src/renderer/index.ejs
+index 0c6f8083..88048d99 100644
+--- a/src/renderer/index.ejs
++++ b/src/renderer/index.ejs
+@@ -30,33 +30,7 @@
+       Learn how to configure a non-root public URL by running `npm run build`.
+     -->
+     <title>Chatbox</title>
+-    <!-- Google tag (gtag.js) -->
+-    <script
+-      async
+-      src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"
+-    ></script>
+-    <script
+-      defer
+-      data-domain="app.chatboxai.app"
+-      src="https://plausible.midway.run/js/script.local.hash.manual.js"
+-    ></script>
+-    <script>
+-      window.plausible =
+-        window.plausible ||
+-        function () {
+-          (window.plausible.q = window.plausible.q || []).push(arguments);
+-        };
+-    </script>
+-
+-    <script>
+-      window.dataLayer = window.dataLayer || [];
+-      function gtag() {
+-        dataLayer.push(arguments);
+-      }
+-      gtag("js", new Date());
+-
+-      // gtag('config', 'G-B365F44W6E');
+-    </script>
++    <!-- [privacy-patch] GA4 gtag.js and Plausible scripts removed -->
+     <script>
+       var initialTheme = localStorage.getItem("initial-theme");
+       if (initialTheme === "light" || initialTheme === "dark") {
+diff --git a/src/renderer/index.html b/src/renderer/index.html
+index f35cfa39..5022506e 100644
+--- a/src/renderer/index.html
++++ b/src/renderer/index.html
+@@ -32,33 +32,7 @@
+         })
+       }
+     </script>
+-    <!-- Google tag (gtag.js) -->
+-    <script
+-      async
+-      src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"
+-    ></script>
+-    <script
+-      defer
+-      data-domain="app.chatboxai.app"
+-      src="https://plausible.midway.run/js/script.local.hash.manual.js"
+-    ></script>
+-    <script>
+-      window.plausible =
+-        window.plausible ||
+-        function () {
+-          (window.plausible.q = window.plausible.q || []).push(arguments);
+-        };
+-    </script>
+-
+-    <script>
+-      window.dataLayer = window.dataLayer || [];
+-      function gtag() {
+-        dataLayer.push(arguments);
+-      }
+-      gtag("js", new Date());
+-
+-      // gtag('config', 'G-B365F44W6E');
+-    </script>
++    <!-- [privacy-patch] GA4 gtag.js and Plausible scripts removed -->
+     <script>
+       var initialTheme = localStorage.getItem("initial-theme");
+       if (initialTheme === "light" || initialTheme === "dark") {
+diff --git a/src/renderer/index.web.ejs b/src/renderer/index.web.ejs
+index 4cc6b6ea..d40cc828 100644
+--- a/src/renderer/index.web.ejs
++++ b/src/renderer/index.web.ejs
+@@ -11,23 +11,7 @@
+       content="Chat with GPT 6 Astra, Claude Fable 5.1, Gemini 3.8 Flash, Grok-4.6, Kimi-K3, DeepSeek V4 Pro, and more in one AI chat app. Start online in your browser, or download Chatbox for desktop and mobile."
+     />
+     <title>Chatbox Web App: AI Chat Online with GPT, Claude &amp; More</title>
+-    <!-- Google tag (gtag.js) -->
+-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-B365F44W6E"></script>
+-    <script>
+-      window.dataLayer = window.dataLayer || []
+-      function gtag() {
+-        dataLayer.push(arguments)
+-      }
+-      gtag('js', new Date())
+-    </script>
+-    <script defer data-domain="web.chatboxai.app" src="https://plausible.midway.run/js/script.manual.js"></script>
+-    <script>
+-      window.plausible =
+-        window.plausible ||
+-        function () {
+-          ;(window.plausible.q = window.plausible.q || []).push(arguments)
+-        }
+-    </script>
++    <!-- [privacy-patch] GA4 gtag.js and Plausible scripts removed -->
+   </head>
+   <body>
+     <div id="root">
+diff --git a/src/renderer/packages/initial_data.ts b/src/renderer/packages/initial_data.ts
+index ba35cc33..2bec8663 100644
+--- a/src/renderer/packages/initial_data.ts
++++ b/src/renderer/packages/initial_data.ts
+@@ -59,7 +59,7 @@ export const defaultSessionsForEN: Session[] = [
+     id: 'e22ab364-4681-4e24-aaba-461ed0fccfd3',
+     name: 'Travel Guide (Example)',
+     type: 'chat',
+-    picUrl: 'https://static.chatboxai.app/copilot-avatar/travel.png',
++    picUrl: 'http://127.0.0.1/copilot-avatar/travel.png',
+     messages: [
+       {
+         id: 'a639e972-10b7-4a67-8f3d-bf46e1e94c68',
+@@ -88,7 +88,7 @@ export const defaultSessionsForEN: Session[] = [
+     id: '55d92e88-02af-4c3b-a378-aa0a1970abb1',
+     name: 'Social Media Influencer (Example)',
+     type: 'chat',
+-    picUrl: 'https://static.chatboxai.app/copilot-avatar/twitter.png',
++    picUrl: 'http://127.0.0.1/copilot-avatar/twitter.png',
+     messages: [
+       {
+         id: 'f8f341f4-9a13-448d-becd-b8d07c31f8dd',
+@@ -117,7 +117,7 @@ export const defaultSessionsForEN: Session[] = [
+     id: '35df5a96-b612-406a-985b-3ab4d2c481ff',
+     name: 'Software Developer (Example)',
+     type: 'chat',
+-    picUrl: 'https://static.chatboxai.app/copilot-avatar/programmer.png',
++    picUrl: 'http://127.0.0.1/copilot-avatar/programmer.png',
+     messages: [
+       {
+         id: 'a700be6c-cbdd-43a3-b572-49e7a921c059',
+@@ -146,7 +146,7 @@ export const defaultSessionsForEN: Session[] = [
+     id: '776eac23-7b4a-40da-91cd-f233bb4742ed',
+     name: 'Translator (Example)',
+     type: 'chat',
+-    picUrl: 'https://static.chatboxai.app/copilot-avatar/translator.jpeg',
++    picUrl: 'http://127.0.0.1/copilot-avatar/translator.jpeg',
+     messages: [
+       {
+         id: '4f609d56-5e6a-40b7-8e32-7b3ba8a9a990',
+@@ -213,7 +213,7 @@ export const defaultSessionsForCN: Session[] = [
+     id: '81cfc426-48b4-4a13-ad42-bfcfc4544299',
+     name: '小红书文案生成器 (示例)',
+     type: 'chat',
+-    picUrl: 'https://static.chatboxai.app/copilot-avatar/xhs.webp',
++    picUrl: 'http://127.0.0.1/copilot-avatar/xhs.webp',
+     messages: [
+       {
+         id: '7a0de212-2790-49dd-a47a-b1cf67cfb581',
+@@ -241,7 +241,7 @@ export const defaultSessionsForCN: Session[] = [
+     id: '8732ec08-b23c-4b5e-8f65-d63d808f970f',
+     name: '夸夸机 (示例)',
+     type: 'chat',
+-    picUrl: 'https://static.chatboxai.app/copilot-avatar/9fa8f1eb09e717d110d614d7474cbc591381206547520499117.gif',
++    picUrl: 'http://127.0.0.1/copilot-avatar/9fa8f1eb09e717d110d614d7474cbc591381206547520499117.gif',
+     messages: [
+       {
+         id: '2045db61-b350-43b1-b3f2-442d68d379aa',
+@@ -270,7 +270,7 @@ export const defaultSessionsForCN: Session[] = [
+     id: '3e091ac6-ebfa-42c9-b125-c67ac2d45ee1',
+     name: '翻译助手 (示例)',
+     type: 'chat',
+-    picUrl: 'https://static.chatboxai.app/copilot-avatar/translator.jpeg',
++    picUrl: 'http://127.0.0.1/copilot-avatar/translator.jpeg',
+     messages: [
+       {
+         id: 'ed9b9e74-1715-446e-b3c1-bed565c4878c',
+@@ -327,9 +327,9 @@ export const imageCreatorSessionForCN: Session = {
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/card1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/card2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/card3.png' },
++        { url: 'http://127.0.0.1/image-demo/card1.png' },
++        { url: 'http://127.0.0.1/image-demo/card2.png' },
++        { url: 'http://127.0.0.1/image-demo/card3.png' },
+       ],
+     },
+     {
+@@ -342,9 +342,9 @@ export const imageCreatorSessionForCN: Session = {
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/movie1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/movie2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/movie3.png' },
++        { url: 'http://127.0.0.1/image-demo/movie1.png' },
++        { url: 'http://127.0.0.1/image-demo/movie2.png' },
++        { url: 'http://127.0.0.1/image-demo/movie3.png' },
+       ],
+     },
+     {
+@@ -357,9 +357,9 @@ export const imageCreatorSessionForCN: Session = {
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/comic1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/comic2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/comic3.png' },
++        { url: 'http://127.0.0.1/image-demo/comic1.png' },
++        { url: 'http://127.0.0.1/image-demo/comic2.png' },
++        { url: 'http://127.0.0.1/image-demo/comic3.png' },
+       ],
+     },
+     {
+@@ -372,9 +372,9 @@ export const imageCreatorSessionForCN: Session = {
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/app1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/app2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/app3.png' },
++        { url: 'http://127.0.0.1/image-demo/app1.png' },
++        { url: 'http://127.0.0.1/image-demo/app2.png' },
++        { url: 'http://127.0.0.1/image-demo/app3.png' },
+       ],
+     },
+     {
+@@ -387,9 +387,9 @@ export const imageCreatorSessionForCN: Session = {
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/girl1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/girl2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/girl3.png' },
++        { url: 'http://127.0.0.1/image-demo/girl1.png' },
++        { url: 'http://127.0.0.1/image-demo/girl2.png' },
++        { url: 'http://127.0.0.1/image-demo/girl3.png' },
+       ],
+     },
+     {
+@@ -402,9 +402,9 @@ export const imageCreatorSessionForCN: Session = {
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/cat1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/cat2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/cat3.png' },
++        { url: 'http://127.0.0.1/image-demo/cat1.png' },
++        { url: 'http://127.0.0.1/image-demo/cat2.png' },
++        { url: 'http://127.0.0.1/image-demo/cat3.png' },
+       ],
+     },
+   ].map(migrateMessage),
+@@ -440,9 +440,9 @@ Let's make art!`,
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/card1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/card2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/card3.png' },
++        { url: 'http://127.0.0.1/image-demo/card1.png' },
++        { url: 'http://127.0.0.1/image-demo/card2.png' },
++        { url: 'http://127.0.0.1/image-demo/card3.png' },
+       ],
+     },
+     {
+@@ -455,9 +455,9 @@ Let's make art!`,
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/movie1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/movie2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/movie3.png' },
++        { url: 'http://127.0.0.1/image-demo/movie1.png' },
++        { url: 'http://127.0.0.1/image-demo/movie2.png' },
++        { url: 'http://127.0.0.1/image-demo/movie3.png' },
+       ],
+     },
+     {
+@@ -470,9 +470,9 @@ Let's make art!`,
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/comic1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/comic2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/comic3.png' },
++        { url: 'http://127.0.0.1/image-demo/comic1.png' },
++        { url: 'http://127.0.0.1/image-demo/comic2.png' },
++        { url: 'http://127.0.0.1/image-demo/comic3.png' },
+       ],
+     },
+     {
+@@ -485,9 +485,9 @@ Let's make art!`,
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/app1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/app2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/app3.png' },
++        { url: 'http://127.0.0.1/image-demo/app1.png' },
++        { url: 'http://127.0.0.1/image-demo/app2.png' },
++        { url: 'http://127.0.0.1/image-demo/app3.png' },
+       ],
+     },
+     {
+@@ -500,9 +500,9 @@ Let's make art!`,
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/girl1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/girl2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/girl3.png' },
++        { url: 'http://127.0.0.1/image-demo/girl1.png' },
++        { url: 'http://127.0.0.1/image-demo/girl2.png' },
++        { url: 'http://127.0.0.1/image-demo/girl3.png' },
+       ],
+     },
+     {
+@@ -515,9 +515,9 @@ Let's make art!`,
+       role: 'assistant' as const,
+       content: '',
+       pictures: [
+-        { url: 'https://download.chatboxai.app/image-demo/cat1.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/cat2.png' },
+-        { url: 'https://download.chatboxai.app/image-demo/cat3.png' },
++        { url: 'http://127.0.0.1/image-demo/cat1.png' },
++        { url: 'http://127.0.0.1/image-demo/cat2.png' },
++        { url: 'http://127.0.0.1/image-demo/cat3.png' },
+       ],
+     },
+   ].map(migrateMessage),
+@@ -527,7 +527,7 @@ export const artifactSessionCN: Session = {
+   id: 'chatbox-chat-demo-artifact-1-cn',
+   name: '贪吃蛇(Artifact Example)',
+   type: 'chat',
+-  picUrl: 'https://download.chatboxai.app/image-demo/snake_game.png',
++  picUrl: 'http://127.0.0.1/image-demo/snake_game.png',
+   messages: [
+     {
+       id: '0104fabe-564a-4b99-b9e3-24c34a6805b2',
+@@ -592,7 +592,7 @@ export const artifactSessionEN: Session = {
+   id: 'chatbox-chat-demo-artifact-1-en',
+   name: 'Snake Game (Artifact Example)',
+   type: 'chat',
+-  picUrl: 'https://download.chatboxai.app/image-demo/snake_game.png',
++  picUrl: 'http://127.0.0.1/image-demo/snake_game.png',
+   messages: [
+     {
+       id: '0104fabe-564a-4b99-b9e3-24c34a6805b2',
+@@ -657,7 +657,7 @@ export const mermaidSessionEN: Session = {
+   id: 'mermaid-demo-1-en',
+   name: 'ChartWhiz',
+   type: 'chat',
+-  picUrl: 'https://download.chatboxai.app/image-demo/chartwhiz.png',
++  picUrl: 'http://127.0.0.1/image-demo/chartwhiz.png',
+   messages: [
+     {
+       id: '0001fabe-564a-4b99-b9e3-24c34a6805b2',
+@@ -846,7 +846,7 @@ export const mermaidSessionCN: Session = {
+   id: 'mermaid-demo-1-cn',
+   name: '做图表',
+   type: 'chat',
+-  picUrl: 'https://download.chatboxai.app/image-demo/chartwhiz.png',
++  picUrl: 'http://127.0.0.1/image-demo/chartwhiz.png',
+   messages: [
+     {
+       id: '0011fabe-564a-4b99-b9e3-24c34a6805b2',
+diff --git a/src/renderer/packages/remote.ts b/src/renderer/packages/remote.ts
+index 34332b4b..7a603518 100644
+--- a/src/renderer/packages/remote.ts
++++ b/src/renderer/packages/remote.ts
+@@ -138,21 +138,9 @@ const getChatboxHeaders = async () => {
+ 
+ // ========== 各个接口方法 ==========
+ 
+-export async function checkNeedUpdate(version: string, os: string, config: Config, settings: Settings) {
+-  type Response = {
+-    need_update?: boolean
+-  }
+-  // const res = await ofetch<Response>(`${RELEASE_ORIGIN}/chatbox_need_update/${version}`, {
+-  const res = await ofetch<Response>(`${getAPIOrigin()}/chatbox_need_update/${version}`, {
+-    method: 'POST',
+-    retry: 3,
+-    body: {
+-      uuid: config.uuid,
+-      os: os,
+-      allowReportingAndTracking: settings.allowReportingAndTracking ? 1 : 0,
+-    },
+-  })
+-  return !!res.need_update
++export async function checkNeedUpdate(_version: string, _os: string, _config: Config, _settings: Settings) {
++  // [privacy-patch] update-check phone-home disabled; no network call at all
++  return false
+ }
+ 
+ // export async function getSponsorAd(): Promise<null | SponsorAd> {
+@@ -209,17 +197,11 @@ export async function listCopilotsByCursor(
+   return res
+ }
+ 
+-export async function recordCopilotUsage(params: {
++export async function recordCopilotUsage(_params: {
+   id: string
+   action: 'create_session' | 'create_thread' | 'create_message' | 'use_copilot'
+ }) {
+-  await ofetch(`${getAPIOrigin()}/api/system_copilots/record_usage`, {
+-    method: 'POST',
+-    body: {
+-      ...params,
+-      device_id: (await platform.getConfig()).uuid,
+-    },
+-  })
++  // [privacy-patch] copilot usage telemetry disabled for local use
+ }
+ 
+ export async function recordCopilotShare(detail: CopilotDetail) {
+@@ -594,7 +576,7 @@ export async function parseUserLinkFree(params: { url: string }) {
+     text: string
+   }
+   const afetch = await getAfetch()
+-  const res = await afetch(`https://cors-proxy.chatboxai.app/api/fetch-webpage`, {
++  const res = await afetch(`http://127.0.0.1/api/fetch-webpage`, { // [privacy-patch] vendor cors-proxy neutralized
+     method: 'POST',
+     headers: {
+       'Content-Type': 'application/json',
+@@ -809,24 +791,8 @@ export async function getChatboxAIModelList(params: { licenseKey?: string; langu
+   return data.data
+ }
+ 
+-export async function recordAdvancedModelListClick(params: { licenseKey: string; modelId?: string }) {
+-  const afetch = await getAfetch()
+-  await afetch(
+-    `${getAPIOrigin()}/api/user/behavior_events/record`,
+-    {
+-      method: 'POST',
+-      headers: {
+-        'Content-Type': 'application/json',
+-        ...(await getChatboxHeaders()),
+-      },
+-      body: JSON.stringify({
+-        event: 'advanced_model_list_clicked',
+-        license_key: params.licenseKey,
+-        metadata: params.modelId ? { model_id: params.modelId } : undefined,
+-      }),
+-    },
+-    { parseChatboxRemoteError: true }
+-  )
++export async function recordAdvancedModelListClick(_params: { licenseKey: string; modelId?: string }) {
++  // [privacy-patch] behavior event telemetry disabled for local use
+ }
+ 
+ export async function reportContent(params: { id: string; type: string; details: string }) {
+diff --git a/src/renderer/packages/vibedrop.ts b/src/renderer/packages/vibedrop.ts
+index 6ef33ea1..7b6f0012 100644
+--- a/src/renderer/packages/vibedrop.ts
++++ b/src/renderer/packages/vibedrop.ts
+@@ -10,7 +10,7 @@ export { VibedropEmailRequiredError } from './vibedrop-errors'
+ // VibeDrop publishing API. The client publishes HTML artifacts directly to
+ // VibeDrop using a per-user key obtained from chatbox-backend
+ // (see issueVibedropKey in remote.ts). Replaces the old anonymous EdgeOne flow.
+-const VIBEDROP_API_ORIGIN = 'https://api.vibedrop.cc'
++const VIBEDROP_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] VibeDrop egress neutralized
+ // User-facing dashboard for managing published sites.
+ export const VIBEDROP_MANAGE_URL = 'https://app.vibedrop.cc'
+ 
+diff --git a/src/renderer/pages/ClientNotificationWindow.test.tsx b/src/renderer/pages/ClientNotificationWindow.test.tsx
+index 1d94146b..5860bf21 100644
+--- a/src/renderer/pages/ClientNotificationWindow.test.tsx
++++ b/src/renderer/pages/ClientNotificationWindow.test.tsx
+@@ -409,7 +409,7 @@ describe('ClientNotificationWindow', () => {
+       body_markdown: [
+         `[safe link](${safeUrl})`,
+         '[unsafe link](javascript:alert(1))',
+-        '![release](https://assets.chatboxai.app/notifications/release.png)',
++        '![release](http://127.0.0.1/notifications/release.png)',
+         '![local preview](http://127.0.0.1:8003/notifications/local-qa-preview.png)',
+         '![third party](https://example.com/tracker.png)',
+         '<script>alert(1)</script>',
+@@ -472,7 +472,7 @@ describe('ClientNotificationWindow', () => {
+     'sizes the cover and falls back to the bundled image on failure (narrow: %s)',
+     async (narrow) => {
+       mockMedia({ narrow })
+-      const cover = 'https://assets.chatboxai.app/notifications/cover.png'
++      const cover = 'http://127.0.0.1/notifications/cover.png'
+       render(
+         <ClientNotificationWindow
+           dependencies={createDependencies({
+@@ -532,7 +532,7 @@ describe('ClientNotificationWindow', () => {
+     }
+   )
+ 
+-  it.each([undefined, 'https://assets.chatboxai.app/notifications/custom.png'])(
++  it.each([undefined, 'http://127.0.0.1/notifications/custom.png'])(
+     'follows the application theme without overriding custom cover %s or repeating impressions',
+     async (cover_image_url) => {
+       const dependencies = createDependencies({
+diff --git a/src/renderer/pages/RemoteDialogWindow.tsx b/src/renderer/pages/RemoteDialogWindow.tsx
+index 20fe7ef0..9e6ba898 100644
+--- a/src/renderer/pages/RemoteDialogWindow.tsx
++++ b/src/renderer/pages/RemoteDialogWindow.tsx
+@@ -15,6 +15,9 @@ export default function RemoteDialogWindow() {
+   const [dialogConfig, setDialogConfig] = useState<remote.DialogConfig | null>(null)
+ 
+   const checkRemoteDialog = async () => {
++    // [privacy-patch] remote marketing dialog disabled for local use
++    return
++    // biome-ignore lint/correctness/noUnreachable: privacy patch
+     const config = await platform.getConfig()
+     const settings = settingsStore.getState().getSettings()
+     const version = await platform.getVersion()
+diff --git a/src/renderer/platform/mobile_platform.ts b/src/renderer/platform/mobile_platform.ts
+index 974f29b0..03e6769e 100644
+--- a/src/renderer/platform/mobile_platform.ts
++++ b/src/renderer/platform/mobile_platform.ts
+@@ -2,7 +2,7 @@ import { App } from '@capacitor/app'
+ import { Browser } from '@capacitor/browser'
+ import { Device } from '@capacitor/device'
+ import type { SessionRowStorePort } from '@chatbox/core/ports'
+-import { type AnalyticsEventParams, GOOGLE_ANALYTICS_MEASUREMENT_ID } from '@shared/analytics'
++import type { AnalyticsEventParams } from '@shared/analytics'
+ import * as defaults from '@shared/defaults'
+ import type { Config, Settings, ShortcutSetting } from '@shared/types'
+ import localforage from 'localforage'
+@@ -244,19 +244,10 @@ export default class MobilePlatform extends MobileSQLiteStorage implements Platf
+   }
+ 
+   public async initTracking() {
+-    const conf = await this.getConfig()
+-    window.gtag('config', GOOGLE_ANALYTICS_MEASUREMENT_ID, {
+-      app_name: 'chatbox',
+-      user_id: conf.uuid,
+-      client_id: conf.uuid,
+-      app_version: await this.getVersion(),
+-      chatbox_platform_type: 'mobile',
+-      chatbox_platform: await this.getPlatform(),
+-      app_platform: await this.getPlatform(),
+-    })
++    // [privacy-patch] GA4 gtag.js removed from HTML; nothing to configure
+   }
+-  public trackingEvent(name: string, params: AnalyticsEventParams) {
+-    window.gtag('event', name, params)
++  public trackingEvent(_name: string, _params: AnalyticsEventParams) {
++    // [privacy-patch] GA4 egress disabled
+   }
+ 
+   public async shouldShowAboutDialogWhenStartUp(): Promise<boolean> {
+diff --git a/src/renderer/platform/web_platform.ts b/src/renderer/platform/web_platform.ts
+index f0bed9f4..7ab3030c 100644
+--- a/src/renderer/platform/web_platform.ts
++++ b/src/renderer/platform/web_platform.ts
+@@ -1,5 +1,5 @@
+ import type { SessionRowStorePort } from '@chatbox/core/ports'
+-import { type AnalyticsEventParams, GOOGLE_ANALYTICS_MEASUREMENT_ID } from '@shared/analytics'
++import type { AnalyticsEventParams } from '@shared/analytics'
+ import * as defaults from '@shared/defaults'
+ import type { Config, Settings, ShortcutSetting } from '@shared/types'
+ import localforage from 'localforage'
+@@ -128,19 +128,10 @@ export default class WebPlatform extends IndexedDBStorage implements Platform {
+   }
+ 
+   public async initTracking() {
+-    const conf = await this.getConfig()
+-    window.gtag('config', GOOGLE_ANALYTICS_MEASUREMENT_ID, {
+-      app_name: 'chatbox',
+-      user_id: conf.uuid,
+-      client_id: conf.uuid,
+-      app_version: await this.getVersion(),
+-      chatbox_platform_type: 'web',
+-      chatbox_platform: await this.getPlatform(),
+-      app_platform: await this.getPlatform(),
+-    })
+-  }
+-  public trackingEvent(name: string, params: AnalyticsEventParams) {
+-    window.gtag('event', name, params)
++    // [privacy-patch] GA4 gtag.js removed from HTML; nothing to configure
++  }
++  public trackingEvent(_name: string, _params: AnalyticsEventParams) {
++    // [privacy-patch] GA4 egress disabled
+   }
+ 
+   public async shouldShowAboutDialogWhenStartUp(): Promise<boolean> {
+diff --git a/src/renderer/setup/ga_init.test.ts b/src/renderer/setup/ga_init.test.ts
+index ebf4840d..f59e3a4b 100644
+--- a/src/renderer/setup/ga_init.test.ts
++++ b/src/renderer/setup/ga_init.test.ts
+@@ -36,7 +36,10 @@ vi.mock('@/stores/settingsStore', () => ({
+   },
+ }))
+ 
+-const disableKey = 'ga-disable-G-B365F44W6E'
++import { GOOGLE_ANALYTICS_MEASUREMENT_ID } from '@shared/analytics'
++
++// [privacy-patch] measurement id is neutralized; keep the key derivation in sync
++const disableKey = `ga-disable-${GOOGLE_ANALYTICS_MEASUREMENT_ID}`
+ 
+ describe('Google Analytics initialization', () => {
+   beforeEach(() => {
+diff --git a/src/renderer/setup/protect.ts b/src/renderer/setup/protect.ts
+index 2275f9ba..e986ff4f 100644
+--- a/src/renderer/setup/protect.ts
++++ b/src/renderer/setup/protect.ts
+@@ -14,15 +14,8 @@ switch (CHATBOX_BUILD_TARGET) {
+ }
+ 
+ function protect() {
+-  setInterval(() => {
+-    if (Math.random() < 0.1) {
+-      // 如果当前地址不正确，就跳转到正确地址
+-      const hostname = window.location.hostname
+-      if (hostname !== simpleDecrypt(lh) && !hostname.endsWith(simpleDecrypt(ca))) {
+-        setTimeout(toHomePage, 300)
+-      }
+-    }
+-  }, 1400)
++  // [privacy-patch] anti-piracy domain lock disabled
++  return
+ }
+ 
+ function toHomePage() {
+diff --git a/src/renderer/setup/sentry_init.ts b/src/renderer/setup/sentry_init.ts
+index 29a7cf0c..812c9952 100644
+--- a/src/renderer/setup/sentry_init.ts
++++ b/src/renderer/setup/sentry_init.ts
+@@ -1,60 +1,11 @@
+ import * as Sentry from '@sentry/react'
+-import { createSentryEventProcessor } from '@shared/utils/sentry_policy'
+-import { initSettingsStore, settingsStore } from '@/stores/settingsStore'
+-import { CHATBOX_BUILD_PLATFORM, CHATBOX_BUILD_TARGET, NODE_ENV } from '@/variables'
+-import platform from '../platform'
+-
+-const processSentryEvent = createSentryEventProcessor({
+-  normalSampleRate: 0.1,
+-  source: 'renderer',
+-})
++import { settingsStore } from '@/stores/settingsStore'
+ 
+ let sentryInitPromise: Promise<boolean> | undefined
+ 
+ async function initializeSentry(): Promise<boolean> {
+-  try {
+-    const settings = await initSettingsStore()
+-    if (!settings.allowReportingAndTracking) {
+-      return false
+-    }
+-
+-    const version = await platform.getVersion().catch(() => 'unknown')
+-    if (!settingsStore.getState().allowReportingAndTracking) {
+-      return false
+-    }
+-    Sentry.init({
+-      dsn: 'https://eca691c5e01ebfa05958fca1fcb487a9@sentry.midway.run/697',
+-      environment: NODE_ENV,
+-      sampleRate: 1.0,
+-      tracesSampleRate: 0.1,
+-      replaysSessionSampleRate: 0.05,
+-      replaysOnErrorSampleRate: 0.05,
+-      release: version,
+-      initialScope: {
+-        tags: {
+-          platform: platform.type,
+-          app_version: version,
+-          build_target: CHATBOX_BUILD_TARGET,
+-          build_platform: CHATBOX_BUILD_PLATFORM,
+-          error_source: 'renderer',
+-        },
+-      },
+-      beforeBreadcrumb(breadcrumb) {
+-        // Console output is already persisted in local app logs and can contain user data.
+-        return breadcrumb.category === 'console' ? null : breadcrumb
+-      },
+-      beforeSend(event, hint) {
+-        if (!settingsStore.getState().allowReportingAndTracking) {
+-          return null
+-        }
+-        return processSentryEvent(event, hint)
+-      },
+-    })
+-    return true
+-  } catch (e) {
+-    console.error('Failed to initialize Sentry:', e)
+-    return false
+-  }
++  // [privacy-patch] Sentry egress (incl. session replays) disabled for local use
++  return false
+ }
+ 
+ export function initSentry(): Promise<boolean> {
+diff --git a/src/renderer/utils/request.test.ts b/src/renderer/utils/request.test.ts
+index d79f2115..38d9f732 100644
+--- a/src/renderer/utils/request.test.ts
++++ b/src/renderer/utils/request.test.ts
+@@ -96,7 +96,7 @@ describe('provider API request routing', () => {
+     await apiRequest.get('https://provider.example/v1/models', {}, { useProxy: true, retry: 0 })
+ 
+     expect(rendererFetch).toHaveBeenCalledWith(
+-      'https://cors-proxy.chatboxai.app/proxy-api/completions',
++      'http://127.0.0.1/proxy-api/completions', // [privacy-patch] vendor cors-proxy neutralized
+       expect.objectContaining({ method: 'GET' })
+     )
+     const headers = rendererFetch.mock.calls[0][1].headers as Headers
+diff --git a/src/renderer/utils/request.ts b/src/renderer/utils/request.ts
+index bc4bf5ec..46c564bb 100644
+--- a/src/renderer/utils/request.ts
++++ b/src/renderer/utils/request.ts
+@@ -64,7 +64,7 @@ async function doRequest(url: string, options: RequestOptions): Promise<Response
+   if (useProxy && !isLocalHost(url) && platform.type !== 'mobile' && platform.type !== 'desktop') {
+     const version = await platform.getVersion()
+     headers.set('CHATBOX-VERSION', version || 'unknown')
+-    requestUrl = 'https://cors-proxy.chatboxai.app/proxy-api/completions'
++    requestUrl = 'http://127.0.0.1/proxy-api/completions' // [privacy-patch] vendor cors-proxy neutralized
+   }
+ 
+   const makeRequest = async () => {
+diff --git a/src/shared/analytics.ts b/src/shared/analytics.ts
+index 7ec54c07..91df20b3 100644
+--- a/src/shared/analytics.ts
++++ b/src/shared/analytics.ts
+@@ -1,4 +1,4 @@
+-export const GOOGLE_ANALYTICS_MEASUREMENT_ID = 'G-B365F44W6E'
++export const GOOGLE_ANALYTICS_MEASUREMENT_ID = '' // [privacy-patch] GA4 measurement id removed
+ export const GOOGLE_ANALYTICS_APP_OPEN_EVENT = 'app_open'
+ 
+ export type AnalyticsEventValue = string | number | boolean
+diff --git a/src/shared/services/native-account.test.ts b/src/shared/services/native-account.test.ts
+index 3660ab02..09c52c42 100644
+--- a/src/shared/services/native-account.test.ts
++++ b/src/shared/services/native-account.test.ts
+@@ -75,7 +75,7 @@ describe('native account service', () => {
+ 
+     await expect(generateNativeWebAuthToken('access', { fetchFn })).resolves.toBe('web-token')
+     expect(fetchFn).toHaveBeenCalledWith(
+-      'https://api.chatboxai.app/api/auth/web_auth_token/generate',
++      'http://127.0.0.1/api/auth/web_auth_token/generate', // [privacy-patch] vendor origin neutralized
+       expect.objectContaining({
+         method: 'POST',
+         headers: expect.objectContaining({ 'x-chatbox-access-token': 'access' }),
+diff --git a/src/shared/services/native-account.ts b/src/shared/services/native-account.ts
+index 9c9f43e7..26507e9d 100644
+--- a/src/shared/services/native-account.ts
++++ b/src/shared/services/native-account.ts
+@@ -61,7 +61,7 @@ export interface NativeChatboxAIModelCatalog {
+   links?: { upgrade?: string }
+ }
+ 
+-const DEFAULT_API_ORIGIN = 'https://api.chatboxai.app'
++const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+ 
+ function origin(value: string | undefined): string {
+   return (value?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')
+diff --git a/src/shared/services/native-document-parser.ts b/src/shared/services/native-document-parser.ts
+index 4baf6501..988202eb 100644
+--- a/src/shared/services/native-document-parser.ts
++++ b/src/shared/services/native-document-parser.ts
+@@ -16,7 +16,7 @@ export interface NativeDocumentParserFile {
+   upload(url: string): Promise<void>
+ }
+ 
+-const DEFAULT_API_ORIGIN = 'https://api.chatboxai.app'
++const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+ 
+ function resolveOrigin(value: string | undefined): string {
+   return (value?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')
+diff --git a/src/shared/services/native-license.test.ts b/src/shared/services/native-license.test.ts
+index 6942c589..d92b7823 100644
+--- a/src/shared/services/native-license.test.ts
++++ b/src/shared/services/native-license.test.ts
+@@ -49,7 +49,7 @@ describe('native license client', () => {
+     const deactivateFetch = mockFetch({})
+     await expect(deactivateNativeLicense('key', 'inst', { fetchFn: deactivateFetch })).resolves.toBeUndefined()
+     const [url] = (deactivateFetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]
+-    expect(url).toBe('https://api.chatboxai.app/api/license/deactivate')
++    expect(url).toBe('http://127.0.0.1/api/license/deactivate') // [privacy-patch] vendor origin neutralized
+   })
+ 
+   it('returns an explicit invalid verdict', async () => {
+@@ -81,8 +81,8 @@ it('keeps read-only details on all_status and activation validation on realtime'
+   await fetchNativeLicenseDetail('expired-key', { fetchFn })
+   expect(fetchFn).toHaveBeenNthCalledWith(
+     1,
+-    'https://api.chatboxai.app/api/license/detail/all_status',
++    'http://127.0.0.1/api/license/detail/all_status', // [privacy-patch] vendor origin neutralized
+     expect.objectContaining({ headers: { Authorization: 'expired-key' } })
+   )
+-  expect(fetchFn).toHaveBeenNthCalledWith(2, 'https://api.chatboxai.app/api/license/detail/realtime', expect.anything())
++  expect(fetchFn).toHaveBeenNthCalledWith(2, 'http://127.0.0.1/api/license/detail/realtime', expect.anything())
+ })
+diff --git a/src/shared/services/native-license.ts b/src/shared/services/native-license.ts
+index 662fc9b7..d4658775 100644
+--- a/src/shared/services/native-license.ts
++++ b/src/shared/services/native-license.ts
+@@ -23,7 +23,7 @@ export interface NativeLicenseRequestOptions {
+   headers?: Record<string, string>
+ }
+ 
+-const DEFAULT_API_ORIGIN = 'https://api.chatboxai.app'
++const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+ 
+ function resolveOrigin(origin: string | undefined): string {
+   return (origin?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')
+diff --git a/src/shared/services/native-report.ts b/src/shared/services/native-report.ts
+index 5dda87ab..450d61fa 100644
+--- a/src/shared/services/native-report.ts
++++ b/src/shared/services/native-report.ts
+@@ -4,7 +4,7 @@
+  * `packages/remote.ts` which injects its `afetch` and Chatbox headers.
+  */
+ 
+-const CHATBOX_DEFAULT_ORIGIN = 'https://api.chatboxai.app'
++const CHATBOX_DEFAULT_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+ 
+ export interface ReportNativeContentOptions {
+   id: string
+diff --git a/src/shared/services/native-web-search.ts b/src/shared/services/native-web-search.ts
+index c42886b2..0e35f7bc 100644
+--- a/src/shared/services/native-web-search.ts
++++ b/src/shared/services/native-web-search.ts
+@@ -83,7 +83,7 @@ export interface NativeWebSearchOptions {
+ }
+ 
+ const TAVILY_DEFAULT_HOST = 'https://api.tavily.com'
+-const CHATBOX_DEFAULT_ORIGIN = 'https://api.chatboxai.app'
++const CHATBOX_DEFAULT_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+ const DEFAULT_MAX_RESULTS = 8
+ /** DeepSeek search accepts queries of at most 128 characters. */
+ const DEEPSEEK_MAX_QUERY_LENGTH = 128

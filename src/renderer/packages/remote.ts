@@ -12,6 +12,7 @@ import platform from '@/platform'
 import { authInfoStore } from '@/stores/authInfoStore'
 import { CHATBOX_BUILD_CHANNEL, USE_BETA_CHATBOX, USE_LOCAL_CHATBOX } from '@/variables'
 import * as chatboxaiAPI from '../../shared/request/chatboxai_pool'
+import { isLocalOnlyEnabled } from '../../shared/request/local-only'
 import { createAfetch, createAuthenticatedAfetch, uploadFile } from '../../shared/request/request'
 import {
   activateNativeLicense,
@@ -659,6 +660,11 @@ const ModelManifestResponseSchema = z.object({
 })
 
 export async function getModelManifest(params: { aiProvider: ModelProvider; licenseKey?: string; language?: string }) {
+  // In local-only mode the vendor manifest is unreachable and irrelevant; return an
+  // empty manifest instead of firing a request that would be blocked/failed.
+  if (isLocalOnlyEnabled()) {
+    return { groupName: '', models: [], imageModels: [] }
+  }
   const afetch = await getAfetch()
   const res = await afetch(
     `${getAPIOrigin()}/api/model_manifest`,

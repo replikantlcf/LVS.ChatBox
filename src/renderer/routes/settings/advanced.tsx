@@ -4,6 +4,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { DiagnosticLogsRow } from '@/components/settings/DataSections'
+import { NetworkInspectorRow } from '@/components/settings/NetworkInspectorRow'
 import { isValidProxyAddress } from '@/components/settings/proxy-address'
 import { SettingRow, SettingSwitchRow, SettingsPage, SettingsSection } from '@/components/settings/SettingsLayout'
 import { useFieldDraft } from '@/hooks/useFieldDraft'
@@ -129,6 +130,7 @@ export function RouteComponent() {
     <SettingsPage title={t('Advanced')} description={t('Network, diagnostics and privacy.')}>
       <SettingsSection title={t('Network')}>
         <ProxyRow />
+        <NetworkInspectorRow />
       </SettingsSection>
       <SettingsSection title={t('Diagnostics & privacy')}>
         <DiagnosticLogsRow />

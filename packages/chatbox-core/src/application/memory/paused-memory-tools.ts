@@ -19,7 +19,9 @@ export function createMemoryToolContext(scope: MemoryScope, enabled: boolean): M
             copilotId: scope.copilotId,
             ...(scope.lifecycleToken ? { lifecycleToken: scope.lifecycleToken } : {}),
           }
-        : { type: 'global' },
+        : scope.type === 'project'
+          ? { type: 'project', projectKey: scope.projectKey }
+          : { type: 'global' },
   }
 }
 

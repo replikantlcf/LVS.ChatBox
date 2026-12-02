@@ -35,6 +35,14 @@ describe('resolveWebBrowsingMode', () => {
     expect(resolveWebBrowsingMode('new', ModelProviderEnum.ChatboxAI, {}, undefined)).toBe(true)
     expect(resolveWebBrowsingMode('new', 'openai', {}, undefined)).toBe(false)
   })
+
+  test('defaults web browsing off for local and custom providers', () => {
+    // Local / self-hosted endpoints are offline: web_search must not be offered.
+    expect(resolveWebBrowsingMode('new', 'custom-provider-abc123', {}, undefined)).toBe(false)
+    expect(resolveWebBrowsingMode('existing', 'custom-provider-abc123', {}, true)).toBe(false)
+    expect(resolveWebBrowsingMode('new', 'ollama', {}, undefined)).toBe(false)
+    expect(resolveWebBrowsingMode('new', 'lmstudio', {}, undefined)).toBe(false)
+  })
 })
 
 describe('new-chat Web Search preference', () => {

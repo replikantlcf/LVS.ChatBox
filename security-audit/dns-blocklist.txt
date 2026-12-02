@@ -1,0 +1,40 @@
+# DNS-блок-лист Chatbox CE — домены сбора данных / phone-home
+#
+# ВНИМАНИЕ (решение 2026-11-30): этот файл НЕ применяется в систему.
+# Нейтрализация выполнена в коде: patches/privacy-patch-v2.patch (адреса -> 127.0.0.1)
+# + build-флаг USE_LOCAL_API=1 (API-origin -> localhost:8002).
+# Файл остаётся как справочный (архитектурный обзор доменов) и для сценариев,
+# где код-патч неприменим (чужие билды, CDN-кэши).
+#
+# Формат: домен — комментарий
+# --- Телеметрия ---
+google-analytics.com        # GA4 Measurement Protocol (main-процесс)
+www.google-analytics.com    # GA4 collect
+www.googletagmanager.com    # gtag.js (web/mobile)
+plausible.midway.run        # self-hosted Plausible
+sentry.midway.run           # self-hosted Sentry (ошибки + replays)
+midway.run                  # корневой домен инфра-телеметрии (суперблок)
+#
+# --- Phone-home / идентификаторы (uuid, license key) ---
+api.chatboxai.app           # API: need_update, behavior_events, dialog_config, copilot usage, remote_config
+api.chatboxai.com           # failover origin (chatboxai_pool.ts)
+api.ai-chatbox.com          # failover origin
+api.chatboxapp.xyz          # failover origin
+api.chatbox.run             # failover origin
+chatboxai.app               # feed auto_upgrade + dialog + cors-proxy-хост
+api-beta.chatboxai.app      # beta API (если USE_BETA_API)
+#
+# --- Третьи стороны ---
+api.vibedrop.cc             # VibeDrop publish (только явное действие, но блокируется полностью)
+app.vibedrop.cc             # VibeDrop dashboard (ссылки)
+#
+# --- Статика/ассеты (не отправляют данные, но уводят на инфраструктуру вендора) ---
+static.chatboxai.app        # аватары demo-копилотов
+assets.chatboxai.app        # изображения server-push уведомлений
+download.chatboxai.app      # demo-изображения
+web.chatboxai.app           # web-приложение (data-domain plausible)
+beta.chatboxai.app          # beta
+#
+# --- Не блокировать (локальные провайдеры/легитимно): ---
+# ollama / localhost / 192.168.x — ваши локальные LLM
+# api.openai.com, api.anthropic.com и т.д. — только если сами ими пользуетесь

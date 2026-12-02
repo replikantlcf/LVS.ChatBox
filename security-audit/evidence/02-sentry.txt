@@ -1,0 +1,71 @@
+=== Sentry DSN ===
+src/renderer/setup/sentry_init.ts:26:      dsn: 'https://eca691c5e01ebfa05958fca1fcb487a9@sentry.midway.run/697',
+src/main/adapters/sentry.ts:27:    dsn: 'https://eca691c5e01ebfa05958fca1fcb487a9@sentry.midway.run/697',
+
+=== sentry.ts init (gating) ===
+function initSentry(): boolean {
+  if (sentryInitialized) {
+    return true
+  }
+
+  const settings = getSettings()
+  if (!settings.allowReportingAndTracking) {
+    return false
+  }
+
+  const version = app.getVersion()
+  Sentry.init({
+    dsn: 'https://eca691c5e01ebfa05958fca1fcb487a9@sentry.midway.run/697',
+    integrations: [],
+    environment: process.env.NODE_ENV || 'development',
+    // Error sampling is priority-aware in beforeSend.
+    sampleRate: 1.0,
+    beforeSend(event, hint) {
+      if (!getSettings().allowReportingAndTracking) {
+        return null
+      }
+      return processSentryEvent(event, hint)
+    },
+  })
+  sentryInitialized = true
+  return true
+}
+
+=== renderer sentry_init gating ===
+  try {
+    const settings = await initSettingsStore()
+    if (!settings.allowReportingAndTracking) {
+      return false
+    }
+
+    const version = await platform.getVersion().catch(() => 'unknown')
+    if (!settingsStore.getState().allowReportingAndTracking) {
+      return false
+    }
+    Sentry.init({
+      dsn: 'https://eca691c5e01ebfa05958fca1fcb487a9@sentry.midway.run/697',
+      environment: NODE_ENV,
+      sampleRate: 1.0,
+      tracesSampleRate: 0.1,
+      replaysSessionSampleRate: 0.05,
+
+=== sentryVitePlugin (build-time sourcemap upload) ===
+              }),
+            ]
+          : [externalizeDepsPlugin()]),
+        process.env.SENTRY_AUTH_TOKEN
+          ? sentryVitePlugin({
+              authToken: process.env.SENTRY_AUTH_TOKEN,
+              org: 'sentry',
+              project: 'chatbox',
+              url: 'https://sentry.midway.run/',
+              release: {
+                name: inferredRelease,
+                ...(inferredDist ? { dist: inferredDist } : {}),
+              },
+              sourcemaps: {
+                assets: isProduction ? 'release/app/dist/main/**' : 'output/main/**',
+              },
+
+=== count of captureException calls ===
+116

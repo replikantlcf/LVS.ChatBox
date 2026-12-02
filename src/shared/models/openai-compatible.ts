@@ -131,6 +131,40 @@ interface ListModelsResponse {
   }[]
 }
 
+/**
+ * True when the API host points at the local machine or a private LAN address.
+ * Used to default `tool_use` on for fetched local models (OpenAI-compatible
+ * `/models` responses do not expose tool-call support).
+ */
+export function isLocalEndpoint(apiHost: string): boolean {
+  // "host:port" with no path; keeps IPv6 brackets intact.
+  const raw = apiHost.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0]
+  if (!raw) return false
+  if (raw === '::1' || raw === '[::1]') return true
+  let host = ''
+  try {
+    // "localhost:11434" parses with an empty hostname (scheme inferred), so the
+    // non-URL fallback below must run in that case too.
+    host = new URL(apiHost).hostname
+  } catch {
+    host = ''
+  }
+  if (!host) {
+    // Not a full URL (e.g. "localhost:11434"); strip port heuristically.
+    host = raw.split(':')[0].replace(/^\[|\]$/g, '')
+  }
+  if (!host) return false
+  if (host === 'localhost' || host.endsWith('.local') || host === '::1' || host === '[::1]') return true
+  if (host === '127.0.0.1' || host === '0.0.0.0') return true
+  const octets = host.split('.').map((part) => Number(part))
+  if (octets.length === 4 && octets.every((n) => Number.isInteger(n))) {
+    if (octets[0] === 10) return true
+    if (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) return true
+    if (octets[0] === 192 && octets[1] === 168) return true
+  }
+  return false
+}
+
 export async function fetchRemoteModels(
   params: {
     apiHost: string
@@ -176,10 +210,16 @@ export async function fetchRemoteModels(
       modelInfo.contextWindow = item.context_length
     }
 
-    // Add capabilities based on architecture
-    if (item.architecture) {
-      const capabilities: ProviderModelInfo['capabilities'] = []
+    const capabilities: ProviderModelInfo['capabilities'] = []
 
+    // Local endpoints (localhost/LAN) typically serve tool-capable models, and
+    // their /models response cannot reveal that — default tool_use on. The user
+    // can still flip it off in the model editor (manual override wins).
+    if (isLocalEndpoint(params.apiHost)) {
+      capabilities.push('tool_use')
+    }
+
+    if (item.architecture) {
       // Check for vision capability
       if (item.architecture.input_modalities?.includes('image')) {
         capabilities.push('vision')
@@ -199,13 +239,10 @@ export async function fetchRemoteModels(
       ) {
         capabilities.push('reasoning')
       }
+    }
 
-      // Note: tool_use capability cannot be determined from OpenRouter response
-      // It would need to be added from local defaults
-
-      if (capabilities.length > 0) {
-        modelInfo.capabilities = capabilities
-      }
+    if (capabilities.length > 0) {
+      modelInfo.capabilities = capabilities
     }
 
     return modelInfo

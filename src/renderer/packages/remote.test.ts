@@ -15,7 +15,12 @@ import {
   uploadAndParseUserFile,
 } from './remote'
 
-const { afetch, upload, setBlob } = vi.hoisted(() => ({ afetch: vi.fn(), upload: vi.fn(), setBlob: vi.fn() }))
+const { afetch, upload, setBlob, localOnlyState } = vi.hoisted(() => ({
+  afetch: vi.fn(),
+  upload: vi.fn(),
+  setBlob: vi.fn(),
+  localOnlyState: { enabled: false },
+}))
 
 vi.mock('@shared/request/request', () => ({
   createAfetch: () => afetch,
@@ -23,6 +28,9 @@ vi.mock('@shared/request/request', () => ({
   uploadFile: upload,
 }))
 vi.mock('@shared/request/chatboxai_pool', () => ({ getChatboxAPIOrigin: () => 'https://example.test' }))
+vi.mock('@shared/request/local-only', () => ({
+  isLocalOnlyEnabled: () => localOnlyState.enabled,
+}))
 vi.mock('@/lib/utils', () => ({ getLogger: () => ({ error: vi.fn() }) }))
 vi.mock('@/platform', () => ({
   default: {
@@ -61,7 +69,10 @@ function respond(data: unknown) {
 }
 
 describe('remote model catalog compatibility', () => {
-  beforeEach(() => afetch.mockReset())
+  beforeEach(() => {
+    afetch.mockReset()
+    localOnlyState.enabled = false
+  })
 
   it('keeps supported manifest models and images when other entries are incompatible', async () => {
     respond({
@@ -112,6 +123,15 @@ describe('remote model catalog compatibility', () => {
       models: { future: incompatibleModels[0] },
     })
     expect(await getChatboxAIModelList({})).toMatchObject({ models: {}, imageModels: [] })
+  })
+
+  it('returns an empty manifest without a request when local-only mode is active', async () => {
+    localOnlyState.enabled = true
+
+    const result = await getModelManifest({ aiProvider: 'chatbox-ai' })
+
+    expect(result).toEqual({ groupName: '', models: [], imageModels: [] })
+    expect(afetch).not.toHaveBeenCalled()
   })
 
   it('rejects malformed response envelopes and collection shapes', async () => {

@@ -137,6 +137,7 @@ export const listMemories = rendererMemoryService.listMemories.bind(rendererMemo
 export const addMemory = rendererMemoryService.addMemory.bind(rendererMemoryService)
 export const deleteMemory = rendererMemoryService.deleteMemory.bind(rendererMemoryService)
 export const setMemoryPinned = rendererMemoryService.setMemoryPinned.bind(rendererMemoryService)
+export const setMemoryContent = rendererMemoryService.setMemoryContent.bind(rendererMemoryService)
 export const importMemories = rendererMemoryService.importMemories.bind(rendererMemoryService)
 export const copilotMemoryEpoch = rendererMemoryService.copilotMemoryEpoch.bind(rendererMemoryService)
 export const listAllCopilotMemories = rendererMemoryService.listAllCopilotMemories.bind(rendererMemoryService)
@@ -180,7 +181,9 @@ export async function captureSessionPromptContextSnapshot(
           memoryCopilotId: memoryScope.copilotId,
           ...(memoryScope.lifecycleToken ? { memoryCopilotLifecycleToken: memoryScope.lifecycleToken } : {}),
         }
-      : {}),
+      : memoryScope.type === 'project'
+        ? { memoryProjectKey: memoryScope.projectKey }
+        : {}),
     workspaceInstructions,
     workspaceDirectories: directories,
     capturedAt: Date.now(),

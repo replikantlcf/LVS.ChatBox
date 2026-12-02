@@ -1,0 +1,42 @@
+=== GA event names (trackingEvent literals) ===
+125:                    trackingEvent('click_view_more_plans_button_from_image_creator', {
+180:              trackingEvent('click_view_more_plans_button_from_upgrade_error_tips', {
+66:    trackingEvent('click_view_more_plans_button_from_file_parse_error', {
+'chat_config_window', { event_category: 'screen_view' }
+'clear_conversation_list', { event_category: 'user' }
+'clear_conversation_list_window', { event_category: 'screen_view' }
+'click_claim_free_plan_button', { event_category: 'user' }
+'click_deactivate_license_button', { event_category: 'user' }
+'click_get_license_button', { event_category: 'user' }
+'click_manage_license_button', { event_category: 'user' }
+'click_retrieve_license_button', { event_category: 'user' }
+'click_view_more_plans_button', { event_category: 'user' }
+'create_new_conversation', { event_category: 'user' }
+'download_app', { event_category: 'user' }
+'open_image_creator', { event_category: 'user' }
+'remote_dialog_window', { event_category: 'screen_view' }
+'send_message', { event_category: 'user' }
+
+=== Plausible event names (trackEvent literals) ===
+335:          trackEvent('knowledge_base_document_added', {
+355:      trackEvent('knowledge_base_created', {
+'import_mcp_servers_from_json', { count: bucketPlausibleCount(servers.length) }
+'knowledge_base_disabled'
+'knowledge_base_enabled'
+'sandbox_dead_link', { action })).catch(() => {}
+'save_mcp_server', { type: values.transport.type }
+
+=== app_open event ===
+        platform.trackingEvent(GOOGLE_ANALYTICS_APP_OPEN_EVENT, {
+          event_category: 'engagement',
+          session_id: currentSessionId,
+          engagement_time_msec: Math.max(1, Date.now() - currentForegroundStartedAt),
+        })
+
+=== JK analytics = no-op stub (open-source edition) ===
+// No-op analytics stubs for open-source edition
+
+export async function initJkAnalytics(..._args: unknown[]): Promise<void> {}
+export function trackJkAutoEvent(..._args: unknown[]): void {}
+export function trackJkClickEvent(..._args: unknown[]): void {}
+export function trackJkViewEvent(..._args: unknown[]): void {}

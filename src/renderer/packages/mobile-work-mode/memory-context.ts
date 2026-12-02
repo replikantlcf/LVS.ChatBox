@@ -56,6 +56,7 @@ export async function prepareCapacitorMemoryContext(
       ? buildMemoriesSection(snapshot.memories, {
           includeToolGuidance: toolsAvailable,
           promptMaxChars: request.globalSettings.memoryPromptMaxChars,
+          promptMaxEntries: request.globalSettings.memoryPromptMaxEntries,
         })
       : ''
   return {

@@ -1,0 +1,105 @@
+=== checkNeedUpdate (uuid + flag sent) ===
+export async function checkNeedUpdate(version: string, os: string, config: Config, settings: Settings) {
+  type Response = {
+    need_update?: boolean
+  }
+  // const res = await ofetch<Response>(`${RELEASE_ORIGIN}/chatbox_need_update/${version}`, {
+  const res = await ofetch<Response>(`${getAPIOrigin()}/chatbox_need_update/${version}`, {
+    method: 'POST',
+    retry: 3,
+    body: {
+      uuid: config.uuid,
+      os: os,
+      allowReportingAndTracking: settings.allowReportingAndTracking ? 1 : 0,
+    },
+  })
+  return !!res.need_update
+}
+
+=== useVersion: periodic update check (2h) ===
+      const config = await platform.getConfig()
+      const settings = await platform.getSettings()
+      const version = await platform.getVersion()
+      _setVersion(version)
+      try {
+        const os = await platform.getPlatform()
+        const needUpdate = await remote.checkNeedUpdate(version, os, config, settings)
+        setNeedCheckUpdate(needUpdate)
+      } catch (e) {
+        console.error('Failed to check for updates:', e)
+      }
+    }
+    handler()
+    updateCheckTimer.current = setInterval(handler, 2 * 60 * 60 * 1000)
+    return () => {
+
+=== recordAdvancedModelListClick ===
+export async function recordAdvancedModelListClick(params: { licenseKey: string; modelId?: string }) {
+  const afetch = await getAfetch()
+  await afetch(
+    `${getAPIOrigin()}/api/user/behavior_events/record`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(await getChatboxHeaders()),
+      },
+      body: JSON.stringify({
+        event: 'advanced_model_list_clicked',
+        license_key: params.licenseKey,
+        metadata: params.modelId ? { model_id: params.modelId } : undefined,
+      }),
+    },
+    { parseChatboxRemoteError: true }
+  )
+}
+
+=== call site ===
+      ? dayjs(license?.proTrial?.expiresAt).format('YYYY-MM-DD HH:mm')
+      : undefined,
+    reportUpgradeClick: (modelId?: string) => {
+      // Trial eligibility counts upgrade clicks made on a Lite license.
+      if (license?.plan !== 'lite' || !licenseKey) return
+      recordAdvancedModelListClick({ licenseKey, modelId }).catch((error) => {
+        console.error('Failed to record advanced model list click:', error)
+      })
+    },
+  }
+}
+
+=== recordCopilotUsage (device_id) ===
+export async function recordCopilotUsage(params: {
+  id: string
+  action: 'create_session' | 'create_thread' | 'create_message' | 'use_copilot'
+}) {
+  await ofetch(`${getAPIOrigin()}/api/system_copilots/record_usage`, {
+    method: 'POST',
+    body: {
+      ...params,
+      device_id: (await platform.getConfig()).uuid,
+    },
+  })
+}
+
+=== api origins pool: server-advertised origins ===
+async function fetchAdvertisedOrigins(origin: string, signal: AbortSignal): Promise<string[]> {
+  const controller = new AbortController()
+  const abort = () => controller.abort()
+  const timer = setTimeout(abort, PROBE_TIMEOUT_MS)
+  signal.addEventListener('abort', abort, { once: true })
+  try {
+    const res = await probeFetch(`${origin}/api/api_origins`, {
+      signal: controller.signal as unknown as NonNullable<RequestInit['signal']>,
+    })
+    if (!res.ok) throw new Error(`Status Code ${res.status}`)
+    const body: unknown = await res.json()
+    const origins = (body as { data?: { api_origins?: unknown } } | null)?.data?.api_origins
+    if (!Array.isArray(origins) || !origins.every(isOrigin) || !origins.some((o) => DEFAULT_POOL.includes(o))) {
+      throw new Error('Invalid api_origins response')
+    }
+    return origins
+  } finally {
+    clearTimeout(timer)
+    signal.removeEventListener('abort', abort)
+  }
+}

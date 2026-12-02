@@ -284,6 +284,31 @@ describe('MemoryService', () => {
     expect(await memory.setMemoryPinned('unknown', true)).toBe(false)
   })
 
+  test('edits a memory entry content and respects the per-entry limit', async () => {
+    const memory = new MemoryService({
+      storage: new InMemoryKeyValueStorage(),
+      now: () => 123,
+      createId: () => 'm',
+      getLimits: () => ({ entryMaxChars: 10 }),
+    })
+    const added = await memory.addMemory('short')
+    if (!added.ok) throw new Error('expected add to succeed')
+    const id = added.entry.id
+    expect(await memory.setMemoryContent(id, 'edited')).toBe(true)
+    expect((await memory.listMemories())[0]).toMatchObject({ id, content: 'edited' })
+    // Same content is a no-op that still resolves true.
+    expect(await memory.setMemoryContent(id, 'edited')).toBe(true)
+    // Trims surrounding whitespace.
+    expect(await memory.setMemoryContent(id, '  trimmed  ')).toBe(true)
+    expect((await memory.listMemories())[0]).toMatchObject({ content: 'trimmed' })
+    // Over-limit and empty content are rejected without writing.
+    expect(await memory.setMemoryContent(id, 'way too long content')).toBe(false)
+    expect(await memory.setMemoryContent(id, '   ')).toBe(false)
+    expect((await memory.listMemories())[0]).toMatchObject({ content: 'trimmed' })
+    // Unknown id is rejected.
+    expect(await memory.setMemoryContent('unknown', 'x')).toBe(false)
+  })
+
   test('honours a user-tunable per-entry limit for additions and imports', async () => {
     const memory = new MemoryService({
       storage: new InMemoryKeyValueStorage(),
@@ -297,5 +322,63 @@ describe('MemoryService', () => {
     expect(accepted.ok).toBe(true)
     const imported = await memory.importMemories(['ok', 'way too long to import'])
     expect(imported).toMatchObject({ imported: 1, skippedTooLong: 1 })
+  })
+
+  describe('project memory', () => {
+    test('stores project facts separately per project key', async () => {
+      const { memory } = harness()
+      await memory.addProjectMemory('/repo/a', 'a uses pnpm')
+      await memory.addProjectMemory('/repo/b', 'b uses npm')
+      expect(await memory.listProjectMemories('/repo/a')).toEqual([
+        expect.objectContaining({ content: 'a uses pnpm' }),
+      ])
+      expect(await memory.listProjectMemories('/repo/b')).toEqual([
+        expect.objectContaining({ content: 'b uses npm' }),
+      ])
+      // An unrelated project sees nothing.
+      expect(await memory.listProjectMemories('/repo/c')).toEqual([])
+    })
+
+    test('listMemoriesForScope(project) merges project + global, deduped, project first', async () => {
+      const { memory } = harness()
+      await memory.addMemory('global fact')
+      await memory.addProjectMemory('/repo/a', 'project fact')
+      const merged = await memory.listMemoriesForScope({ type: 'project', projectKey: '/repo/a' })
+      expect(merged.map((m) => m.content)).toEqual(['project fact', 'global fact'])
+      // A different project keeps global but not /repo/a's facts.
+      const other = await memory.listMemoriesForScope({ type: 'project', projectKey: '/repo/b' })
+      expect(other.map((m) => m.content)).toEqual(['global fact'])
+    })
+
+    test('delete/pin/content work within the project scope', async () => {
+      const { memory } = harness()
+      const added = await memory.addProjectMemory('/repo/a', 'project fact')
+      const id = (added as { ok: true; entry: { id: string } }).entry.id
+      expect(await memory.setProjectMemoryPinned('/repo/a', id, true)).toBe(true)
+      expect((await memory.listProjectMemories('/repo/a'))[0].pinned).toBe(true)
+      expect(await memory.setProjectMemoryContent('/repo/a', id, 'edited project fact')).toBe(true)
+      expect((await memory.listProjectMemories('/repo/a'))[0].content).toBe('edited project fact')
+      expect(await memory.deleteProjectMemory('/repo/a', id)).toBe(true)
+      expect(await memory.listProjectMemories('/repo/a')).toEqual([])
+    })
+
+    test('addMemoryForScope/deleteMemoryForScope route project scopes to the project store', async () => {
+      const { memory } = harness()
+      const scope = { type: 'project', projectKey: '/repo/a' } as const
+      const added = await memory.addMemoryForScope(scope, 'via scope')
+      expect(added.ok).toBe(true)
+      expect(await memory.listMemories()).toEqual([])
+      expect((await memory.listProjectMemories('/repo/a')).map((m) => m.content)).toEqual(['via scope'])
+      const id = (added as { ok: true; entry: { id: string } }).entry.id
+      expect(await memory.deleteMemoryForScope(scope, id)).toBeTruthy()
+      expect(await memory.listProjectMemories('/repo/a')).toEqual([])
+    })
+
+    test('persists project memories across a service restart', async () => {
+      const { storage, memory } = harness()
+      await memory.addProjectMemory('/repo/a', 'durable project fact')
+      const restarted = new MemoryService({ storage, now: () => 123 })
+      expect((await restarted.listProjectMemories('/repo/a')).map((m) => m.content)).toEqual(['durable project fact'])
+    })
   })
 })

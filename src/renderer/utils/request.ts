@@ -2,6 +2,7 @@ import { isBackgroundStreamRequest } from '@shared/utils/background-stream'
 import platform from '@/platform'
 import { backgroundStreamPrototypeEnabled } from '@/native/background-stream'
 import { ApiError, BaseError, NetworkError } from '../../shared/models/errors'
+import { recordNetworkRequest } from '../../shared/request/network-log'
 import { isLocalHost } from '../../shared/utils/network_utils'
 import { desktopDirectRequestFromWindow } from './desktop-direct-request'
 import { handleMobileRequest } from './mobile-request'
@@ -69,12 +70,42 @@ async function doRequest(url: string, options: RequestOptions): Promise<Response
 
   const makeRequest = async () => {
     let res: Response
-    if (platform.type === 'mobile' && (useProxy || nativeBackgroundStream)) {
-      res = await handleMobileRequest(requestUrl, method, headers, body, signal)
-    } else if (platform.type === 'desktop' && useProxy && !isLocalHost(url)) {
-      res = await desktopDirectRequestFromWindow(requestUrl, method, headers, body, signal)
-    } else {
-      res = await fetch(requestUrl, { method, headers, body, signal })
+    const started = Date.now()
+    const doFetch = async () => {
+      if (platform.type === 'mobile' && (useProxy || nativeBackgroundStream)) {
+        return handleMobileRequest(requestUrl, method, headers, body, signal)
+      } else if (platform.type === 'desktop' && useProxy && !isLocalHost(url)) {
+        return desktopDirectRequestFromWindow(requestUrl, method, headers, body, signal)
+      } else {
+        return fetch(requestUrl, { method, headers, body, signal })
+      }
+    }
+    let origin = ''
+    try {
+      origin = new URL(requestUrl, typeof window !== 'undefined' ? window.location.origin : 'http://localhost').origin
+    } catch {
+      origin = ''
+    }
+    try {
+      res = await doFetch()
+      recordNetworkRequest({
+        method,
+        url: requestUrl,
+        origin,
+        status: res.status,
+        ok: res.ok,
+        latencyMs: Date.now() - started,
+      })
+    } catch (e) {
+      recordNetworkRequest({
+        method,
+        url: requestUrl,
+        origin,
+        ok: false,
+        latencyMs: Date.now() - started,
+        error: e instanceof Error ? e.message : String(e),
+      })
+      throw e
     }
 
     if (!res.ok) {

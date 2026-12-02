@@ -626,6 +626,9 @@ export const SettingsSchema = GlobalSessionSettingsSchema.extend({
   // User-tunable memory limits. Undefined falls back to the built-in constants.
   memoryEntryMaxChars: z.number().int().min(100).max(10_000).optional().catch(undefined),
   memoryPromptMaxChars: z.number().int().min(1_000).max(100_000).optional().catch(undefined),
+  memoryPromptMaxEntries: z.number().int().min(1).max(100).optional().catch(undefined),
+  localOnlyMode: z.boolean().optional().catch(undefined),
+  localOnlyAllowedHosts: z.array(z.string().trim().min(1).max(253)).max(100).optional().catch(undefined),
 
   extension: ExtensionSettingsSchema,
   mcp: MCPSettingsSchema,

@@ -2,6 +2,8 @@ import { ApiError, BaseError, ChatboxAIAPIError, MESSAGE_ERROR_CODES, NetworkErr
 import type { AbortSignalLike } from '../types/adapters'
 import { parseJsonOrEmpty } from '../utils/json_utils'
 import { isChatboxAPI, reportChatboxAPINetworkError } from './chatboxai_pool'
+import { enforceLocalOnly } from './local-only'
+import { recordNetworkRequest } from './network-log'
 
 interface PlatformInfo {
   type: string
@@ -13,10 +15,55 @@ interface PlatformInfo {
 export type FetchImplementation = (url: RequestInfo | URL, init?: RequestInit) => Promise<Response>
 
 function getRequestOrigin(url: RequestInfo | URL): string {
-  if (url instanceof Request) {
-    return new URL(url.url).origin
+  try {
+    if (url instanceof Request) {
+      return new URL(url.url).origin
+    }
+    return new URL(url).origin
+  } catch {
+    return ''
   }
-  return new URL(url).origin
+}
+
+function toRequestUrl(url: RequestInfo | URL): string {
+  if (url instanceof Request) return url.url
+  if (typeof URL !== 'undefined' && url instanceof URL) return url.href
+  return String(url)
+}
+
+/**
+ * Wrap a fetch implementation to record every outgoing request in the in-memory
+ * network log (bounded ring buffer). Used by the network inspector UI.
+ */
+function withNetworkLogging(fetchImplementation: FetchImplementation): FetchImplementation {
+  return async (url, init) => {
+    const started = Date.now()
+    const method = (init?.method || 'GET').toUpperCase()
+    const urlString = toRequestUrl(url)
+    const origin = getRequestOrigin(url)
+    try {
+      const response = await fetchImplementation(url, init)
+      recordNetworkRequest({
+        method,
+        url: urlString,
+        origin,
+        status: response.status,
+        ok: response.ok,
+        latencyMs: Date.now() - started,
+      })
+      return response
+    } catch (e) {
+      recordNetworkRequest({
+        method,
+        url: urlString,
+        origin,
+        ok: false,
+        latencyMs: Date.now() - started,
+        error: toError(e).message,
+      })
+      throw e
+    }
+  }
 }
 
 function toError(e: unknown): Error {
@@ -100,6 +147,7 @@ export function createAfetch(
   platformInfo: PlatformInfo,
   fetchImplementation: FetchImplementation = (url, init) => fetch(url as RequestInfo, init)
 ) {
+  fetchImplementation = withNetworkLogging(fetchImplementation)
   return async function afetch(
     url: RequestInfo | URL,
     init?: RequestInit,
@@ -107,7 +155,8 @@ export function createAfetch(
       retry?: number
       parseChatboxRemoteError?: boolean
     } = {}
-  ) {
+    ) {
+    enforceLocalOnly(url)
     let requestError: BaseError | null = null
     const retry = options.retry || 0
     for (let i = 0; i < retry + 1; i++) {
@@ -256,7 +305,8 @@ export function createAuthenticatedAfetch(config: AuthenticatedAfetchConfig) {
       retry?: number
       parseChatboxRemoteError?: boolean
     } = {}
-  ) {
+    ) {
+    enforceLocalOnly(url)
     // 获取当前 tokens
     const tokens = await getTokens()
     if (!tokens) {

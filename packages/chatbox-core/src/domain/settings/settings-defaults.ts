@@ -1,4 +1,4 @@
-import { MEMORY_ENTRY_MAX_CHARS, MEMORY_PROMPT_MAX_CHARS } from '../../types/agent-persona'
+import { MEMORY_ENTRY_MAX_CHARS, MEMORY_PROMPT_MAX_CHARS, MEMORY_PROMPT_MAX_ENTRIES } from '../../types/agent-persona'
 import { getDefaultInterfaceColors } from '../../theme-colors'
 import { DEFAULT_ENABLED_BUILTIN_SKILL_NAMES } from '../../types/skills'
 import { type DocumentParserConfig, type Settings, Theme } from './settings-schema'
@@ -56,6 +56,9 @@ export function createDefaultSettings(): Settings {
     pauseOnToolCallLimit: true,
     memoryEntryMaxChars: MEMORY_ENTRY_MAX_CHARS,
     memoryPromptMaxChars: MEMORY_PROMPT_MAX_CHARS,
+    memoryPromptMaxEntries: MEMORY_PROMPT_MAX_ENTRIES,
+    localOnlyMode: false,
+    localOnlyAllowedHosts: [],
     autoLaunch: false,
     autoUpdate: true,
     betaUpdate: false,

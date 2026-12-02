@@ -1,5 +1,6 @@
 import uniq from 'lodash/uniq'
 import { getChatboxAPIOrigin, isChatboxAPIOriginOverridden, setDynamicChatboxAPIOrigin } from './chatbox-api-origin'
+import { getLocalOnlyPolicy } from './local-only'
 
 export { getChatboxAPIOrigin } from './chatbox-api-origin'
 
@@ -233,7 +234,7 @@ function stopProbing(): void {
 export function startChatboxAPIOriginProbing(
   options: { storage?: ApiOriginsStorage; fetch?: ApiOriginProbeFetch } = {}
 ): () => void {
-  if (lifecycle || isChatboxAPIOriginOverridden()) return () => {}
+  if (lifecycle || isChatboxAPIOriginOverridden() || getLocalOnlyPolicy().enabled) return () => {}
   if (options.storage) storage = options.storage
   if (options.fetch) probeFetch = options.fetch
   const life: ProbeLifecycle = { controller: new AbortController() }

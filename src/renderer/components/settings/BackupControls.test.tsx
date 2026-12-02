@@ -128,6 +128,26 @@ it('keeps all conversations selected across pages and search while excluding ind
   expect(backup.getGeneratingSessionIds).toHaveBeenCalledWith(expect.objectContaining({ excludedSessionIds: ['b'] }))
 })
 
+it('runs a one-click full backup with every category except credentials and no dialog', async () => {
+  await show()
+  fireEvent.click(screen.getByRole('button', { name: 'Full backup' }))
+  await waitFor(() =>
+    expect(backup.export).toHaveBeenCalledWith({ sessions: true, settings: true, copilots: true, credentials: false }, 'v3')
+  )
+  expect(backup.getGeneratingSessionIds).toHaveBeenCalledWith({ sessions: true, settings: true, copilots: true, credentials: false })
+  // The full backup exports directly; the configuration dialog (with its checkboxes) never opens.
+  expect(screen.queryByRole('checkbox', { name: 'Conversations' })).toBeNull()
+  await screen.findByText('Backup archive created')
+})
+
+it('blocks the one-click full backup while conversations are generating', async () => {
+  backup.getGeneratingSessionIds.mockReturnValue(['a'])
+  await show()
+  fireEvent.click(screen.getByRole('button', { name: 'Full backup' }))
+  await screen.findByText('Finish or stop generation in these conversations before exporting: Alpha')
+  expect(backup.export).not.toHaveBeenCalled()
+})
+
 it('disables conversation-only export when every conversation is unchecked and supports restoring all selection', async () => {
   await show()
   fireEvent.click(screen.getByRole('button', { name: 'Export Data' }))

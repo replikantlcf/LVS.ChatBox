@@ -1,0 +1,13 @@
+=== default value ===
+42:    allowReportingAndTracking: true,
+
+=== UI label (en) ===
+496:  "Enable optional anonymous reporting of crash and event data": "Enable optional anonymous reporting of crash and event data",
+
+=== settings toggles ===
+src/renderer/routes/settings/advanced.tsx:125:  const allowReportingAndTracking = useSettingsStore((s) => s.allowReportingAndTracking)
+src/renderer/routes/settings/advanced.tsx:141:          checked={allowReportingAndTracking}
+src/renderer/routes/settings/advanced.tsx:142:          onChange={(checked) => setSettings({ allowReportingAndTracking: checked })}
+src/renderer/pages/SettingDialog/AdvancedSettingTab.tsx:151:  const allowReportingAndTracking = useSettingsStore((state) => state.allowReportingAndTracking)
+src/renderer/pages/SettingDialog/AdvancedSettingTab.tsx:156:        checked={allowReportingAndTracking}
+src/renderer/pages/SettingDialog/AdvancedSettingTab.tsx:159:            allowReportingAndTracking: e.target.checked,

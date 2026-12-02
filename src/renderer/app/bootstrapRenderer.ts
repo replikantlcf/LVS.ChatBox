@@ -12,6 +12,7 @@ import { router } from '@/router'
 import { initSessionPresentationBindings } from '@/session-bootstrap'
 import { initGoogleAnalyticsTracking } from '@/setup/ga_init'
 import { initJkTracking } from '@/setup/jk_analytics_init'
+import { initLocalOnlyPolicySync } from '@/setup/local_only_policy'
 import { initPlausibleTracking } from '@/setup/plausible_init'
 import { initSentry } from '@/setup/sentry_init'
 import { initSessionAttachmentRagMaintenance } from '@/setup/session_attachment_rag_maintenance'
@@ -100,6 +101,7 @@ export async function bootstrapRenderer(application: RendererApplication): Promi
   ])
 
   void i18n.changeLanguage(settings.language)
+  initLocalOnlyPolicySync()
   initLoginLicenseStateReconciliation()
 
   const startMigration = () =>

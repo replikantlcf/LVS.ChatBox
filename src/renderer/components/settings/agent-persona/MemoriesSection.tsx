@@ -1,7 +1,7 @@
 import { Badge, Button, Flex, Loader, Text } from '@mantine/core'
 import type { LocalMemoryCandidate } from '@shared/agent-persona/memory-import'
 import type { MemoryEntry } from '@shared/types/agent-persona'
-import { MEMORY_MAX_ENTRIES, MEMORY_PROMPT_MAX_CHARS } from '@shared/types/agent-persona'
+import { MEMORY_MAX_ENTRIES, MEMORY_PROMPT_MAX_CHARS, MEMORY_PROMPT_MAX_ENTRIES } from '@shared/types/agent-persona'
 import { IconRefresh } from '@tabler/icons-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,6 +13,7 @@ import {
   importMemories,
   listMemories,
   markLocalMemoryAutoScanCompleted,
+  setMemoryContent,
   setMemoryPinned,
 } from '@/stores/agentPersonaStore'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -21,16 +22,25 @@ import { MemoryEntryItem } from './MemoryEntryItem'
 import { MemoryImportReviewModal } from './MemoryImportReviewModal'
 
 /** Approximate the prompt budget the memories would occupy (mirrors buildMemoriesSection). */
-function estimateMemoryBudget(memories: MemoryEntry[]): number {
-  return memories.reduce(
-    (total, entry) => total + `- [${entry.id}]${entry.pinned ? ' (pinned)' : ''} ${entry.content}`.length + 1,
-    0
-  )
+function estimateMemoryBudget(memories: MemoryEntry[], budget: number, maxEntries: number): number {
+  const pinned = memories.filter((entry) => entry.pinned).sort((a, b) => b.createdAt - a.createdAt)
+  const unpinned = memories.filter((entry) => !entry.pinned).sort((a, b) => b.createdAt - a.createdAt)
+  let used = 0
+  let acceptedCount = 0
+  for (const entry of [...pinned, ...unpinned]) {
+    if (acceptedCount >= maxEntries) break
+    const line = `- [${entry.id}]${entry.pinned ? ' (pinned)' : ''} ${entry.content}`
+    if (used + line.length > budget) continue
+    used += line.length
+    acceptedCount += 1
+  }
+  return used
 }
 
 export function MemoriesSection() {
   const { t } = useTranslation()
   const memoryPromptMaxChars = useSettingsStore((s) => s.memoryPromptMaxChars)
+  const memoryPromptMaxEntries = useSettingsStore((s) => s.memoryPromptMaxEntries)
   const [memories, setMemories] = useState<MemoryEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [scanning, setScanning] = useState(false)
@@ -102,6 +112,15 @@ export function MemoriesSection() {
     [refresh]
   )
 
+  const handleEditContent = useCallback(
+    async (entry: MemoryEntry, content: string) => {
+      const ok = await setMemoryContent(entry.id, content)
+      if (ok) await refresh()
+      return ok
+    },
+    [refresh]
+  )
+
   const handleImport = useCallback(async () => {
     const selected = candidates.filter((candidate) => selectedCandidateIds.includes(candidate.id))
     if (selected.length === 0) return
@@ -158,7 +177,11 @@ export function MemoriesSection() {
             {memories.length > 0 && (
               <Text fz={12} c="chatbox-tertiary">
                 {t('{{used}} / {{budget}} chars · {{pinned}} pinned', {
-                  used: estimateMemoryBudget(memories),
+                  used: estimateMemoryBudget(
+                    memories,
+                    memoryPromptMaxChars ?? MEMORY_PROMPT_MAX_CHARS,
+                    memoryPromptMaxEntries ?? MEMORY_PROMPT_MAX_ENTRIES
+                  ),
                   budget: memoryPromptMaxChars ?? MEMORY_PROMPT_MAX_CHARS,
                   pinned: memories.filter((entry) => entry.pinned).length,
                 })}
@@ -226,6 +249,7 @@ export function MemoriesSection() {
               entry={entry}
               onDelete={() => void handleDelete(entry.id)}
               onTogglePin={() => void handleTogglePin(entry)}
+              onEdit={(content) => handleEditContent(entry, content)}
             />
           ))}
       </SettingsSection>

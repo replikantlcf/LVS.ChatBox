@@ -99,7 +99,9 @@ export function createMemoryTools(options: MemoryToolsOptions): { tools: ToolSet
   const scopeLine =
     scope.type === 'copilot'
       ? '\n- Your memory belongs to the assistant persona of this conversation: entries load only in future sessions that use the same assistant.'
-      : ''
+      : scope.type === 'project'
+        ? '\n- Your memory is scoped to the current project (working directory): entries load only in future sessions that use the same project, and global memory is still available alongside them.'
+        : ''
   return {
     tools: {
       save_memory: buildSaveMemoryTool(

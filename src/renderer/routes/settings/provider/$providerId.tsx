@@ -50,6 +50,7 @@ import { createModelDependencies } from '@/adapters'
 import { trackJkClickEvent } from '@/analytics/jk'
 import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { AdaptiveSelect } from '@/components/AdaptiveSelect'
+import { ProviderConnectionTest } from '@/components/settings/provider/ProviderConnectionTest'
 import { AdaptiveModal } from '@/components/common/AdaptiveModal'
 import PopoverConfirm from '@/components/common/PopoverConfirm'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
@@ -631,6 +632,17 @@ function ProviderSettings({ providerId }: { providerId: string }) {
                 )}
               />
             </>
+          )}
+
+          {/* Connection test for custom (local) providers */}
+          {baseInfo.isCustom && customApiHost.apiHost && (
+            <SettingRow
+              id="provider-connection-test"
+              label={t('Connection test')}
+              description={customApiHost.apiHost}
+              controlLayout="block"
+              control={(fieldId) => <ProviderConnectionTest apiHost={customApiHost.apiHost} />}
+            />
           )}
 
           {/* OAuth Login (Desktop only) */}
