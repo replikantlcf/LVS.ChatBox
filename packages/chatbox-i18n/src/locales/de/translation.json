@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "Export der Erinnerungen fehlgeschlagen.",
   "No memories found in the file.": "Keine Erinnerungen in der Datei gefunden.",
   "Review local memories": "Lokale Erinnerungen prüfen",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "Chatbox hat diese Erinnerungen in Claude und Codex gefunden. Wähle aus, welche du importieren möchtest.",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "Chatbox hat diese Erinnerungen in lokalen Agents (Claude, Codex und anderen) gefunden. Wählen Sie aus, welche importiert werden sollen.",
   "Import selected": "Auswahl importieren",
   "Failed to scan local memories.": "Lokale Erinnerungen konnten nicht durchsucht werden.",
   "Scan again": "Erneut suchen",

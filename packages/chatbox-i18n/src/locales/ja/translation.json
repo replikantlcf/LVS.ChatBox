@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "メモリのエクスポートに失敗しました。",
   "No memories found in the file.": "ファイルにメモリが見つかりません。",
   "Review local memories": "ローカルメモリーを確認",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "Chatbox が Claude と Codex で次のメモリーを見つけました。インポートする項目を選択してください。",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "Chatbox はローカルエージェント（Claude、Codex など）でこれらのメモリを見つけました。インポートするものを選択してください。",
   "Import selected": "選択項目をインポート",
   "Failed to scan local memories.": "ローカルメモリーをスキャンできませんでした。",
   "Scan again": "再スキャン",

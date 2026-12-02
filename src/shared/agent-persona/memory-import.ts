@@ -1,7 +1,7 @@
 export const MEMORY_IMPORT_MAX_FILE_BYTES = 2 * 1024 * 1024
 export const LOCAL_MEMORY_IMPORT_MAX_CANDIDATES = 200
 
-export type LocalMemorySource = 'claude' | 'codex'
+export type LocalMemorySource = 'claude' | 'codex' | 'other'
 
 export interface LocalMemoryCandidate {
   id: string

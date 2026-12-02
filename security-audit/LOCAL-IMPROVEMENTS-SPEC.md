@@ -214,6 +214,7 @@ RAG-бд. **Критерии:** бэкап на чистой установке 
 
 ### p.19 [P2, S] Импорт из других локальных агентов
 **Реализация:** расширить `local-memory-scanner.ts` на конфиги/сессии. **Усилие:** S.
+**Статус:** ✅ Реализовано — `LocalMemorySource += 'other'`; сканер расширяет поиск на `~/.config/opencode`, `~/.cursor/rules`, `~/.gemini` (markdown, `findMarkdownFiles`); `MemoryImportReviewModal` показывает бейдж «Other» и обновлённое описание. Unit +1 (scanner 3/3); i18n 15 локалей; tsc чист; полный сьют 8561 passed/4 pre-existing.
 
 ---
 

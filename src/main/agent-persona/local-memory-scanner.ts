@@ -56,11 +56,29 @@ async function findClaudeUserMemoryFiles(homeDirectory: string): Promise<SourceF
   return files
 }
 
+/** Well-known other local agents' memory/config locations (markdown). */
+const OTHER_AGENT_MEMORY_DIRS = [
+  path.join('.config', 'opencode'),
+  path.join('.cursor', 'rules'),
+  path.join('.gemini'),
+]
+
+async function findOtherAgentMemoryFiles(homeDirectory: string): Promise<SourceFile[]> {
+  const files: SourceFile[] = []
+  for (const relative of OTHER_AGENT_MEMORY_DIRS) {
+    for (const filePath of await findMarkdownFiles(path.join(homeDirectory, relative))) {
+      files.push({ source: 'other', filePath })
+    }
+  }
+  return files
+}
+
 async function findSourceFiles(homeDirectory: string): Promise<SourceFile[]> {
   const codexFile = path.join(homeDirectory, '.codex', 'memories', 'memory_summary.md')
   const files: SourceFile[] = []
   if (await isReadableMemoryFile(codexFile)) files.push({ source: 'codex', filePath: codexFile })
   files.push(...(await findClaudeUserMemoryFiles(homeDirectory)))
+  files.push(...(await findOtherAgentMemoryFiles(homeDirectory)))
   return files
 }
 

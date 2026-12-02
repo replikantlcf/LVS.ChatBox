@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "Hafızalar dışa aktarılamadı.",
   "No memories found in the file.": "Dosyada hafıza bulunamadı.",
   "Review local memories": "Yerel bellek kayıtlarını incele",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "Chatbox bu bellek kayıtlarını Claude ve Codex'te buldu. İçe aktarmak istediklerinizi seçin.",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "Chatbox bu hafızaları yerel ajanlarda (Claude, Codex ve diğerleri) buldu. İçe aktaracaklarını seçin.",
   "Import selected": "Seçilenleri içe aktar",
   "Failed to scan local memories.": "Yerel bellek kayıtları taranamadı.",
   "Scan again": "Yeniden tara",

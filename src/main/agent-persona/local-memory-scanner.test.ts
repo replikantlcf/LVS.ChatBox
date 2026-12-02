@@ -65,6 +65,27 @@ describe('scanLocalMemoryCandidates', () => {
     ])
   })
 
+  test('finds memories from other local agents (opencode/cursor/gemini) as "other"', async () => {
+    const home = await createHome()
+    const opencodeDirectory = path.join(home, '.config', 'opencode')
+    const cursorRulesDirectory = path.join(home, '.cursor', 'rules')
+    const geminiDirectory = path.join(home, '.gemini')
+    await Promise.all([fs.mkdir(opencodeDirectory, { recursive: true }), fs.mkdir(cursorRulesDirectory, { recursive: true }), fs.mkdir(geminiDirectory, { recursive: true })])
+    await Promise.all([
+      fs.writeFile(path.join(opencodeDirectory, 'AGENTS.md'), '- Opencode fact.\n'),
+      fs.writeFile(path.join(cursorRulesDirectory, 'style.md'), '- Cursor fact.\n'),
+      fs.writeFile(path.join(geminiDirectory, 'notes.md'), '- Gemini fact.\n'),
+    ])
+
+    const result = await scanLocalMemoryCandidates(home)
+
+    const contents = result.candidates.map((c) => c.content)
+    expect(contents).toContain('Opencode fact.')
+    expect(contents).toContain('Cursor fact.')
+    expect(contents).toContain('Gemini fact.')
+    for (const candidate of result.candidates) expect(candidate.source).toBe('other')
+  })
+
   test('deduplicates identical memories found in multiple tools', async () => {
     const home = await createHome()
     const codexDirectory = path.join(home, '.codex', 'memories')

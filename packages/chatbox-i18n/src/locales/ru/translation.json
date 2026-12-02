@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "Не удалось экспортировать факты.",
   "No memories found in the file.": "В файле не найдено фактов.",
   "Review local memories": "Проверить локальные воспоминания",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "Chatbox нашёл эти воспоминания в Claude и Codex. Выберите, какие из них импортировать.",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "Chatbox нашёл эти факты в локальных агентах (Claude, Codex и других). Выберите, какие импортировать.",
   "Import selected": "Импортировать выбранное",
   "Failed to scan local memories.": "Не удалось просканировать локальные воспоминания.",
   "Scan again": "Сканировать снова",

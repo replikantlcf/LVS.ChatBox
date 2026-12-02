@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "메모리를 내보내는 데 실패했습니다.",
   "No memories found in the file.": "파일에 메모리가 없습니다.",
   "Review local memories": "로컬 메모리 검토",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "Chatbox가 Claude와 Codex에서 다음 메모리를 찾았습니다. 가져올 항목을 선택하세요.",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "Chatbox가 로컬 에이전트(Claude, Codex 및 기타)에서 이 메모리들을 찾았습니다. 가져오려면 선택하세요.",
   "Import selected": "선택 항목 가져오기",
   "Failed to scan local memories.": "로컬 메모리를 스캔하지 못했습니다.",
   "Scan again": "다시 스캔",

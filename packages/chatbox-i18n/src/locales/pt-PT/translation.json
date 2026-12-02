@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "Falha ao exportar memórias.",
   "No memories found in the file.": "Nenhuma memória encontrada no ficheiro.",
   "Review local memories": "Rever memórias locais",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "O Chatbox encontrou estas memórias no Claude e no Codex. Selecione as que pretende importar.",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "O Chatbox encontrou estas memórias em agentes locais (Claude, Codex e outros). Selecione as que pretende importar.",
   "Import selected": "Importar selecionadas",
   "Failed to scan local memories.": "Não foi possível analisar as memórias locais.",
   "Scan again": "Analisar novamente",

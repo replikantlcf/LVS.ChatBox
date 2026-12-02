@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "Kunde inte exportera minnen.",
   "No memories found in the file.": "Inga minnen hittades i filen.",
   "Review local memories": "Granska lokala minnen",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "Chatbox hittade dessa minnen i Claude och Codex. Välj dem du vill importera.",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "Chatbox hittade dessa minnen i lokala agenter (Claude, Codex och andra). Välj de du vill importera.",
   "Import selected": "Importera valda",
   "Failed to scan local memories.": "Det gick inte att skanna lokala minnen.",
   "Scan again": "Skanna igen",

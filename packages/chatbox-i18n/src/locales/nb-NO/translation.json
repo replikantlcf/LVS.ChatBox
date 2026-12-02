@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "Klarte ikke med eksport av minner.",
   "No memories found in the file.": "Fant ingen minner i filen.",
   "Review local memories": "Se gjennom lokale minner",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "Chatbox fant disse minnene i Claude og Codex. Velg dem du vil importere.",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "Chatbox fant disse minnene i lokale agenter (Claude, Codex og andre). Velg de du vil importere.",
   "Import selected": "Importer valgte",
   "Failed to scan local memories.": "Kunne ikke skanne lokale minner.",
   "Scan again": "Skann på nytt",

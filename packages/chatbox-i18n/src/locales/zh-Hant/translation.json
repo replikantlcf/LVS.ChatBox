@@ -1529,7 +1529,7 @@
   "Failed to export memories.": "匯出記憶失敗。",
   "No memories found in the file.": "檔案中未找到記憶。",
   "Review local memories": "檢視本機記憶",
-  "Chatbox found these memories in Claude and Codex. Select the ones you want to import.": "Chatbox 在 Claude 和 Codex 中找到這些記憶。請選擇要匯入的內容。",
+  "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.": "Chatbox 在本地代理（Claude、Codex 等）中找到了這些記憶。選擇要匯入的內容。",
   "Import selected": "匯入所選內容",
   "Failed to scan local memories.": "掃描本機記憶失敗。",
   "Scan again": "重新掃描",
