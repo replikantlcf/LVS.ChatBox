@@ -21,7 +21,7 @@ describe('buildAgentMemoryTools', () => {
     const { tools, description } = buildAgentMemoryTools()
 
     await tools.save_memory.execute?.({ content: 'fact' }, {} as never)
-    expect(addMemoryForScope).toHaveBeenCalledWith({ type: 'global' }, 'fact')
+    expect(addMemoryForScope).toHaveBeenCalledWith({ type: 'global' }, 'fact', undefined)
 
     await tools.delete_memory.execute?.({ id: 'm1' }, {} as never)
     expect(deleteMemoryForScope).toHaveBeenCalledWith({ type: 'global' }, 'm1')
@@ -35,7 +35,7 @@ describe('buildAgentMemoryTools', () => {
     const { tools, description } = buildAgentMemoryTools({ scope })
 
     await tools.save_memory.execute?.({ content: 'fact' }, {} as never)
-    expect(addMemoryForScope).toHaveBeenCalledWith(scope, 'fact')
+    expect(addMemoryForScope).toHaveBeenCalledWith(scope, 'fact', undefined)
 
     await tools.delete_memory.execute?.({ id: 'm1' }, {} as never)
     expect(deleteMemoryForScope).toHaveBeenCalledWith(scope, 'm1')
@@ -48,6 +48,6 @@ describe('buildAgentMemoryTools', () => {
     const { tools } = buildAgentMemoryTools({ scope })
 
     await tools.save_memory.execute?.({ content: 'fact' }, {} as never)
-    expect(addMemoryForScope).toHaveBeenCalledWith(scope, 'fact')
+    expect(addMemoryForScope).toHaveBeenCalledWith(scope, 'fact', undefined)
   })
 })

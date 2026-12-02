@@ -157,6 +157,7 @@ setMemoryContent; компонент-тест. **Риски:** низкие.
 
 ### p.13 [P2, M] Аудит и консолидация
 **Реализация:** лог «какой факт в какую сессию»; LLM-дедупликация. **Усилие:** M.
+**Статус:** 🟡 Частично. Аудит — ✅: `MemoryEntry.sourceSessionId` (схема + прокидка через `MemoryToolsOptions.sourceSessionId` → `addMemoryForScope` → addMemory/addCopilotMemory/addProjectMemory; `withSource`); `tools-builder` передаёт `options.sessionId`; `MemoryEntryItem` показывает «saved in session <id8>» (title = полный id). LLM-дедупликация — **отложено** (LLM-вызов, риск); точная дедупликация (identical content) уже в `addition`/`importMemories`. Unit +3 (MemoryService sourceSessionId); memory-сьют 62/62; полный сьют 8559 passed/4 pre-existing; i18n 15 локалей.
 
 ---
 

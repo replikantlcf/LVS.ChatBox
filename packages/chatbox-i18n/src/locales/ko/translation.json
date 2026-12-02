@@ -881,6 +881,7 @@
   "Paused after {{count}} steps. Check whether the task is on track, then continue or stop to adjust.": "{{count}}단계 후 일시 중지되었습니다. 작업이 올바르게 진행되고 있는지 확인한 다음 계속하거나 중지하여 조정하세요.",
   "Pin": "고정",
   "Pinned": "고정됨",
+  "saved in session": "세션에 저장됨",
   "Platform Not Supported": "지원되지 않는 플랫폼",
   "Please complete setup to continue chatting": "채팅을 계속하려면 설정을 완료해 주세요",
   "Please connect before saving": "저장하기 전에 연결하십시오",

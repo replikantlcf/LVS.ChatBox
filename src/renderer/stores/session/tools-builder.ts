@@ -600,6 +600,7 @@ In long conversations, earlier tool results may be compressed or summarized. Put
           languageName: languageNameMap[globalSettingsForTools.language],
           scope: memoryScope,
           entryMaxChars: globalSettingsForTools.memoryEntryMaxChars,
+          sourceSessionId: options.sessionId,
         })
     instructions += memoryToolSet.description
     tools = { ...tools, ...memoryToolSet.tools }

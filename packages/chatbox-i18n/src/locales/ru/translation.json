@@ -881,6 +881,7 @@
   "Paused after {{count}} steps. Check whether the task is on track, then continue or stop to adjust.": "Приостановлено после {{count}} шагов. Проверьте, идёт ли задача по плану, затем продолжите или остановите для корректировки.",
   "Pin": "Закрепить",
   "Pinned": "Закреплено",
+  "saved in session": "сохранено в бесede",
   "Platform Not Supported": "Платформа не поддерживается",
   "Please complete setup to continue chatting": "Пожалуйста, завершите настройку, чтобы продолжить общение",
   "Please connect before saving": "Пожалуйста, подключитесь перед сохранением",

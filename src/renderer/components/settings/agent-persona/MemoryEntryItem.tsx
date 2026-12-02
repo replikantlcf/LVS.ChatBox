@@ -97,6 +97,12 @@ export function MemoryEntryItem({
             </div>
             <Text fz={12} lh="18px" c="chatbox-tertiary">
               {new Date(entry.createdAt).toLocaleDateString()}
+              {entry.sourceSessionId ? (
+                <span title={entry.sourceSessionId}>
+                  {' · '}
+                  {t('saved in session')} {entry.sourceSessionId.slice(0, 8)}
+                </span>
+              ) : null}
             </Text>
           </div>
           <div className="flex items-center gap-0.5">

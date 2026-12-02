@@ -84,6 +84,12 @@ export const MemoryEntrySchema = z.object({
   embedding: z.array(z.number()).optional().catch(undefined),
   /** Identifier of the embedding model that produced `embedding` (e.g. "provider:model"). */
   embeddedModel: z.string().optional().catch(undefined),
+  /**
+   * The session that first saved this fact (audit). Optional for backward
+   * compatibility with entries saved before this field existed and with
+   * imports that do not carry provenance.
+   */
+  sourceSessionId: z.string().optional().catch(undefined),
 })
 
 export type MemoryEntry = z.infer<typeof MemoryEntrySchema>

@@ -881,6 +881,7 @@
   "Paused after {{count}} steps. Check whether the task is on track, then continue or stop to adjust.": "تم الإيقاف المؤقت بعد {{count}} خطوة. تحقق مما إذا كانت المهمة على المسار الصحيح، ثم تابع أو أوقف للتعديل.",
   "Pin": "تثبيت",
   "Pinned": "مثبتة",
+  "saved in session": "حُفظت في جلسة",
   "Platform Not Supported": "النظام الأساسي غير مدعوم",
   "Please complete setup to continue chatting": "يرجى إكمال الإعداد لمواصلة الدردشة",
   "Please connect before saving": "يرجى الاتصال قبل الحفظ",

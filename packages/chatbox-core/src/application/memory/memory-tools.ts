@@ -1,7 +1,7 @@
 import { MEMORY_ENTRY_MAX_CHARS, type MemoryScope } from '@shared/types/agent-persona'
 import { validatedToolSchema } from '@shared/validated-tool-schema'
 import type { ToolSet } from 'ai'
-import { MemoryContextUnavailableError, type MemoryService } from './MemoryService'
+import { MemoryContextUnavailableError, type AddMemoryResult, type MemoryService } from './MemoryService'
 
 const GLOBAL_SCOPE: MemoryScope = { type: 'global' }
 
@@ -17,7 +17,8 @@ function buildSaveMemoryTool(
   memory: MemoryToolsPort,
   scope: MemoryScope,
   languageName: string | undefined,
-  entryMaxChars: number
+  entryMaxChars: number,
+  sourceSessionId: string | undefined
 ): ToolSet[string] {
   const languageLine = languageName
     ? `\nWrite it in the user's preferred language (${languageName}), regardless of the conversation language, so it stays readable in Settings.`
@@ -38,7 +39,7 @@ function buildSaveMemoryTool(
     }),
     execute: async (input) => {
       const { content } = input as { content: string }
-      const result = await memory.addMemoryForScope(scope, content)
+      const result = await memory.addMemoryForScope(scope, content, sourceSessionId)
       if (!result.ok) return { error: result.error }
       return { message: `Memory saved with id ${result.entry.id}. It will be loaded in future agent sessions.` }
     },
@@ -83,7 +84,12 @@ function buildDeleteMemoryTool(memory: MemoryToolsPort, scope: MemoryScope): Too
   }
 }
 
-export type MemoryToolsPort = Pick<MemoryService, 'addMemoryForScope' | 'deleteMemoryForScope'>
+export type MemoryToolsPort = Pick<
+  MemoryService,
+  'addMemoryForScope' | 'deleteMemoryForScope'
+> & {
+  addMemoryForScope(scope: MemoryScope, content: string, sourceSessionId?: string): Promise<AddMemoryResult>
+}
 export interface MemoryToolsOptions {
   memory: MemoryToolsPort
   /** Native name of the user's UI language (for example 简体中文); memories are written in it. */
@@ -92,6 +98,8 @@ export interface MemoryToolsOptions {
   scope?: MemoryScope
   /** Effective per-entry character cap (from settings); defaults to MEMORY_ENTRY_MAX_CHARS. */
   entryMaxChars?: number
+  /** The session saving the fact (recorded on the entry for provenance/audit). */
+  sourceSessionId?: string
 }
 
 export function createMemoryTools(options: MemoryToolsOptions): { tools: ToolSet; description: string } {
@@ -108,7 +116,8 @@ export function createMemoryTools(options: MemoryToolsOptions): { tools: ToolSet
         options.memory,
         scope,
         options.languageName,
-        options.entryMaxChars ?? MEMORY_ENTRY_MAX_CHARS
+        options.entryMaxChars ?? MEMORY_ENTRY_MAX_CHARS,
+        options.sourceSessionId
       ),
       delete_memory: buildDeleteMemoryTool(options.memory, scope),
     },

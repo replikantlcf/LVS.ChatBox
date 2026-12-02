@@ -881,6 +881,7 @@
   "Paused after {{count}} steps. Check whether the task is on track, then continue or stop to adjust.": "{{count}} ステップ後に一時停止しました。タスクが順調か確認し、続行するか、停止して調整してください。",
   "Pin": "ピン留め",
   "Pinned": "ピン留め",
+  "saved in session": "セッションに保存",
   "Platform Not Supported": "プラットフォームはサポートされていません",
   "Please complete setup to continue chatting": "チャットを続けるにはセットアップを完了してください",
   "Please connect before saving": "保存前に接続してください",

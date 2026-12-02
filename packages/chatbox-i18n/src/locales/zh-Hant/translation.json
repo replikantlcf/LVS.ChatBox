@@ -881,6 +881,7 @@
   "Paused after {{count}} steps. Check whether the task is on track, then continue or stop to adjust.": "已在 {{count}} 步後暫停。請確認任務是否在正軌上，然後繼續，或停止以調整方向。",
   "Pin": "置頂",
   "Pinned": "置頂",
+  "saved in session": "儲存於對話",
   "Platform Not Supported": "平台不支援",
   "Please complete setup to continue chatting": "請完成設定以繼續對話",
   "Please connect before saving": "儲存前請先連線",

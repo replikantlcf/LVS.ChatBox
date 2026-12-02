@@ -219,12 +219,12 @@ export class MemoryService {
     return this.listMemories()
   }
 
-  addMemory(content: string): Promise<AddMemoryResult> {
+  addMemory(content: string, sourceSessionId?: string): Promise<AddMemoryResult> {
     return this.enqueue(async () => {
       const memories = await this.readMemories()
       const result = this.addition(memories, content)
       if (!result.ok) return result
-      await this.writeMemories([...memories, result.entry])
+      await this.writeMemories([...memories, this.withSource(result.entry, sourceSessionId)])
       return result
     })
   }
@@ -272,13 +272,13 @@ export class MemoryService {
       return true
     })
   }
-  addProjectMemory(projectKey: string, content: string): Promise<AddMemoryResult> {
+  addProjectMemory(projectKey: string, content: string, sourceSessionId?: string): Promise<AddMemoryResult> {
     return this.enqueue(async () => {
       const record = await this.readProjectMemories()
       const memories = record[projectKey] ?? []
       const result = this.addition(memories, content)
       if (!result.ok) return result
-      await this.writeProjectMemories({ ...record, [projectKey]: [...memories, result.entry] })
+      await this.writeProjectMemories({ ...record, [projectKey]: [...memories, this.withSource(result.entry, sourceSessionId)] })
       return result
     })
   }
@@ -379,7 +379,8 @@ export class MemoryService {
     id: string,
     content: string,
     epoch: number = this.copilotMemoryEpoch(id),
-    lifecycleToken?: string
+    lifecycleToken?: string,
+    sourceSessionId?: string
   ): Promise<AddMemoryResult> {
     return this.enqueue(async () => {
       if (!(await this.isCurrentCopilotScope(id, epoch, lifecycleToken)))
@@ -387,7 +388,7 @@ export class MemoryService {
       const record = await this.readCopilotMemories()
       const result = this.addition(record[id] ?? [], content)
       if (!result.ok) return result
-      await this.writeCopilotMemories({ ...record, [id]: [...(record[id] ?? []), result.entry] })
+      await this.writeCopilotMemories({ ...record, [id]: [...(record[id] ?? []), this.withSource(result.entry, sourceSessionId)] })
       return result
     })
   }
@@ -469,11 +470,11 @@ export class MemoryService {
       })
     )
   }
-  addMemoryForScope(scope: MemoryScope, content: string): Promise<AddMemoryResult> {
+  addMemoryForScope(scope: MemoryScope, content: string, sourceSessionId?: string): Promise<AddMemoryResult> {
     if (scope.type === 'copilot')
-      return this.addCopilotMemory(scope.copilotId, content, scope.epoch, scope.lifecycleToken ?? '')
-    if (scope.type === 'project') return this.addProjectMemory(scope.projectKey, content)
-    return this.addMemory(content)
+      return this.addCopilotMemory(scope.copilotId, content, scope.epoch, scope.lifecycleToken ?? '', sourceSessionId)
+    if (scope.type === 'project') return this.addProjectMemory(scope.projectKey, content, sourceSessionId)
+    return this.addMemory(content, sourceSessionId)
   }
   deleteMemoryForScope(scope: MemoryScope, id: string): Promise<MemoryEntry | undefined> {
     if (scope.type === 'copilot')
@@ -556,6 +557,10 @@ export class MemoryService {
         error: `Memory limit of ${MEMORY_MAX_ENTRIES} entries reached. Delete stale entries with delete_memory first.`,
       }
     return { ok: true, entry: { id: this.createId(), content: trimmed, createdAt: this.now() } }
+  }
+  /** Stamp the saving session on a new entry for provenance/audit. */
+  private withSource(entry: MemoryEntry, sourceSessionId: string | undefined): MemoryEntry {
+    return sourceSessionId ? { ...entry, sourceSessionId } : entry
   }
   private async readMemories(): Promise<MemoryEntry[]> {
     const memories = MemoriesSchema.parse(await this.options.storage.get(AGENT_MEMORIES_STORAGE_KEY))

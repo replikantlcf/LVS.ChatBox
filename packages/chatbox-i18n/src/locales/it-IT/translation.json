@@ -881,6 +881,7 @@
   "Paused after {{count}} steps. Check whether the task is on track, then continue or stop to adjust.": "In pausa dopo {{count}} passaggi. Verifica se l'attività è sulla buona strada, poi continua o interrompi per correggere.",
   "Pin": "Fissa",
   "Pinned": "Fissate",
+  "saved in session": "salvato nella sessione",
   "Platform Not Supported": "Piattaforma non supportata",
   "Please complete setup to continue chatting": "Completa la configurazione per continuare a chattare",
   "Please connect before saving": "Si prega di connettersi prima di salvare",

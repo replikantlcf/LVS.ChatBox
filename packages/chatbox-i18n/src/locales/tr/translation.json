@@ -881,6 +881,7 @@
   "Paused after {{count}} steps. Check whether the task is on track, then continue or stop to adjust.": "{{count}} adımdan sonra duraklatıldı. Görevin yolunda olup olmadığını kontrol edin, ardından devam edin veya ayarlamak için durdurun.",
   "Pin": "Sabitle",
   "Pinned": "Sabitlendi",
+  "saved in session": "oturumda kaydedildi",
   "Platform Not Supported": "Platform Desteklenmiyor",
   "Please complete setup to continue chatting": "Sohbete devam etmek için lütfen kurulumu tamamlayın",
   "Please connect before saving": "Kaydetmeden önce lütfen bağlanın",

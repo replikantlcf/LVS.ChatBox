@@ -885,6 +885,7 @@
   "Paused after {{count}} steps. Check whether the task is on track, then continue or stop to adjust.": "已在 {{count}} 步后暂停。请确认任务是否在正轨上，然后继续，或停止以调整方向。",
   "Pin": "置顶",
   "Pinned": "置顶",
+  "saved in session": "保存于会话",
   "Platform Not Supported": "平台不支持",
   "Please complete setup to continue chatting": "请完成设置以继续聊天。",
   "Please connect before saving": "保存前请先连接",

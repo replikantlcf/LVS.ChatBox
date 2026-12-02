@@ -381,4 +381,27 @@ describe('MemoryService', () => {
       expect((await restarted.listProjectMemories('/repo/a')).map((m) => m.content)).toEqual(['durable project fact'])
     })
   })
+
+  describe('source session audit', () => {
+    test('records the saving session on a new global entry', async () => {
+      const { memory } = harness()
+      await memory.addMemory('a fact', 'session-abc')
+      expect((await memory.listMemories())[0]).toMatchObject({ content: 'a fact', sourceSessionId: 'session-abc' })
+    })
+
+    test('records the saving session through addMemoryForScope (project)', async () => {
+      const { memory } = harness()
+      await memory.addMemoryForScope({ type: 'project', projectKey: '/repo/a' }, 'via scope', 'session-xyz')
+      expect((await memory.listProjectMemories('/repo/a'))[0]).toMatchObject({
+        content: 'via scope',
+        sourceSessionId: 'session-xyz',
+      })
+    })
+
+    test('leaves sourceSessionId unset when none is provided', async () => {
+      const { memory } = harness()
+      await memory.addMemory('no session')
+      expect((await memory.listMemories())[0].sourceSessionId).toBeUndefined()
+    })
+  })
 })
