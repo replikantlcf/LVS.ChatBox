@@ -9,6 +9,7 @@ import {
 } from '@chatbox/core/backup-host'
 import { importBackup } from '@chatbox/core/backup-import'
 import {
+  type BackupExportErrorPolicy,
   type BackupProgress,
   type BackupResult,
   type BackupSelection,
@@ -37,7 +38,10 @@ export interface RendererBackupSnapshot {
   deepSeek?: DeepSeekImportProgress
   download?: DownloadProgress
 }
-type RendererBackupSelection = BackupSelection & { excludedSessionIds?: readonly string[] }
+type RendererBackupSelection = BackupSelection & {
+  excludedSessionIds?: readonly string[]
+  onConversationError?: BackupExportErrorPolicy
+}
 const rawKV: KeyValueStoragePort = {
   get: async <T>(key: string) => ((await platform.getStoreValue(key)) ?? null) as T | null,
   set: (key, value) => platform.setStoreValue(key, value),
@@ -174,7 +178,7 @@ class RendererBackupService {
     }
   }
   async export(selection: RendererBackupSelection, format: BackupExportFormat = 'v3'): Promise<BackupExportResult> {
-    const { excludedSessionIds, ...included } = selection
+    const { excludedSessionIds, onConversationError, ...included } = selection
     const excluded = new Set(excludedSessionIds)
     const sessionIds = included.sessionIds?.filter((id) => !excluded.has(id))
     const exportSelection: BackupSelection =
@@ -202,10 +206,14 @@ class RendererBackupService {
             archiveId: options.jobId,
             producer: 'Chatbox',
             selection: exportSelection,
-            source: createBackupExportSource(sourceOptions, { includeGlobals: format !== 'v1' }),
+            source: createBackupExportSource(sourceOptions, {
+              includeGlobals: format !== 'v1',
+              onConversationError,
+            }),
             workspace: options.workspace,
             signal,
             onProgress: rendererBackupService.onProgress,
+            onConversationError,
           })
           try {
             while (true) {
