@@ -118,7 +118,7 @@ Web 与 Capacitor 通过 localforage 读写资源字符串；RN Blob owner 读�
 | `chatbox-sandbox/artifacts/` | 工作模式保存的产物 |
 | `command-output/` | 短期保留的命令输出 |
 
-默认 macOS userData 为 `~/Library/Application Support/xyz.chatboxapp.app/`，Windows 为 `%APPDATA%/xyz.chatboxapp.app/`，启动参数或宿主配置可改变目录。浏览器引擎的 IndexedDB / localStorage 也由用户配置目录管理，不能仅复制上表文件就视为完整数据备份。
+默认 macOS userData 为 `~/Library/Application Support/ai.chatbox.app/`，Windows 为 `%APPDATA%/ai.chatbox.app/`，启动参数或宿主配置可改变目录。浏览器引擎的 IndexedDB / localStorage 也由用户配置目录管理，不能仅复制上表文件就视为完整数据备份。
 
 知识库与聊天附件检索是独立业务。`kb_file.filepath` 可以指向用户原文件路径，不能承诺知识库已将所有原文件复制进 App。向量索引属于落盘的派生数据，与 React Query 内存缓存不同。Skills 还可以读取外部目录；工作模式临时目录位于系统 temp，生命周期与持久产物不同。
 

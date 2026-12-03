@@ -62,9 +62,9 @@ git diff-tree --no-commit-id --name-only -r <commit>
 - `.claude/` - pro-specific skills/config (including this skill itself), never sync to open repo
 
 #### Package name differences:
-- Pro uses: `xyz.chatboxapp.app`
-- Open uses: `xyz.chatboxapp.ce`
-- When resolving conflicts in `package.json` or `release/app/package.json`, always keep the open repo name (`xyz.chatboxapp.ce`)
+- Pro uses: `ai.chatbox.app`
+- Open uses: `ai.chatbox.app`
+- When resolving conflicts in `package.json` or `release/app/package.json`, always keep the open repo name (`ai.chatbox.app`)
 
 #### Pro-only dependencies to remove if added:
 - `@playwright/test` - pro testing only
