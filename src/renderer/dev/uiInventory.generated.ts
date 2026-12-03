@@ -27,16 +27,16 @@ export type UiInventoryItem = {
   hasTranslation: boolean
 }
 
-export const uiInventoryGeneratedAt = "2026-12-03T06:10:33.669Z"
+export const uiInventoryGeneratedAt = "2026-12-03T08:00:32.307Z"
 
 export const uiInventorySummary = {
-  "total": 318,
+  "total": 317,
   "byKind": {
     "component": 200,
     "story": 23,
     "modal": 22,
     "ui": 2,
-    "page": 42,
+    "page": 41,
     "route-component": 29
   },
   "byArea": {
@@ -49,7 +49,7 @@ export const uiInventorySummary = {
     "message-parts": 7,
     "model-selector": 7,
     "session": 8,
-    "settings": 70,
+    "settings": 69,
     "modal": 22,
     "copilots": 10,
     "dev": 7,
@@ -57,7 +57,7 @@ export const uiInventorySummary = {
     "image-creator": 10
   },
   "byPlatform": {
-    "all": 283,
+    "all": 282,
     "mobile": 25,
     "desktop": 12,
     "web": 3
@@ -15278,7 +15278,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "SettingsAppearanceRoute",
       "SettingsAppIconRoute",
       "SettingsArchiveRoute",
-      "SettingsChatboxAiRoute",
       "SettingsChatRoute",
       "SettingsContextRoute",
       "SettingsDataRoute",
@@ -18236,40 +18235,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "hasTranslation": true
   },
   {
-    "path": "src/renderer/routes/settings/chatbox-ai.tsx",
-    "title": "routes/settings/chatbox-ai",
-    "kind": "page",
-    "area": "settings",
-    "route": "/settings/chatbox-ai",
-    "components": [
-      "Route",
-      "RouteComponent"
-    ],
-    "states": [],
-    "variants": [],
-    "platforms": [
-      "all"
-    ],
-    "platformNotes": [],
-    "previewModes": [],
-    "text": [],
-    "stories": [],
-    "storyNames": [],
-    "storyTargets": [],
-    "storybookIds": [],
-    "dependencies": [],
-    "previewLinks": [
-      {
-        "label": "Open route preview",
-        "kind": "route",
-        "href": "/settings/chatbox-ai"
-      }
-    ],
-    "hasDefaultExport": false,
-    "hasNiceModal": false,
-    "hasTranslation": false
-  },
-  {
     "path": "src/renderer/routes/settings/context.tsx",
     "title": "routes/settings/context",
     "kind": "page",
@@ -19592,11 +19557,9 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "states": [
       "active",
       "disabled",
-      "isChatboxAIActivated",
       "isIndex",
       "isSmallScreen",
-      "query",
-      "success"
+      "query"
     ],
     "variants": [
       "size:lg"
@@ -19612,12 +19575,9 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "narrow/mobile-layout"
     ],
     "text": [
-      "Activated",
       "Back",
-      "Chatbox AI",
       "Clear",
       "No matching settings",
-      "Not activated",
       "Search settings",
       "Settings"
     ],

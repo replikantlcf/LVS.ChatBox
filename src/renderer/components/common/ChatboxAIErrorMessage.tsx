@@ -65,7 +65,7 @@ function ClaimFreePlanLink({ children, linkStyle }: { children?: ReactNode; link
                   component="button"
                   type="button"
                   style={linkStyle}
-                  onClick={() => navigateToSettings('chatbox-ai?view=login')}
+                  onClick={() => navigateToSettings('provider/chatbox-ai?view=login')}
                 />
               ),
             }}
@@ -108,7 +108,7 @@ export const ChatboxAIErrorMessage: FC<ChatboxAIErrorMessageProps> = ({
               component="button"
               type="button"
               style={linkStyle}
-              onClick={() => navigateToSettings('chatbox-ai?view=login')}
+              onClick={() => navigateToSettings('provider/chatbox-ai?view=login')}
             />
           ),
           OpenClaimFreePlanButton: <ClaimFreePlanLink linkStyle={linkStyle} />,
@@ -117,7 +117,7 @@ export const ChatboxAIErrorMessage: FC<ChatboxAIErrorMessageProps> = ({
               component="button"
               type="button"
               style={linkStyle}
-              onClick={() => navigateToSettings('chatbox-ai?view=licenseKey')}
+              onClick={() => navigateToSettings('provider/chatbox-ai?view=licenseKey')}
             />
           ),
         }}

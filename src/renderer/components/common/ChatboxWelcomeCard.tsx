@@ -85,7 +85,7 @@ export function ChatboxWelcomeCard(props: { mode: HomeWelcomeCardMode; pageName:
                 h={32}
                 fw={400}
                 flex="0 1 auto"
-                onClick={() => navigateToSettings('chatbox-ai')}
+                onClick={() => navigateToSettings('provider/chatbox-ai')}
               >
                 {t('View License Details')}
               </Button>
@@ -170,7 +170,7 @@ export function ChatboxWelcomeCard(props: { mode: HomeWelcomeCardMode; pageName:
                   trackJkClickEvent(JK_EVENTS.LOGIN_BUTTON_CLICK, {
                     pageName,
                   })
-                  navigateToSettings('chatbox-ai')
+                  navigateToSettings('provider/chatbox-ai')
                 }}
               >
                 {t('Login Chatbox AI')}

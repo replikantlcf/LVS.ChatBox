@@ -302,7 +302,8 @@ const KnowledgeBasePage: React.FC = () => {
     void checkPlatform()
   }, [])
 
-  // Fetch Chatbox AI models configuration
+  // Fetch Chatbox AI models configuration. The vendor endpoint is optional: when it is
+  // unreachable (e.g. local-only setups) the Chatbox AI provider mode simply stays disabled.
   useEffect(() => {
     const fetchChatboxAIModels = async () => {
       try {
@@ -311,11 +312,11 @@ const KnowledgeBasePage: React.FC = () => {
           setChatboxAIModels(config.knowledge_base_models)
         }
       } catch (error) {
-        toastError(t('Failed to fetch Chatbox AI models config, Error: {{error}}', { error: error }))
+        console.warn('[KnowledgeBase] failed to fetch Chatbox AI models config', error)
       }
     }
     void fetchChatboxAIModels()
-  }, [t])
+  }, [])
 
   const createKb = async () => {
     if (!newKbName) return
@@ -551,7 +552,7 @@ const KnowledgeBasePage: React.FC = () => {
               size="xs"
               variant="light"
               leftSection={<IconLogin size={14} />}
-              onClick={() => navigateToSettings('chatbox-ai')}
+              onClick={() => navigateToSettings('provider/chatbox-ai')}
             >
               {t('Log in to Chatbox AI')}
             </Button>
@@ -604,7 +605,7 @@ const KnowledgeBasePage: React.FC = () => {
                           ? String(t('Sign in to Chatbox AI to use this knowledge base'))
                           : String(t('Provider unavailable'))
                       }
-                      onUnavailableClick={!isLoggedIn ? () => navigateToSettings('chatbox-ai') : undefined}
+                      onUnavailableClick={!isLoggedIn ? () => navigateToSettings('provider/chatbox-ai') : undefined}
                     />
                   </>
                 ) : (

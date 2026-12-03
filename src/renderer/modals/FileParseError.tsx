@@ -142,7 +142,7 @@ const FileParseError = NiceModal.create(({ errorCode, fileName }: FileParseError
               className={SETTINGS_GUIDANCE_LINK_CLASS}
               onClick={() => {
                 onClose()
-                navigateToSettings('/chatbox-ai')
+                navigateToSettings('/provider/chatbox-ai')
               }}
             />
           ),

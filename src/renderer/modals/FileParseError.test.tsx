@@ -180,7 +180,7 @@ describe('FileParseError', () => {
 
     fireEvent.click(openSettings)
 
-    expect(mockNavigateToSettings).toHaveBeenCalledWith('/chatbox-ai')
+    expect(mockNavigateToSettings).toHaveBeenCalledWith('/provider/chatbox-ai')
   })
 
   test('sends a missing DeepSeek parser key to the DeepSeek model provider settings', async () => {

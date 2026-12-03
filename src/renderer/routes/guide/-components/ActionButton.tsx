@@ -398,7 +398,7 @@ export function ViewLicenseButton() {
 
   return (
     <Flex mt="xs" style={guideActionButtonWidthStyle}>
-      <Button variant="light" fullWidth h={42} onClick={() => navigateToSettings('chatbox-ai')}>
+      <Button variant="light" fullWidth h={42} onClick={() => navigateToSettings('provider/chatbox-ai')}>
         <ScalableIcon icon={IconId} className="mr-2" />
         {t('View License Details')}
       </Button>

@@ -25,7 +25,6 @@ import { RouteComponent as SettingsAppIconRouteComponent } from '@/routes/settin
 import { RouteComponent as SettingsAppearanceRouteComponent } from '@/routes/settings/appearance'
 import { RouteComponent as SettingsArchiveRouteComponent } from '@/routes/settings/archive'
 import { RouteComponent as SettingsChatRouteComponent } from '@/routes/settings/chat'
-import { RouteComponent as SettingsChatboxAiRouteComponent } from '@/routes/settings/chatbox-ai'
 import { RouteComponent as SettingsContextRouteComponent } from '@/routes/settings/context'
 import { RouteComponent as SettingsDataRouteComponent } from '@/routes/settings/data'
 import { RouteComponent as SettingsDefaultModelsRouteComponent } from '@/routes/settings/default-models'
@@ -51,12 +50,6 @@ const RootRoute = createRootRoute({
 const SettingsIndexRoute = createRoute({
   component: SettingsIndexRouteComponent,
   path: '/settings/',
-  getParentRoute: () => RootRoute,
-})
-
-const SettingsChatboxAiRoute = createRoute({
-  component: SettingsChatboxAiRouteComponent,
-  path: '/settings/chatbox-ai',
   getParentRoute: () => RootRoute,
 })
 
@@ -194,7 +187,6 @@ SettingsProviderRouteRoute.addChildren([
 
 const routeTree = RootRoute.addChildren([
   SettingsIndexRoute,
-  SettingsChatboxAiRoute,
   SettingsGeneralRoute,
   SettingsAppearanceRoute,
   SettingsDataRoute,
