@@ -4,14 +4,11 @@ import { z } from 'zod'
 import { type MCPServer, mcpController } from './controller'
 import { prepareMobileMCPTools } from './mobile-tools'
 
-vi.mock('./builtin', () => ({ getBuiltinServerConfig: vi.fn() }))
 vi.mock('./controller', () => ({
   mcpController: { startServer: vi.fn(), getServer: vi.fn(), getAvailableTools: vi.fn() },
 }))
-const settings: Pick<Settings, 'mcp' | 'licenseKey'> = {
-  licenseKey: '',
+const settings: Pick<Settings, 'mcp'> = {
   mcp: {
-    enabledBuiltinServers: [],
     servers: [
       { id: 'remote', name: 'Remote', enabled: true, transport: { type: 'http', url: 'https://example.com' } },
       { id: 'disabled', name: 'Disabled', enabled: false, transport: { type: 'http', url: 'https://example.com' } },

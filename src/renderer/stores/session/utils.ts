@@ -49,9 +49,7 @@ export function trackGenerateEvent(
       (agentModeActive ? (agentModeEntry.locked ? 'locked_session' : 'manual') : 'none')
     const sessionKnowledgeBaseMap = uiStore.getState().sessionKnowledgeBaseMap
     const knowledgeBaseEnabled = Boolean(sessionKnowledgeBaseMap[sessionId])
-    const enabledMcpCount =
-      (globalSettings.mcp?.servers?.filter((server) => server.enabled).length ?? 0) +
-      (globalSettings.mcp?.enabledBuiltinServers?.length ?? 0)
+    const enabledMcpCount = globalSettings.mcp?.servers?.filter((server) => server.enabled).length ?? 0
     const enabledSkillCount = globalSettings.skills?.enabledSkillNames?.length ?? 0
     const workingDirectoryCount = settings.workingDirectories?.filter((dir) => dir.trim().length > 0).length ?? 0
 

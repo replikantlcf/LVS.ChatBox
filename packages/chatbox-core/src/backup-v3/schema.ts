@@ -1,3 +1,4 @@
+import type { MessageFile, MessageLink } from '@shared/types'
 import {
   CompactionPointSchema,
   MessageSchema,
@@ -5,11 +6,10 @@ import {
   SessionSettingsSchema,
   SessionThreadSchema,
 } from '@shared/types'
-import type { MessageFile, MessageLink } from '@shared/types'
 import { z } from 'zod'
+import type { MessageRow, SessionRecordV2, ThreadRow } from '../session/session-tree/types'
 import { MemoryToolContextSchema, SessionPromptContextSnapshotSchema } from '../types/agent-persona'
 import { RESOURCE_PATH_PATTERN } from './layout'
-import type { MessageRow, SessionRecordV2, ThreadRow } from '../session/session-tree/types'
 import type {
   BackupBusinessRecord,
   BackupComplete,
@@ -100,6 +100,7 @@ const recordSchema = z.discriminatedUnion('type', [
         'folder',
         'soul',
         'global-memory',
+        'project-memory',
         'copilot-memory',
         'memory-identities',
       ]),

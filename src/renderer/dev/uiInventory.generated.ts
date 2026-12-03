@@ -27,12 +27,12 @@ export type UiInventoryItem = {
   hasTranslation: boolean
 }
 
-export const uiInventoryGeneratedAt = "2026-12-01T10:03:28.709Z"
+export const uiInventoryGeneratedAt = "2026-12-03T06:10:33.669Z"
 
 export const uiInventorySummary = {
-  "total": 316,
+  "total": 318,
   "byKind": {
-    "component": 198,
+    "component": 200,
     "story": 23,
     "modal": 22,
     "ui": 2,
@@ -49,7 +49,7 @@ export const uiInventorySummary = {
     "message-parts": 7,
     "model-selector": 7,
     "session": 8,
-    "settings": 68,
+    "settings": 70,
     "modal": 22,
     "copilots": 10,
     "dev": 7,
@@ -57,7 +57,7 @@ export const uiInventorySummary = {
     "image-creator": 10
   },
   "byPlatform": {
-    "all": 281,
+    "all": 283,
     "mobile": 25,
     "desktop": 12,
     "web": 3
@@ -810,6 +810,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Stop failed",
       "Stop generating this reply",
       "Stopping this reply...",
+      "Streaming speed",
       "The response failed after the last step. What would you like to retry?",
       "Total tokens consumed",
       "Use Work Mode",
@@ -4107,7 +4108,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "isNestedRowControlEvent",
       "isNewSession",
       "isPlatformUnsupported",
-      "isPremium",
       "isProviderAvailable",
       "isSelected",
       "isSmartSwitchingDisabled",
@@ -4115,7 +4115,8 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "isTouchLayout",
       "loading",
       "opened",
-      "page"
+      "page",
+      "pendingMode"
     ],
     "variants": [
       "color:red",
@@ -6408,7 +6409,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "states": [
       "checked",
       "disabled",
-      "isPremium",
       "opened"
     ],
     "variants": [
@@ -7485,6 +7485,8 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "isCustom",
       "isFavorited",
       "isFavoritedModel",
+      "isLocal",
+      "isLocalEndpoint",
       "isMobile",
       "isValidElement",
       "mobileDetail",
@@ -7606,9 +7608,12 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "collapsed",
       "isChatbox",
       "isCustom",
+      "isLocal",
       "visible"
     ],
     "variants": [
+      "color:chatbox-brand",
+      "light",
       "size:sm",
       "size:xs"
     ],
@@ -7617,7 +7622,9 @@ export const uiInventoryItems: UiInventoryItem[] = [
     ],
     "platformNotes": [],
     "previewModes": [],
-    "text": [],
+    "text": [
+      "LOCAL"
+    ],
     "stories": [],
     "storyNames": [],
     "storyTargets": [],
@@ -7630,7 +7637,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "previewLinks": [],
     "hasDefaultExport": false,
     "hasNiceModal": false,
-    "hasTranslation": false
+    "hasTranslation": true
   },
   {
     "path": "src/renderer/components/NotificationMarkdown.tsx",
@@ -8275,6 +8282,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "dependencies": [
       "src/renderer/components/settings/agent-persona/CopilotMemoriesSection",
       "src/renderer/components/settings/agent-persona/MemoriesSection",
+      "src/renderer/components/settings/agent-persona/ProjectMemoriesSection",
       "src/renderer/components/settings/agent-persona/SoulEditor"
     ],
     "previewLinks": [],
@@ -8288,15 +8296,20 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "kind": "component",
     "area": "settings",
     "components": [
+      "MARKDOWN_PROJECT_HEADER",
+      "MEMORIES_EXPORT_VERSION",
       "MemoriesSection"
     ],
     "states": [
       "candidates",
+      "disabled",
       "hasCompletedLocalMemoryAutoScan",
       "importing",
+      "isArray",
       "loading",
       "memories",
       "opened",
+      "projectMemories",
       "reviewOpened",
       "scanComplete",
       "scanning",
@@ -8319,13 +8332,19 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "previewModes": [],
     "text": [
       "{{used}} / {{budget}} chars · {{pinned}} pinned",
+      "Export",
+      "Exported {{count}} memories.",
       "Facts saved from your conversations. They are loaded into new conversations; deleting one only affects future ones.",
+      "Failed to export memories.",
       "Failed to import memories.",
       "Failed to scan local memories.",
       "Found {{count}} new local memories.",
+      "Import",
+      "Imported {{imported}} memories, {{projectImported}} of them into project memories. {{skipped}} were skipped.",
       "Imported {{imported}} memories. {{skipped}} duplicate, invalid, oversized, or over-limit entries were skipped.",
       "Local Claude and Codex memories are scanned automatically only once; use the scan button to check for new ones. Nothing is imported until you review and confirm it.",
       "Memories",
+      "No memories found in the file.",
       "No memories yet. The agent saves durable facts here as you work together.",
       "No new local memories were found.",
       "Review",
@@ -8355,12 +8374,21 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "MemoryEntryItem"
     ],
     "states": [
-      "error"
+      "disabled",
+      "draft",
+      "editing",
+      "error",
+      "loading",
+      "saving"
     ],
     "variants": [
       "color:chatbox-brand",
       "color:chatbox-error",
+      "color:chatbox-gray",
+      "color:chatbox-secondary",
+      "filled",
       "light",
+      "size:compact-xs",
       "size:sm",
       "size:xs",
       "subtle"
@@ -8371,9 +8399,16 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "platformNotes": [],
     "previewModes": [],
     "text": [
+      "Cancel",
       "Delete",
+      "Edit",
+      "Edit fact",
       "Pin",
       "Pinned",
+      "Promise",
+      "Save",
+      "saved in session",
+      "Too long (max {{max}} characters).",
       "Unpin"
     ],
     "stories": [],
@@ -8417,8 +8452,9 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "previewModes": [],
     "text": [
       "{{count}} selected",
-      "Chatbox found these memories in Claude and Codex. Select the ones you want to import.",
+      "Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.",
       "Import selected",
+      "Other",
       "Review local memories",
       "Select all"
     ],
@@ -8428,6 +8464,53 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "storybookIds": [],
     "dependencies": [
       "src/renderer/components/common/AdaptiveModal"
+    ],
+    "previewLinks": [],
+    "hasDefaultExport": false,
+    "hasNiceModal": false,
+    "hasTranslation": true
+  },
+  {
+    "path": "src/renderer/components/settings/agent-persona/ProjectMemoriesSection.tsx",
+    "title": "components/settings/agent-persona/ProjectMemoriesSection",
+    "kind": "component",
+    "area": "settings",
+    "components": [
+      "ProjectMemoriesSection"
+    ],
+    "states": [
+      "error",
+      "globalMemories",
+      "record"
+    ],
+    "variants": [
+      "color:chatbox-error",
+      "color:chatbox-secondary",
+      "light",
+      "size:compact-sm",
+      "size:sm",
+      "subtle"
+    ],
+    "platforms": [
+      "all"
+    ],
+    "platformNotes": [],
+    "previewModes": [],
+    "text": [
+      "{{used}} / {{budget}} chars with global",
+      "Clear all",
+      "Clear all memories for this project? This cannot be undone.",
+      "Facts saved while working in a specific folder. They load alongside global memories only in sessions that use the same folder.",
+      "Project Memories"
+    ],
+    "stories": [],
+    "storyNames": [],
+    "storyTargets": [],
+    "storybookIds": [],
+    "dependencies": [
+      "src/renderer/components/common/PopoverConfirm",
+      "src/renderer/components/settings/agent-persona/MemoryEntryItem",
+      "src/renderer/components/settings/SettingsLayout"
     ],
     "previewLinks": [],
     "hasDefaultExport": false,
@@ -8513,6 +8596,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "variants": [
       "color:chatbox-error",
       "default",
+      "light",
       "outline",
       "size:compact-xs",
       "size:lg",
@@ -8548,6 +8632,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Export for older versions",
       "Finish or stop generation in these conversations before exporting: {{names}}",
       "Finish or stop generation in these conversations before importing: {{names}}",
+      "Full backup",
       "Import Backup",
       "Import cancelled.",
       "Import completed",
@@ -8558,6 +8643,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Include credentials",
       "OK",
       "Older versions (V2)",
+      "One-click backup of all conversations, settings, memory and copilots.",
       "Restart Chatbox to refresh the imported data.",
       "Save settings, conversations and copilots to a backup file.",
       "Settings",
@@ -9179,51 +9265,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "hasTranslation": true
   },
   {
-    "path": "src/renderer/components/settings/mcp/BuiltinServersSection.tsx",
-    "title": "components/settings/mcp/BuiltinServersSection",
-    "kind": "component",
-    "area": "settings",
-    "components": [
-      "BuiltinServersSection"
-    ],
-    "states": [
-      "checked",
-      "disabled",
-      "isPremium"
-    ],
-    "variants": [
-      "size:md"
-    ],
-    "platforms": [
-      "all"
-    ],
-    "platformNotes": [],
-    "previewModes": [],
-    "text": [
-      "Builtin MCP Servers",
-      "One-click MCP servers for Chatbox AI subscribers"
-    ],
-    "stories": [],
-    "storyNames": [],
-    "storyTargets": [],
-    "storybookIds": [],
-    "dependencies": [
-      "src/renderer/components/mcp/MCPStatus",
-      "src/renderer/components/settings/SettingsLayout"
-    ],
-    "previewLinks": [
-      {
-        "label": "Storybook: Builtin MCP server premium accessible states",
-        "kind": "storybook",
-        "href": "http://localhost:6006/?path=/story/real-components-settings-management--builtin-mcp-server-premium-accessible-states",
-        "iframeHref": "http://localhost:6006/iframe.html?id=real-components-settings-management--builtin-mcp-server-premium-accessible-states&viewMode=story"
-      }
-    ],
-    "hasDefaultExport": false,
-    "hasNiceModal": false,
-    "hasTranslation": true
-  },
-  {
     "path": "src/renderer/components/settings/mcp/ConfigModal.tsx",
     "title": "components/settings/mcp/ConfigModal",
     "kind": "component",
@@ -9339,23 +9380,16 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "previewModes": [],
     "text": [
       "{{count}} MCP servers imported",
-      "Access Eastmoney financial data. Enter your API key as em_api_key=<YOUR_API_KEY> in HTTP Header.",
-      "Add",
       "Add Server",
       "Are you sure you want to delete this server?",
       "Connect",
       "Custom MCP Servers",
-      "Eastmoney MX",
       "Edit",
       "Failed to read from clipboard",
       "Local MCP servers are only available on desktop",
       "MCP server added",
       "No custom servers yet. Add one manually, from the registry, or from JSON in your clipboard.",
-      "No MCP servers parsed from clipboard",
-      "Please enter your own MX API KEY here",
-      "Search Chinese laws, cases, and legal citations. Sign in with OAuth on desktop, or set Authorization=Bearer <YOUR_TOKEN> in HTTP Header.",
-      "Setup guide",
-      "Wolters Kluwer China"
+      "No MCP servers parsed from clipboard"
     ],
     "stories": [],
     "storyNames": [],
@@ -9433,6 +9467,47 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "hasTranslation": true
   },
   {
+    "path": "src/renderer/components/settings/NetworkInspectorRow.tsx",
+    "title": "components/settings/NetworkInspectorRow",
+    "kind": "component",
+    "area": "settings",
+    "components": [
+      "NetworkInspectorRow",
+      "VISIBLE_ENTRIES"
+    ],
+    "states": [
+      "disabled",
+      "entries",
+      "error",
+      "success",
+      "visible"
+    ],
+    "variants": [
+      "size:sm",
+      "size:xs",
+      "subtle"
+    ],
+    "platforms": [
+      "all"
+    ],
+    "platformNotes": [],
+    "previewModes": [],
+    "text": [
+      "Clear",
+      "No requests recorded yet.",
+      "Recent requests"
+    ],
+    "stories": [],
+    "storyNames": [],
+    "storyTargets": [],
+    "storybookIds": [],
+    "dependencies": [],
+    "previewLinks": [],
+    "hasDefaultExport": false,
+    "hasNiceModal": false,
+    "hasTranslation": true
+  },
+  {
     "path": "src/renderer/components/settings/ParamControl.tsx",
     "title": "components/settings/ParamControl",
     "kind": "component",
@@ -9496,14 +9571,18 @@ export const uiInventoryItems: UiInventoryItem[] = [
     ],
     "states": [
       "disabled",
+      "discovered",
       "error",
       "isCustom",
       "newProviderMode",
       "newProviderName",
-      "opened"
+      "opened",
+      "scanning"
     ],
     "variants": [
-      "size:sm"
+      "light",
+      "size:sm",
+      "size:xs"
     ],
     "platforms": [
       "all"
@@ -9516,10 +9595,14 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "API Mode",
       "Claude API Compatible",
       "Google Gemini API Compatible",
+      "Local endpoints",
       "Name",
       "Name is required",
+      "No local endpoints found",
       "OpenAI API Compatible",
-      "OpenAI Responses API Compatible"
+      "OpenAI Responses API Compatible",
+      "Scanning local endpoints…",
+      "Use"
     ],
     "stories": [],
     "storyNames": [],
@@ -9527,7 +9610,8 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "storybookIds": [],
     "dependencies": [
       "src/renderer/components/AdaptiveSelect",
-      "src/renderer/components/common/AdaptiveModal"
+      "src/renderer/components/common/AdaptiveModal",
+      "src/renderer/components/settings/provider/LocalProviderDiscovery"
     ],
     "previewLinks": [
       {
@@ -9596,6 +9680,51 @@ export const uiInventoryItems: UiInventoryItem[] = [
         "iframeHref": "http://localhost:6006/iframe.html?id=real-components-settings-management--import-provider-modal-overwrite-and-model-preview-states&viewMode=story"
       }
     ],
+    "hasDefaultExport": false,
+    "hasNiceModal": false,
+    "hasTranslation": true
+  },
+  {
+    "path": "src/renderer/components/settings/provider/ProviderConnectionTest.tsx",
+    "title": "components/settings/provider/ProviderConnectionTest",
+    "kind": "component",
+    "area": "settings",
+    "components": [
+      "ProviderConnectionTest"
+    ],
+    "states": [
+      "disabled",
+      "error",
+      "loading",
+      "result",
+      "success",
+      "testing"
+    ],
+    "variants": [
+      "light",
+      "size:sm",
+      "size:xs"
+    ],
+    "platforms": [
+      "all"
+    ],
+    "platformNotes": [],
+    "previewModes": [],
+    "text": [
+      "Connected in {{ms}} ms",
+      "Connection failed",
+      "context",
+      "Models: {{count}}",
+      "Test connection"
+    ],
+    "stories": [],
+    "storyNames": [],
+    "storyTargets": [],
+    "storybookIds": [],
+    "dependencies": [
+      "src/renderer/components/settings/provider/LocalProviderDiscovery"
+    ],
+    "previewLinks": [],
     "hasDefaultExport": false,
     "hasNiceModal": false,
     "hasTranslation": true
@@ -13463,7 +13592,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     ],
     "states": [
       "active",
-      "disabled",
       "hasUpdate",
       "isBuiltin",
       "isCustom",
@@ -13483,7 +13611,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "text": [
       "A Claude Code compatible workflow discovered from the local skills folder.",
       "Actual add-provider modal with provider name validation and API compatibility mode selector.",
-      "Actual Chatbox built-in MCP server cards with enabled and disabled switch states.",
       "Actual custom MCP grid with add-server tile, existing server cards, and install-config modal state.",
       "Actual install-from-GitHub modal with detected skills, checkboxes, install status badges, cancel, and install action.",
       "Actual MCP server editor modal with name, transport type, URL/header fields, delete, test, and save actions.",
@@ -13498,8 +13625,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Add provider modal name and API mode states",
       "AddProviderModal",
       "Answer questions about Chatbox product features and plans.",
-      "Builtin MCP server premium accessible states",
-      "BuiltinServersSection",
       "Chatbox AI",
       "chatbox-product-info",
       "Claude",
@@ -13542,7 +13667,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     ],
     "stories": [
       "AddProviderModalStates",
-      "BuiltinMcpServersStates",
       "CustomMcpServersStates",
       "DocumentParserSettingsStates",
       "GitHubInstallModalStates",
@@ -13557,7 +13681,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     ],
     "storyNames": [
       "Add provider modal name and API mode states",
-      "Builtin MCP server premium accessible states",
       "Custom MCP server cards add edit and install states",
       "Document parser desktop mineru and token states",
       "GitHub install modal detected skill selection states",
@@ -13573,9 +13696,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "storyTargets": [
       [
         "src/renderer/components/settings/provider/AddProviderModal"
-      ],
-      [
-        "src/renderer/components/settings/mcp/BuiltinServersSection"
       ],
       [
         "src/renderer/components/settings/mcp/CustomServersSection"
@@ -13614,7 +13734,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "storybookTitle": "Real Components/Settings Management",
     "storybookIds": [
       "real-components-settings-management--add-provider-modal-name-and-api-mode-states",
-      "real-components-settings-management--builtin-mcp-server-premium-accessible-states",
       "real-components-settings-management--custom-mcp-server-cards-add-edit-and-install-states",
       "real-components-settings-management--document-parser-desktop-mineru-and-token-states",
       "real-components-settings-management--git-hub-install-modal-detected-skill-selection-states",
@@ -13629,7 +13748,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     ],
     "dependencies": [
       "src/renderer/components/settings/DocumentParserSettings",
-      "src/renderer/components/settings/mcp/BuiltinServersSection",
       "src/renderer/components/settings/mcp/ConfigModal",
       "src/renderer/components/settings/mcp/CustomServersSection",
       "src/renderer/components/settings/mcp/ServerRegistrySpotlight",
@@ -13648,12 +13766,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
         "kind": "storybook",
         "href": "http://localhost:6006/?path=/story/real-components-settings-management--add-provider-modal-name-and-api-mode-states",
         "iframeHref": "http://localhost:6006/iframe.html?id=real-components-settings-management--add-provider-modal-name-and-api-mode-states&viewMode=story"
-      },
-      {
-        "label": "Storybook: Builtin MCP server premium accessible states",
-        "kind": "storybook",
-        "href": "http://localhost:6006/?path=/story/real-components-settings-management--builtin-mcp-server-premium-accessible-states",
-        "iframeHref": "http://localhost:6006/iframe.html?id=real-components-settings-management--builtin-mcp-server-premium-accessible-states&viewMode=story"
       },
       {
         "label": "Storybook: Custom MCP server cards add edit and install states",
@@ -17765,6 +17877,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "storybookIds": [],
     "dependencies": [
       "src/renderer/components/settings/DataSections",
+      "src/renderer/components/settings/NetworkInspectorRow",
       "src/renderer/components/settings/proxy-address",
       "src/renderer/components/settings/SettingsLayout"
     ],
@@ -17790,9 +17903,13 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "RouteComponent"
     ],
     "states": [
-      "checked"
+      "checked",
+      "disabled"
     ],
-    "variants": [],
+    "variants": [
+      "light",
+      "size:compact-sm"
+    ],
     "platforms": [
       "all"
     ],
@@ -17800,13 +17917,21 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "previewModes": [],
     "text": [
       "Agent",
+      "Allow only local and allow-listed hosts.",
+      "Allowed hosts",
       "Behavior",
+      "Block all network requests except local endpoints (localhost / LAN) and the hosts below. Useful for offline or air-gapped use.",
       "Configure default agent behavior, its Soul, and its memories.",
+      "example.com, api.internal",
+      "Local profile applied: local-only mode on, auto-update off.",
+      "Local-only mode",
       "Max characters injected into the prompt",
       "Max characters per fact",
+      "Max facts injected into the prompt",
       "Memory",
       "Memory limits",
       "Newer facts are kept first; oldest are dropped when the budget is exceeded. Pinned facts are exempt.",
+      "Reset to local profile",
       "Save facts from conversations and recall them in new chats. Works in both Chat and Work Mode.",
       "Smart Switching",
       "Soul",
@@ -18593,7 +18718,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
     "storyTargets": [],
     "storybookIds": [],
     "dependencies": [
-      "src/renderer/components/settings/mcp/BuiltinServersSection",
       "src/renderer/components/settings/mcp/CustomServersSection",
       "src/renderer/components/settings/mcp/utils",
       "src/renderer/components/settings/SettingsLayout"
@@ -18700,6 +18824,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Confirm to delete this custom provider?",
       "Connection",
       "Connection successful!",
+      "Connection test",
       "Delete",
       "Device Authorization",
       "Enter the code below on the authorization page, then wait for approval.",
@@ -18761,6 +18886,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "src/renderer/components/common/PopoverConfirm",
       "src/renderer/components/common/ScalableIcon",
       "src/renderer/components/ModelList",
+      "src/renderer/components/settings/provider/ProviderConnectionTest",
       "src/renderer/components/settings/SettingsLayout",
       "src/renderer/components/ui/tooltip"
     ],

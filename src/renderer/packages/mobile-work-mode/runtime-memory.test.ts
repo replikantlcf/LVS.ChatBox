@@ -157,6 +157,23 @@ describe('Capacitor Work memory integration', () => {
     expect(prepared.attachmentPolicy?.workspacePath).toBe(workspaceInputPath)
   })
 
+  it('scopes memory to the project when a working directory is set, mirroring the desktop harness', async () => {
+    await memory().addMemory('Global fact')
+    const input = request()
+    input.settings = { ...input.settings, workingDirectories: ['/repo/a'] }
+
+    const prepared = await prepare(input)
+    expect(prepared.memoryToolContext?.scope).toEqual({ type: 'project', projectKey: '/repo/a' })
+    expect(JSON.stringify(prepared.promptMessages)).toContain('Global fact')
+
+    await prepared.tools.save_memory.execute?.(
+      { content: 'Project fact' },
+      { toolCallId: 'save', messages: [], context: undefined }
+    )
+    expect((await memory().listProjectMemories('/repo/a')).map((entry) => entry.content)).toContain('Project fact')
+    expect((await memory().listMemories()).map((entry) => entry.content)).toEqual(['Global fact'])
+  })
+
   it('honors global memory disable and reloads the frozen slice when the setting changes', async () => {
     await memory().addMemory('Remember this preference')
     const input = request()

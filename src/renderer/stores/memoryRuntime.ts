@@ -6,6 +6,7 @@ import {
   COPILOT_MEMORY_TOKENS_STORAGE_KEY,
   type CopilotMemoryOwner,
   MemoryService,
+  PROJECT_MEMORIES_STORAGE_KEY,
 } from '@chatbox/core/application/memory'
 import type { CopilotDetail } from '@shared/types'
 import { type CopilotMemoryStateToken, parseCopilotMemoryStateTokens } from '@shared/types/agent-persona'
@@ -154,6 +155,8 @@ export const rendererMemoryService = new MemoryService({
           return storage.setItemNow(nonSessionStorageKey(COPILOT_MEMORY_OWNERS_STORAGE_KEY), value)
         case COPILOT_MEMORY_TOKENS_STORAGE_KEY:
           return storage.setItemNow(nonSessionStorageKey(COPILOT_MEMORY_TOKENS_STORAGE_KEY), value)
+        case PROJECT_MEMORIES_STORAGE_KEY:
+          return storage.setItemNow(nonSessionStorageKey(PROJECT_MEMORIES_STORAGE_KEY), value)
         default:
           return Promise.reject(new Error('Unsupported memory storage key'))
       }

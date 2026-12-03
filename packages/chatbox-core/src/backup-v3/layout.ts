@@ -9,6 +9,7 @@ export const SHARED_CONFIG_GROUPS = {
   'session-folders': 'sessions',
   'agent-soul': 'settings',
   'agent-memories': 'settings',
+  'project-memories': 'settings',
   'copilot-memories': 'copilots',
   'copilot-memory-owners': 'copilots',
   'copilot-memory-state-tokens': 'copilots',
@@ -95,7 +96,10 @@ export class BackupConfigurations {
   private readonly copilots: unknown[] = []
   private readonly shared: Record<string, unknown> = Object.create(null)
   constructor(private readonly selection: BackupManifest['selection']) {
-    if (selection.settings) this.shared['agent-memories'] = []
+    if (selection.settings) {
+      this.shared['agent-memories'] = []
+      this.shared['project-memories'] = Object.create(null)
+    }
     if (selection.copilots) {
       this.shared['copilot-memories'] = Object.create(null)
       this.shared['copilot-memory-owners'] = []
@@ -124,6 +128,9 @@ export class BackupConfigurations {
         break
       case 'global-memory':
         list(this.shared['agent-memories']).push(record.value)
+        break
+      case 'project-memory':
+        object(this.shared['project-memories'])[record.id] = record.value
         break
       case 'copilot-memory':
         object(this.shared['copilot-memories'])[record.id] = record.value
@@ -182,7 +189,9 @@ export function* configurationRecords(path: ConfigPath, value: unknown): Iterabl
   for (const [key, entry] of Object.entries(object(value))) {
     if (key === 'chat-session-settings' || key === 'picture-session-settings') yield row('session-settings', key, entry)
     else if (key === 'agent-soul') yield row('soul', key, entry)
-    else if (key === 'copilot-memories') {
+    else if (key === 'project-memories') {
+      for (const [id, memories] of Object.entries(object(entry))) yield row('project-memory', id, list(memories))
+    } else if (key === 'copilot-memories') {
       for (const [id, memories] of Object.entries(object(entry))) yield row('copilot-memory', id, list(memories))
     } else {
       const category =

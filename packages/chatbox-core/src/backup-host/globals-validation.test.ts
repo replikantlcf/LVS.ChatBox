@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { validateBackupGlobal } from './globals'
 import type { BackupBusinessRecord } from '../backup-v3'
+import { validateBackupGlobal } from './globals'
 
 type Global = Extract<BackupBusinessRecord, { type: 'global' }>
 const check = (category: Global['category'], value: unknown, id = 'record') =>
@@ -20,6 +20,14 @@ describe('V3 global payload validation', () => {
       ],
     ],
     ['copilot-memory', null],
+    [
+      'project-memory',
+      [
+        { id: 'm', content: 'ok', createdAt: 1 },
+        { id: 'm', content: 'duplicate', createdAt: 2 },
+      ],
+    ],
+    ['project-memory', null],
     ['session-settings', { modelId: 42 }],
     ['settings', { shortcuts: { inputBoxSendMessage: 'Alt+Enter' } }],
   ] as const)('rejects malformed %s values', (category, value) => {
@@ -38,6 +46,9 @@ describe('V3 global payload validation', () => {
     expect(() => check('soul', { content: 'Soul', updatedAt: 1 })).not.toThrow()
     expect(() => check('global-memory', { id: 'm', content: 'Memory', createdAt: 1 })).not.toThrow()
     expect(() => check('copilot-memory', [])).not.toThrow()
+    expect(() =>
+      check('project-memory', [{ id: 'pm', content: 'Project fact', createdAt: 1 }], '/repo/a')
+    ).not.toThrow()
     expect(() => check('memory-identities', { id: 'c', name: 'Name' }, 'owner:c')).not.toThrow()
     expect(() =>
       check('memory-identities', { id: 'c', token: 'valid-token', retirementToken: 'valid-retirement' }, 'token:c')

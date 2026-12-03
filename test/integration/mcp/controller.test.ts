@@ -1,4 +1,4 @@
-import { createMCPController, getBuiltinServerConfig, prepareRemoteMCPTools } from '@chatbox/core/mcp'
+import { createMCPController, prepareRemoteMCPTools } from '@chatbox/core/mcp'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMobileMcpFixture } from '../../../scripts/mobile-mcp-fixture.mjs'
 
@@ -44,7 +44,7 @@ describe('host-independent MCP', () => {
         controller,
         enabled: true,
         model: { isSupportToolUse: () => true },
-        settings: { mcp: { servers: [config], enabledBuiltinServers: [] } },
+        settings: { mcp: { servers: [config] } },
         signal: new AbortController().signal,
       })
       expect(prepared.unavailable).toEqual([])
@@ -56,12 +56,6 @@ describe('host-independent MCP', () => {
       expect(createMCPController({ mobile: true, fetch }).servers.size).toBe(0)
     })
   }
-  it('constructs builtin credentials only from its host input', () => {
-    expect(getBuiltinServerConfig('fetch')?.transport).toMatchObject({ headers: undefined })
-    expect(getBuiltinServerConfig('fetch', 'synthetic')?.transport).toMatchObject({
-      headers: { 'x-chatbox-license': 'synthetic' },
-    })
-  })
 })
 
 for (const [path, mode] of [
@@ -113,10 +107,8 @@ it('isolates third-party headers from builtin license credentials', async () => 
     enabled: true,
     model: { isSupportToolUse: () => true },
     settings: {
-      licenseKey: 'synthetic-license',
       mcp: {
         servers: [{ ...config, transport: { ...config.transport, headers: { Authorization: 'Bearer third-party' } } }],
-        enabledBuiltinServers: [],
       },
     },
     signal: new AbortController().signal,
@@ -175,7 +167,7 @@ for (const mode of ['auto', 'legacy'] as const) {
         controller,
         enabled: true,
         model: { isSupportToolUse: () => true },
-        settings: { mcp: { servers: [config], enabledBuiltinServers: [] } },
+        settings: { mcp: { servers: [config] } },
       }
       const signals = [new AbortController(), new AbortController()]
       const preparations = signals.map((abort) => prepareRemoteMCPTools({ ...options, signal: abort.signal }))
@@ -218,7 +210,7 @@ for (const mode of ['auto', 'legacy'] as const) {
       controller,
       enabled: true,
       model: { isSupportToolUse: () => true },
-      settings: { mcp: { servers: [config], enabledBuiltinServers: [] } },
+      settings: { mcp: { servers: [config] } },
     }
     const signals = [new AbortController(), new AbortController()]
     const results = signals.map((abort) =>

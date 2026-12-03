@@ -2,8 +2,8 @@ import { ActionIcon, Badge, Button, Text, Textarea } from '@mantine/core'
 import type { MemoryEntry } from '@shared/types/agent-persona'
 import { MEMORY_ENTRY_MAX_CHARS } from '@shared/types/agent-persona'
 import { IconEdit, IconPin, IconPinFilled, IconTrash } from '@tabler/icons-react'
-import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { SettingsListItem } from '@/components/settings/SettingsLayout'
 
 export function MemoryEntryItem({

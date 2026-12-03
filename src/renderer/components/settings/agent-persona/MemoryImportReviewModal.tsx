@@ -30,7 +30,9 @@ export function MemoryImportReviewModal({
     <AdaptiveModal opened={opened} onClose={onClose} title={t('Review local memories')} centered size="lg">
       <Stack gap="sm">
         <Text size="sm" c="dimmed">
-          {t('Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.')}
+          {t(
+            'Chatbox found these memories in local agents (Claude, Codex, and others). Select the ones you want to import.'
+          )}
         </Text>
         <Flex align="center" justify="space-between">
           <Checkbox
@@ -67,7 +69,11 @@ export function MemoryImportReviewModal({
                       </Text>
                       <Flex gap="xs" align="center" wrap="wrap">
                         <Badge size="xs" variant="light" color="chatbox-secondary">
-                          {candidate.source === 'claude' ? 'Claude' : candidate.source === 'codex' ? 'Codex' : t('Other')}
+                          {candidate.source === 'claude'
+                            ? 'Claude'
+                            : candidate.source === 'codex'
+                              ? 'Codex'
+                              : t('Other')}
                         </Badge>
                         <Text size="xs" c="dimmed" ff="monospace" style={{ wordBreak: 'break-all' }}>
                           {candidate.displayPath}

@@ -103,6 +103,62 @@ describe('backup global restore policies', () => {
       combineMemoryStateTokens('', (settings as { memoryStateToken: string }).memoryStateToken)
     )
   })
+  it('restores project memory buckets with the settings selection and keeps project-scoped snapshots valid', async () => {
+    const storage = new InMemoryKeyValueStorage()
+    await storage.set(GLOBAL_KEYS.projectMemories, {
+      '/local/repo': [{ id: 'local', content: 'Local project fact', createdAt: 1 }],
+    })
+    const globals = new ImportedGlobals(manifest({ settings: true }), storage)
+    globals.append({
+      type: 'global',
+      category: 'settings',
+      id: 'settings',
+      value: { language: 'en', memoryStateToken: 'source-global', memoryEnabled: true },
+    })
+    globals.append({
+      type: 'global',
+      category: 'global-memory',
+      id: 'm1',
+      value: { id: 'm1', content: 'global fact', createdAt: 1 },
+    })
+    globals.append({
+      type: 'global',
+      category: 'project-memory',
+      id: '/repo/a',
+      value: [{ id: 'pm', content: 'project fact', createdAt: 2 }],
+    })
+    const values = await globals.prepare()
+    expect(values.get(GLOBAL_KEYS.projectMemories)).toEqual({
+      '/repo/a': [{ id: 'pm', content: 'project fact', createdAt: 2 }],
+    })
+    const settings = values.get(GLOBAL_KEYS.settings) as { memoryStateToken: string }
+    const restored = globals.snapshot(
+      snapshot({ memoryProjectKey: '/repo/a', memoryStateToken: combineMemoryStateTokens('', 'source-global') }),
+      {}
+    )
+    expect(restored.memoryStateToken).toBe(combineMemoryStateTokens('', settings.memoryStateToken))
+    expect(restored.memoryProjectKey).toBe('/repo/a')
+  })
+  it('keeps local project memory buckets untouched when the import omits them', async () => {
+    const storage = new InMemoryKeyValueStorage()
+    await storage.set(GLOBAL_KEYS.projectMemories, {
+      '/local/repo': [{ id: 'local', content: 'Local project fact', createdAt: 1 }],
+    })
+    const globals = new ImportedGlobals(manifest({ settings: true }), storage, {
+      includedGlobalKeys: [GLOBAL_KEYS.settings],
+    })
+    globals.append({
+      type: 'global',
+      category: 'settings',
+      id: 'settings',
+      value: { language: 'en', memoryStateToken: 'source-global' },
+    })
+    const values = await globals.prepare()
+    expect(values.has(GLOBAL_KEYS.projectMemories)).toBe(false)
+    expect(await storage.get(GLOBAL_KEYS.projectMemories)).toEqual({
+      '/local/repo': [{ id: 'local', content: 'Local project fact', createdAt: 1 }],
+    })
+  })
   it('keeps local folder identity, fields, and order; an included empty list does not clear it', async () => {
     const storage = new InMemoryKeyValueStorage(),
       local = [

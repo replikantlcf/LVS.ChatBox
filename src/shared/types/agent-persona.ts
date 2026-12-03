@@ -114,15 +114,20 @@ export type MemoryScope =
 /**
  * Derive a stable, platform-normalized key for a project (working directory).
  * The key is what scopes project memory; it must be stable across runs and
- * insensitive to trailing slashes / case so the same folder maps to one list.
+ * insensitive to trailing slashes — and to case on case-insensitive platforms —
+ * so the same folder maps to one list. On Windows and macOS (case-insensitive
+ * file systems) the whole path is lowercased; on Linux, where case is
+ * significant, it is preserved.
  */
-export function projectKeyFromWorkingDirectory(workingDirectory: string | undefined): string | undefined {
+export function projectKeyFromWorkingDirectory(
+  workingDirectory: string | undefined,
+  platform: NodeJS.Platform | string = 'linux'
+): string | undefined {
   if (!workingDirectory) return undefined
   let key = workingDirectory.replace(/\\/g, '/').trim()
   key = key.replace(/\/+$/, '')
   if (!key) return undefined
-  // Lowercase the drive letter on Windows-style paths; keep the rest as-is.
-  key = key.replace(/^([a-zA-Z]):/, (drive) => `${drive[0].toUpperCase()}:${drive.slice(2)}`)
+  if (platform === 'win32' || platform === 'darwin') key = key.toLowerCase()
   return key
 }
 

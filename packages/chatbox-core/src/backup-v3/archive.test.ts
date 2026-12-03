@@ -1,24 +1,24 @@
-import { describe, expect, it, vi } from 'vitest'
 import { unzipSync, zipSync } from 'fflate'
+import { describe, expect, it, vi } from 'vitest'
 import type { ByteSink, ClosableByteSource } from '../io'
 import { deriveMessageFacts } from '../session/message-facts'
 import { exportBackupV3, exportBackupV3Stream, importBackupV3, readBackupV3Manifest } from './archive'
-import { getBackupImportPartialResult } from './errors'
 import { trackedNodeCodec } from './codec.test-helpers'
+import { getBackupImportPartialResult } from './errors'
 import { backupResourcePath, backupSessionPath } from './layout'
 import { decodeJsonLines, encodeLine, singleChunk } from './streams'
 import type {
   BackupBusinessRecord,
   BackupCodec,
   BackupExportSource,
-  BackupImportTarget,
+  BackupImportContext,
   BackupImportIssueReporter,
   BackupImportSummary,
+  BackupImportTarget,
+  BackupLimits,
   BackupRecord,
   BackupResourceRecord,
   BackupSelection,
-  BackupLimits,
-  BackupImportContext,
   BackupWorkspace,
 } from './types'
 
@@ -325,6 +325,12 @@ describe('V3 row archive', () => {
         id: 'memory',
         value: { id: 'memory', content: 'Remember', createdAt: 1 },
       },
+      {
+        type: 'global',
+        category: 'project-memory',
+        id: '/repo/a',
+        value: [{ id: 'pm', content: 'Project fact', createdAt: 1 }],
+      },
       { type: 'global', category: 'copilot-memory', id: 'copilot', value: [] },
       {
         type: 'global',
@@ -358,8 +364,12 @@ describe('V3 row archive', () => {
       'copilot-memory-owners',
       'copilot-memory-state-tokens',
       'picture-session-settings',
+      'project-memories',
       'session-folders',
     ])
+    expect(shared['project-memories']).toEqual({
+      '/repo/a': [{ id: 'pm', content: 'Project fact', createdAt: 1 }],
+    })
     expect(shared['copilot-memory-state-tokens']).toEqual([
       { id: 'copilot', token: 'state', retirementToken: 'lifetime' },
     ])
@@ -372,7 +382,7 @@ describe('V3 row archive', () => {
     expect(context?.includedGlobalKeys).toEqual(
       expect.arrayContaining(['settings', 'myCopilots', ...Object.keys(shared)])
     )
-    expect(context?.includedGlobalKeys).toHaveLength(10)
+    expect(context?.includedGlobalKeys).toHaveLength(11)
     const actual = target.records.filter((record) => record.type === 'global')
     expect(actual).toHaveLength(globals.length)
     expect(actual).toEqual(expect.arrayContaining(globals))

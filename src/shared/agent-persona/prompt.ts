@@ -198,6 +198,16 @@ export function selectMemoriesForPrompt(
   return { accepted, omitted }
 }
 
+/**
+ * Characters the injected memory block would occupy for the given selection
+ * options — the same lines `buildMemoriesSection` would emit. Lets the UI show
+ * an honest budget figure for a merged (global + project) list.
+ */
+export function estimateMemoryPromptChars(memories: MemoryEntry[], options: MemorySelectionOptions): number {
+  const { accepted } = selectMemoriesForPrompt(memories, options)
+  return accepted.reduce((sum, entry) => sum + formatMemoryLine(entry).length, 0)
+}
+
 export function buildMemoriesSection(memories: MemoryEntry[], options: MemoriesSectionOptions = {}): string {
   if (memories.length === 0) return ''
   const { includeToolGuidance = true } = options
@@ -250,8 +260,8 @@ export interface AgentPersonaPromptOptions extends AgentIdentityOptions {
 export function buildAgentPersonaPrompt(options: AgentPersonaPromptOptions): string {
   return `${buildAgentIdentityPrompt(options)}
 ${buildSoulSection(options.soul, options.copilotPersona)}${buildMemoriesSection(options.memories, {
-    promptMaxChars: options.promptMaxChars,
-    promptMaxEntries: options.promptMaxEntries,
-    queryEmbedding: options.queryEmbedding,
-  })}`
+  promptMaxChars: options.promptMaxChars,
+  promptMaxEntries: options.promptMaxEntries,
+  queryEmbedding: options.queryEmbedding,
+})}`
 }

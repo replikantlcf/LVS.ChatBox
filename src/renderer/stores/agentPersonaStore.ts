@@ -150,6 +150,12 @@ export const listMemoriesForScope = rendererMemoryService.listMemoriesForScope.b
 export const addMemoryForScope = rendererMemoryService.addMemoryForScope.bind(rendererMemoryService)
 export const deleteMemoryForScope = rendererMemoryService.deleteMemoryForScope.bind(rendererMemoryService)
 export const setMemoryPinnedForScope = rendererMemoryService.setMemoryPinnedForScope.bind(rendererMemoryService)
+export const setMemoryContentForScope = rendererMemoryService.setMemoryContentForScope.bind(rendererMemoryService)
+export const listProjectMemories = rendererMemoryService.listProjectMemories.bind(rendererMemoryService)
+export const listAllProjectMemories = rendererMemoryService.listAllProjectMemories.bind(rendererMemoryService)
+export const addProjectMemory = rendererMemoryService.addProjectMemory.bind(rendererMemoryService)
+export const deleteProjectMemory = rendererMemoryService.deleteProjectMemory.bind(rendererMemoryService)
+export const clearProjectMemories = rendererMemoryService.clearProjectMemories.bind(rendererMemoryService)
 
 function normalizedDirectories(workingDirectories: string[] | undefined): string[] {
   return [

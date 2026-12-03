@@ -1,6 +1,5 @@
 import type { ToolSet } from 'ai'
 import type { MCPController } from './controller'
-import { getBuiltinServerConfig } from './builtin'
 import type { MCPServerConfig } from './types'
 
 export async function prepareRemoteMCPTools({
@@ -13,17 +12,12 @@ export async function prepareRemoteMCPTools({
   controller: MCPController
   enabled: boolean
   model: { isSupportToolUse(mode: 'agent'): boolean }
-  settings: { mcp: { enabledBuiltinServers: string[]; servers: MCPServerConfig[] }; licenseKey?: string }
+  settings: { mcp: { servers: MCPServerConfig[] } }
   signal: AbortSignal
 }): Promise<{ tools: ToolSet; unavailable: string[] }> {
   if (!enabled || !model.isSupportToolUse('agent')) return { tools: {}, unavailable: [] }
   signal.throwIfAborted()
-  const configs = [
-    ...settings.mcp.enabledBuiltinServers
-      .map((id) => getBuiltinServerConfig(id, settings.licenseKey))
-      .filter((config) => config !== null),
-    ...settings.mcp.servers.filter((config) => config.enabled),
-  ]
+  const configs = settings.mcp.servers.filter((config) => config.enabled)
   await Promise.all(
     configs
       .filter((config) => config.transport.type === 'http')

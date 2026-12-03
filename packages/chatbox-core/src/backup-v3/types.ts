@@ -11,6 +11,7 @@ export type BackupGlobalCategory =
   | 'folder'
   | 'soul'
   | 'global-memory'
+  | 'project-memory'
   | 'copilot-memory'
   | 'memory-identities'
 

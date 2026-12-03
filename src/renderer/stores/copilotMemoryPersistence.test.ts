@@ -198,6 +198,18 @@ describe('Web Copilot memory persistence', () => {
     })
   })
 
+  test('persists facts for project-scoped sessions under the project storage key', async () => {
+    const stores = await loadStores()
+    const scope = { type: 'project', projectKey: '/repo/a' } as const
+    const added = await stores.rendererMemoryService.addMemoryForScope(scope, 'Remember me')
+    expect(added).toMatchObject({ ok: true })
+    expect(values.get('project-memories')).toEqual({ '/repo/a': [expect.objectContaining({ content: 'Remember me' })] })
+    await expect(stores.rendererMemoryService.listMemoriesForScope(scope)).resolves.toHaveLength(1)
+    const deleted = await stores.rendererMemoryService.deleteMemoryForScope(scope, added.ok ? added.entry.id : '')
+    expect(deleted).toMatchObject({ content: 'Remember me' })
+    expect(values.get('project-memories')).toEqual({ '/repo/a': [] })
+  })
+
   test('retries a failed preference initialization before a normal edit', async () => {
     const stores = await loadStores()
     values.delete(ownersKey)

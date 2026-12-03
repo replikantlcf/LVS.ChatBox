@@ -24,6 +24,7 @@ export const GLOBAL_KEYS = {
   folders: 'session-folders',
   soul: 'agent-soul',
   memories: 'agent-memories',
+  projectMemories: 'project-memories',
   copilotMemories: 'copilot-memories',
   owners: 'copilot-memory-owners',
   tokens: 'copilot-memory-state-tokens',
@@ -72,6 +73,8 @@ function globalStorageKey(record: Global): string {
       return GLOBAL_KEYS.soul
     case 'global-memory':
       return GLOBAL_KEYS.memories
+    case 'project-memory':
+      return GLOBAL_KEYS.projectMemories
     case 'copilot-memory':
       return GLOBAL_KEYS.copilotMemories
     case 'memory-identities':
@@ -168,11 +171,12 @@ export function validateBackupGlobal(record: Global): void {
     case 'global-memory':
       memorySchema.parse(record.value)
       break
-    case 'copilot-memory': {
+    case 'copilot-memory':
+    case 'project-memory': {
       const entries = z.array(memorySchema).parse(record.value)
       const ids = new Set<string>()
       for (const entry of entries) {
-        if (ids.has(entry.id)) throw new Error('Duplicate Copilot memory identity')
+        if (ids.has(entry.id)) throw new Error('Duplicate memory identity')
         ids.add(entry.id)
       }
       break
@@ -210,6 +214,8 @@ export async function* exportGlobals(
       const soul = await get(GLOBAL_KEYS.soul)
       if (soul !== null) yield row('soul', GLOBAL_KEYS.soul, soul)
       for (const memory of list(await get(GLOBAL_KEYS.memories))) yield row('global-memory', id(memory), memory)
+      for (const [key, value] of Object.entries(object((await get(GLOBAL_KEYS.projectMemories)) ?? {})))
+        yield row('project-memory', key, value)
     }
     if (selection.copilots) {
       for (const copilot of list(await get(GLOBAL_KEYS.copilots))) yield row('copilot', id(copilot), copilot)
@@ -316,6 +322,7 @@ export class ImportedGlobals {
       owners: unknown[] = [],
       tokens: unknown[] = []
     const copilotMemories = Object.create(null) as Record<string, unknown>
+    const projectMemories = Object.create(null) as Record<string, unknown>
     const folders: unknown[] = []
     for (const record of this.records) {
       switch (record.category) {
@@ -333,6 +340,9 @@ export class ImportedGlobals {
         case 'global-memory':
           if (id(record.value) !== record.id) throw new Error('Invalid memory identity')
           memories.push(record.value)
+          break
+        case 'project-memory':
+          projectMemories[record.id] = list(record.value)
           break
         case 'copilot-memory':
           copilotMemories[record.id] = list(record.value)
@@ -372,6 +382,7 @@ export class ImportedGlobals {
         }
         values.set(GLOBAL_KEYS.memories, memories)
       }
+      if (Object.keys(projectMemories).length > 0) values.set(GLOBAL_KEYS.projectMemories, projectMemories)
     }
     if (this.manifest.selection.copilots) {
       if (this.includes(GLOBAL_KEYS.copilots)) values.set(GLOBAL_KEYS.copilots, copilots)

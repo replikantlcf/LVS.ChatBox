@@ -1,5 +1,5 @@
-import { MEMORY_ENTRY_MAX_CHARS, MEMORY_PROMPT_MAX_CHARS, MEMORY_PROMPT_MAX_ENTRIES } from '../../types/agent-persona'
 import { getDefaultInterfaceColors } from '../../theme-colors'
+import { MEMORY_ENTRY_MAX_CHARS, MEMORY_PROMPT_MAX_CHARS, MEMORY_PROMPT_MAX_ENTRIES } from '../../types/agent-persona'
 import { DEFAULT_ENABLED_BUILTIN_SKILL_NAMES } from '../../types/skills'
 import { type DocumentParserConfig, type Settings, Theme } from './settings-schema'
 
@@ -102,7 +102,6 @@ export function createDefaultSettings(): Settings {
     },
     mcp: {
       servers: [],
-      enabledBuiltinServers: [],
     },
     skills: {
       enabledSkillNames: [...DEFAULT_ENABLED_BUILTIN_SKILL_NAMES],

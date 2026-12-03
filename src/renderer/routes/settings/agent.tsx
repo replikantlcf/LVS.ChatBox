@@ -1,10 +1,21 @@
-import { createFileRoute } from '@tanstack/react-router'
 import { Button, Input, NumberInput } from '@mantine/core'
 import { IconDownload } from '@tabler/icons-react'
+import { createFileRoute } from '@tanstack/react-router'
 import { useCallback, useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CopilotMemoriesSection, MemoriesSection, SoulEditor } from '@/components/settings/agent-persona'
-import { SettingRow, SettingSwitchRow, SettingsListItem, SettingsPage, SettingsSection } from '@/components/settings/SettingsLayout'
+import {
+  CopilotMemoriesSection,
+  MemoriesSection,
+  ProjectMemoriesSection,
+  SoulEditor,
+} from '@/components/settings/agent-persona'
+import {
+  SettingRow,
+  SettingSwitchRow,
+  SettingsListItem,
+  SettingsPage,
+  SettingsSection,
+} from '@/components/settings/SettingsLayout'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { add as addToast } from '@/stores/toastActions'
 import { useUIStore } from '@/stores/uiStore'
@@ -66,7 +77,9 @@ export function RouteComponent() {
 
       <SettingsSection
         title={t('Memory limits')}
-        description={t('Newer facts are kept first; oldest are dropped when the budget is exceeded. Pinned facts are exempt.')}
+        description={t(
+          'Newer facts are kept first; oldest are dropped when the budget is exceeded. Pinned facts are exempt.'
+        )}
       >
         <SettingRow
           id={memoryEntryMaxCharsId}
@@ -74,9 +87,7 @@ export function RouteComponent() {
           control={
             <NumberInput
               value={memoryEntryMaxChars}
-              onChange={(value) =>
-                setSettings({ memoryEntryMaxChars: typeof value === 'number' ? value : undefined })
-              }
+              onChange={(value) => setSettings({ memoryEntryMaxChars: typeof value === 'number' ? value : undefined })}
               min={100}
               max={10_000}
               step={50}
@@ -91,9 +102,7 @@ export function RouteComponent() {
           control={
             <NumberInput
               value={memoryPromptMaxChars}
-              onChange={(value) =>
-                setSettings({ memoryPromptMaxChars: typeof value === 'number' ? value : undefined })
-              }
+              onChange={(value) => setSettings({ memoryPromptMaxChars: typeof value === 'number' ? value : undefined })}
               min={1_000}
               max={100_000}
               step={500}
@@ -148,23 +157,23 @@ export function RouteComponent() {
                   .filter(Boolean)
                 setSettings({ localOnlyAllowedHosts: hosts })
               }}
-               placeholder="example.com, api.internal"
-               style={{ width: 260 }}
-             />
-           }
-         />
-         <SettingsListItem>
-           <Button
+              placeholder="example.com, api.internal"
+              style={{ width: 260 }}
+            />
+          }
+        />
+        <SettingsListItem>
+          <Button
             size="compact-sm"
             variant="light"
             leftSection={<IconDownload size={14} />}
             onClick={resetToLocalProfile}
             disabled={localOnlyMode}
-           >
-             {t('Reset to local profile')}
-           </Button>
-         </SettingsListItem>
-       </SettingsSection>
+          >
+            {t('Reset to local profile')}
+          </Button>
+        </SettingsListItem>
+      </SettingsSection>
 
       {showAgentSettings && (
         <SettingsSection
@@ -180,6 +189,8 @@ export function RouteComponent() {
       )}
 
       <MemoriesSection />
+
+      <ProjectMemoriesSection />
 
       <CopilotMemoriesSection />
     </SettingsPage>

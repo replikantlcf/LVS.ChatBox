@@ -242,7 +242,8 @@ export async function prepareAgentGenerationHarness(
   // is set, scope memory to that project (global + project facts) so facts do not
   // leak between projects.
   if (memoryScope.type === 'global') {
-    const projectKey = projectKeyFromWorkingDirectory(settings.workingDirectories?.[0])
+    const osPlatform = getOS() === 'Windows' ? 'win32' : getOS() === 'Mac' ? 'darwin' : 'linux'
+    const projectKey = projectKeyFromWorkingDirectory(settings.workingDirectories?.[0], osPlatform)
     if (projectKey) memoryScope = { type: 'project', projectKey }
   }
   const memoryEnabled = memoryScope.type === 'copilot' || globalSettings.memoryEnabled !== false

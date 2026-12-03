@@ -329,12 +329,8 @@ describe('MemoryService', () => {
       const { memory } = harness()
       await memory.addProjectMemory('/repo/a', 'a uses pnpm')
       await memory.addProjectMemory('/repo/b', 'b uses npm')
-      expect(await memory.listProjectMemories('/repo/a')).toEqual([
-        expect.objectContaining({ content: 'a uses pnpm' }),
-      ])
-      expect(await memory.listProjectMemories('/repo/b')).toEqual([
-        expect.objectContaining({ content: 'b uses npm' }),
-      ])
+      expect(await memory.listProjectMemories('/repo/a')).toEqual([expect.objectContaining({ content: 'a uses pnpm' })])
+      expect(await memory.listProjectMemories('/repo/b')).toEqual([expect.objectContaining({ content: 'b uses npm' })])
       // An unrelated project sees nothing.
       expect(await memory.listProjectMemories('/repo/c')).toEqual([])
     })
@@ -362,6 +358,17 @@ describe('MemoryService', () => {
       expect(await memory.listProjectMemories('/repo/a')).toEqual([])
     })
 
+    test('clearProjectMemories drops the bucket and leaves other projects untouched', async () => {
+      const { memory } = harness()
+      await memory.addProjectMemory('/repo/a', 'fact a')
+      await memory.addProjectMemory('/repo/b', 'fact b')
+      await memory.clearProjectMemories('/repo/a')
+      expect(await memory.listAllProjectMemories()).toEqual({
+        '/repo/b': [expect.objectContaining({ content: 'fact b' })],
+      })
+      await expect(memory.clearProjectMemories('/repo/a')).resolves.toBeUndefined()
+    })
+
     test('addMemoryForScope/deleteMemoryForScope route project scopes to the project store', async () => {
       const { memory } = harness()
       const scope = { type: 'project', projectKey: '/repo/a' } as const
@@ -372,6 +379,26 @@ describe('MemoryService', () => {
       const id = (added as { ok: true; entry: { id: string } }).entry.id
       expect(await memory.deleteMemoryForScope(scope, id)).toBeTruthy()
       expect(await memory.listProjectMemories('/repo/a')).toEqual([])
+    })
+
+    test('setMemoryContentForScope routes each scope to its own store', async () => {
+      const { memory } = harness()
+      const projectScope = { type: 'project', projectKey: '/repo/a' } as const
+      const globalAdded = await memory.addMemory('global fact')
+      const projectAdded = await memory.addMemoryForScope(projectScope, 'project fact')
+      if (!globalAdded.ok || !projectAdded.ok) throw new Error('expected both additions to succeed')
+
+      expect(await memory.setMemoryContentForScope(projectScope, projectAdded.entry.id, 'project fact v2')).toBe(true)
+      expect((await memory.listProjectMemories('/repo/a')).map((m) => m.content)).toEqual(['project fact v2'])
+      expect((await memory.listMemories()).map((m) => m.content)).toEqual(['global fact'])
+
+      expect(await memory.setMemoryContentForScope({ type: 'global' }, globalAdded.entry.id, 'global fact v2')).toBe(
+        true
+      )
+      expect((await memory.listMemories()).map((m) => m.content)).toEqual(['global fact v2'])
+
+      expect(await memory.setMemoryContentForScope(projectScope, 'unknown', 'x')).toBe(false)
+      expect(await memory.setMemoryContentForScope(projectScope, projectAdded.entry.id, '   ')).toBe(false)
     })
 
     test('persists project memories across a service restart', async () => {

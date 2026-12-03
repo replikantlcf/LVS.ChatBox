@@ -167,7 +167,7 @@ describe('settings migrations', () => {
       { isDesktopLike: true }
     )
 
-    expect(migrated.mcp.enabledBuiltinServers).toEqual(['fetch', 'context7'])
+    expect((migrated.mcp as { enabledBuiltinServers?: string[] }).enabledBuiltinServers).toBeUndefined()
     expect(migrated.mcp.servers).toEqual([
       expect.objectContaining({
         id: 'sequentialthinking',
@@ -196,8 +196,25 @@ describe('settings migrations', () => {
       { isDesktopLike: true }
     )
 
-    expect(migrated.mcp.enabledBuiltinServers).toEqual(['fetch', 'arxiv', 'context7'])
+    expect((migrated.mcp as { enabledBuiltinServers?: string[] }).enabledBuiltinServers).toBeUndefined()
     expect(migrated.mcp.servers).toEqual([expect.objectContaining(customServer)])
+  })
+
+  test.each([0, 5, 9])('drops the legacy built-in server list from version %i settings', (version) => {
+    const defaults = createDefaultSettings()
+    const migrated = migrateSettings(
+      {
+        ...defaults,
+        mcp: {
+          enabledBuiltinServers: ['fetch', 'arxiv', 'context7'],
+          servers: [],
+        },
+      },
+      version,
+      { isDesktopLike: true }
+    )
+
+    expect((migrated.mcp as { enabledBuiltinServers?: string[] }).enabledBuiltinServers).toBeUndefined()
   })
 
   test.each([0, 1, 2, 3, 4, 5, 6, 7])('keeps the complete version %i snapshot compatible', (version) => {

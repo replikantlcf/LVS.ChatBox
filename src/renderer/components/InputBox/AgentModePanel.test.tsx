@@ -187,7 +187,7 @@ vi.mock('@/stores/agentPersonaStore', () => ({
 }))
 
 vi.mock('@/stores/settingsStore', () => ({
-  useMcpSettings: () => ({ servers: [], enabledBuiltinServers: [] }),
+  useMcpSettings: () => ({ servers: [] }),
   useSettingsStore: (selector: (state: typeof mocks.settingsState) => unknown) => selector(mocks.settingsState),
 }))
 

@@ -278,7 +278,10 @@ export class MemoryService {
       const memories = record[projectKey] ?? []
       const result = this.addition(memories, content)
       if (!result.ok) return result
-      await this.writeProjectMemories({ ...record, [projectKey]: [...memories, this.withSource(result.entry, sourceSessionId)] })
+      await this.writeProjectMemories({
+        ...record,
+        [projectKey]: [...memories, this.withSource(result.entry, sourceSessionId)],
+      })
       return result
     })
   }
@@ -306,6 +309,16 @@ export class MemoryService {
       const next = memories.map((entry) => (entry.id === memoryId ? { ...entry, pinned } : entry))
       await this.writeProjectMemories({ ...record, [projectKey]: next })
       return true
+    })
+  }
+  /** Drop every fact of a project; the empty bucket is removed from storage. */
+  clearProjectMemories(projectKey: string): Promise<void> {
+    return this.enqueue(async () => {
+      const record = await this.readProjectMemories()
+      if (!(projectKey in record)) return
+      const next = { ...record }
+      delete next[projectKey]
+      await this.writeProjectMemories(next)
     })
   }
   setProjectMemoryContent(projectKey: string, memoryId: string, content: string): Promise<boolean> {
@@ -354,8 +367,8 @@ export class MemoryService {
         skippedTooLong: 0,
         skippedLimit: 0,
       }
-       const entryMaxChars = this.entryMaxChars()
-       for (const content of contents) {
+      const entryMaxChars = this.entryMaxChars()
+      for (const content of contents) {
         const trimmed = content.trim()
         if (!trimmed) result.skippedEmpty++
         else if (trimmed.length > entryMaxChars) result.skippedTooLong++
@@ -388,7 +401,10 @@ export class MemoryService {
       const record = await this.readCopilotMemories()
       const result = this.addition(record[id] ?? [], content)
       if (!result.ok) return result
-      await this.writeCopilotMemories({ ...record, [id]: [...(record[id] ?? []), this.withSource(result.entry, sourceSessionId)] })
+      await this.writeCopilotMemories({
+        ...record,
+        [id]: [...(record[id] ?? []), this.withSource(result.entry, sourceSessionId)],
+      })
       return result
     })
   }
@@ -487,6 +503,28 @@ export class MemoryService {
       return this.setCopilotMemoryPinned(scope.copilotId, id, pinned, scope.epoch, scope.lifecycleToken ?? '')
     if (scope.type === 'project') return this.setProjectMemoryPinned(scope.projectKey, id, pinned)
     return this.setMemoryPinned(id, pinned)
+  }
+  setMemoryContentForScope(scope: MemoryScope, id: string, content: string): Promise<boolean> {
+    if (scope.type === 'copilot') {
+      return this.enqueue(async () => {
+        if (!(await this.isCurrentCopilotScope(scope.copilotId, scope.epoch, scope.lifecycleToken ?? ''))) return false
+        const record = await this.readCopilotMemories()
+        const memories = record[scope.copilotId] ?? []
+        const target = memories.find((entry) => entry.id === id)
+        if (!target) return false
+        const entryMaxChars = this.entryMaxChars()
+        const trimmed = content.trim()
+        if (!trimmed || trimmed.length > entryMaxChars) return false
+        if (trimmed === target.content) return true
+        await this.writeCopilotMemories({
+          ...record,
+          [scope.copilotId]: memories.map((entry) => (entry.id === id ? { ...entry, content: trimmed } : entry)),
+        })
+        return true
+      })
+    }
+    if (scope.type === 'project') return this.setProjectMemoryContent(scope.projectKey, id, content)
+    return this.setMemoryContent(id, content)
   }
 
   private async isCurrentCopilotScope(id: string, epoch: number, lifecycleToken: string | undefined): Promise<boolean> {
