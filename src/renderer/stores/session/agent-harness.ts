@@ -24,7 +24,7 @@ import type {
   Settings,
 } from '@shared/types'
 import type { ModelDependencies } from '@shared/types/adapters'
-import { combineMemoryStateTokens, projectKeyFromWorkingDirectory } from '@shared/types/agent-persona'
+import { combineMemoryStateTokens, osNameToPlatform, projectKeyFromWorkingDirectory } from '@shared/types/agent-persona'
 import { sequenceMessages } from '@shared/utils/message'
 import {
   resolveReasoningReplayPolicy,
@@ -242,7 +242,7 @@ export async function prepareAgentGenerationHarness(
   // is set, scope memory to that project (global + project facts) so facts do not
   // leak between projects.
   if (memoryScope.type === 'global') {
-    const osPlatform = getOS() === 'Windows' ? 'win32' : getOS() === 'Mac' ? 'darwin' : 'linux'
+    const osPlatform = osNameToPlatform(getOS())
     const projectKey = projectKeyFromWorkingDirectory(settings.workingDirectories?.[0], osPlatform)
     if (projectKey) memoryScope = { type: 'project', projectKey }
   }

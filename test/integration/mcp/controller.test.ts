@@ -89,7 +89,7 @@ for (const [path, mode] of [
   })
 }
 
-it('isolates third-party headers from builtin license credentials', async () => {
+it('isolates third-party server headers from the outbound request', async () => {
   const { config } = await setup('mcp', 'auto')
   const headers: Headers[] = []
   const controller = createMCPController({

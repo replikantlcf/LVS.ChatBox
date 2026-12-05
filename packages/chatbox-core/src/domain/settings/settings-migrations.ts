@@ -2,7 +2,7 @@ import deepmerge from 'deepmerge'
 import { createDefaultSettings, getDefaultDocumentParser, type SettingsHostDefaults } from './settings-defaults'
 import { type Settings, SettingsSchema } from './settings-schema'
 
-export const SETTINGS_PERSIST_VERSION = 10
+export const SETTINGS_PERSIST_VERSION = 11
 
 /** Compaction threshold persisted as the default by settings versions up to 7. */
 const VERSION_7_DEFAULT_COMPACTION_THRESHOLD = 0.6
@@ -107,6 +107,14 @@ export function migrateSettings(persisted: unknown, version: number, host: Setti
     if (mcp && 'enabledBuiltinServers' in mcp) {
       delete mcp.enabledBuiltinServers
     }
+  }
+
+  // Version 11 drops the VibeDrop publishing state; the feature is gone from the
+  // local-first build and the fields would only ride along in backups.
+  if (shouldRunMigration(10)) {
+    delete settings.vibedropPublishKey
+    delete settings.vibedropSlugs
+    delete settings.vibedropSessionPublications
   }
 
   const extension = settings.extension as { documentParser?: { type?: string } } | undefined

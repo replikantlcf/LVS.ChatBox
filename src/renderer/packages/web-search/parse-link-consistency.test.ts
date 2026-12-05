@@ -3,8 +3,8 @@ import { PROVIDERS_WITH_PARSE_LINK } from '@/packages/web-search'
 import { BingSearch } from '@/packages/web-search/bing'
 import { BingNewsSearch } from '@/packages/web-search/bing-news'
 import { BochaSearch } from '@/packages/web-search/bocha'
-import { ChatboxSearch } from '@/packages/web-search/chatbox-search'
 import { DeepSeekSearch } from '@/packages/web-search/deepseek'
+import { DuckDuckGoSearch } from '@/packages/web-search/duckduckgo'
 import { QueritSearch } from '@/packages/web-search/querit'
 import { SearxngSearch } from '@/packages/web-search/searxng'
 import { TavilySearch } from '@/packages/web-search/tavily'
@@ -28,8 +28,8 @@ describe('parse_link capability consistency', () => {
   // Map of provider id (matching the union type used in extension settings)
   // to a freshly constructed instance with stub credentials.
   const providers: { id: string; instance: { supportsParseLink: boolean } }[] = [
-    { id: 'build-in', instance: new ChatboxSearch('stub-license') },
     { id: 'bing', instance: new BingSearch() },
+    { id: 'duckduckgo', instance: new DuckDuckGoSearch() },
     { id: 'bing-news', instance: new BingNewsSearch() },
     { id: 'deepseek', instance: new DeepSeekSearch('stub-api-key') },
     { id: 'tavily', instance: new TavilySearch('stub-api-key') },

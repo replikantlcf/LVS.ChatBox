@@ -11,11 +11,14 @@ export function MemoryEntryItem({
   onDelete,
   onTogglePin,
   onEdit,
+  maxChars = MEMORY_ENTRY_MAX_CHARS,
 }: {
   entry: MemoryEntry
   onDelete: () => void
   onTogglePin?: () => void
   onEdit?: (content: string) => Promise<boolean> | boolean
+  /** Configured per-user limit; the editor must validate against the same value the service enforces. */
+  maxChars?: number
 }) {
   const { t } = useTranslation()
   const pinned = Boolean(entry.pinned)
@@ -38,7 +41,7 @@ export function MemoryEntryItem({
     }
   }, [draft, onEdit, saving])
 
-  const overLimit = draft.trim().length > MEMORY_ENTRY_MAX_CHARS
+  const overLimit = draft.trim().length > maxChars
 
   return (
     <SettingsListItem className="!items-start">
@@ -56,7 +59,7 @@ export function MemoryEntryItem({
           <div className="flex items-center gap-2">
             {overLimit && (
               <Text fz={12} c="chatbox-error">
-                {t('Too long (max {{max}} characters).', { max: MEMORY_ENTRY_MAX_CHARS })}
+                {t('Too long (max {{max}} characters).', { max: maxChars })}
               </Text>
             )}
             <Button

@@ -24,7 +24,6 @@
 | [Session Attachment RAG 评测](./session-attachment-rag-eval.md) | 大文件问答 RAG 的模型工具调用评测、真实 Chatbox 流程与 fixture 策略 |
 | [工具与集成系统](./tools-and-integrations.md) | MCP 服务器、Web 搜索、内置工具集、Tool 构建 |
 | [Agent 文件编辑工具调研](./agent-file-editing-research.md) | 开源 edit 协议演进、Chatbox 当前实现、并发与容错边界、改进顺序和评测设计 |
-| [Chatbox Virtual CLI](./chatbox-virtual-cli.md) | 内置 Skill 的应用操作命令、权限边界、异步生图与会话 follow-up |
 | [Agent Skills 技术设计](./agent-skills.md) | Skills 发现/解析、IPC 通道、上下文注入与会话级配置 |
 | [Agent Soul 与 Memories](./agent-soul-memories.md) | 全局人格文档、智能体记忆、冻结快照与 prompt cache 稳定性设计 |
 | [Chat 代码执行](./code-execution.md) | Agent Mode、Code Execution 工具集、SandboxProvider 抽象、会话隔离 |
@@ -34,7 +33,6 @@
 | [自动更新系统](./auto-updater.md) | electron-updater 机制、状态管理、Feed URL Fallback、本地测试方法 |
 | [Sentry 错误上报](./sentry-error-reporting.md) | 错误覆盖范围、统一分类、采样降噪、去重与隐私规则 |
 | [产品分析上报](./analytics.md) | GA 客户端 DAU、Plausible 页面趋势、跨平台事件与追踪授权边界 |
-| [VibeDrop HTML 发布](./vibedrop-publish.md) | 跨仓发布链路、鉴权、可见性、内容审核和运行时依赖的实施记录 |
 
 ## 文档定位
 

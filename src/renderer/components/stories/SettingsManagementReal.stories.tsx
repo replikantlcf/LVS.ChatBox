@@ -127,9 +127,9 @@ const detectedSkills: DetectedSkill[] = [
 
 const installedSkills: SkillInfo[] = [
   {
-    name: 'chatbox-product-info',
-    description: 'Answer questions about Chatbox product features and plans.',
-    path: '/builtin/chatbox-product-info/SKILL.md',
+    name: 'data-analysis',
+    description: 'Analyze data and generate charts.',
+    path: '/builtin/data-analysis/SKILL.md',
     isBuiltin: true,
     source: { type: 'builtin' },
   },
@@ -450,7 +450,7 @@ function SeedSettingsManagement() {
       servers: [httpMcpServer, stdioMcpServer],
     },
     skills: {
-      enabledSkillNames: ['chatbox-product-info', 'repo-code-review', 'claude-imported-workflow'],
+      enabledSkillNames: ['data-analysis', 'repo-code-review', 'claude-imported-workflow'],
       translationEnabled: false,
       builtinDefaultsInitialized: true,
     },

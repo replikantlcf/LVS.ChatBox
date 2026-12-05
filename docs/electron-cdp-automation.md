@@ -154,14 +154,15 @@ settings['licenseInstances'] = { 'xxx': 'instant-id-xxx' }
 ```
 
 Premium 状态影响的功能：
-- MCP 内置云端服务器（Fetch, EdgeOne Pages, arXiv, Context7）
 - 部分高级 Skills
 
-### MCP 内置服务器配置
+### MCP 服务器配置
+
+内置云端服务器（Fetch, EdgeOne Pages, arXiv, Context7）在 local-first 版本中已移除，
+`enabledBuiltinServers` 不再被读取（旧值由设置迁移清除）。
 
 ```python
 settings['mcp'] = {
-    'enabledBuiltinServers': ['fetch', 'edgeone-pages', 'arxiv', 'context7'],
     'servers': []
 }
 ```

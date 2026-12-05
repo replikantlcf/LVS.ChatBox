@@ -1,3 +1,4 @@
+import { LOCAL_API_ORIGIN } from '../request/chatbox-api-origin'
 import type { AbortSignalLike } from '../types/adapters'
 
 type NativeFetchInit = NonNullable<Parameters<typeof fetch>[1]>
@@ -16,7 +17,7 @@ export interface NativeDocumentParserFile {
   upload(url: string): Promise<void>
 }
 
-const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+const DEFAULT_API_ORIGIN = LOCAL_API_ORIGIN // [privacy-patch] vendor origin neutralized
 
 function resolveOrigin(value: string | undefined): string {
   return (value?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')

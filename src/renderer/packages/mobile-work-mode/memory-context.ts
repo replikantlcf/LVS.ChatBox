@@ -7,7 +7,7 @@ import {
 import type { BasicGenerationToolPreparation, GenerationPreparationRequest } from '@chatbox/core/generation'
 import type { SessionPromptContextSnapshot } from '@shared/types'
 import type { ModelDependencies } from '@shared/types/adapters'
-import { combineMemoryStateTokens, projectKeyFromWorkingDirectory } from '@shared/types/agent-persona'
+import { combineMemoryStateTokens, osNameToPlatform, projectKeyFromWorkingDirectory } from '@shared/types/agent-persona'
 import { languageNameMap } from '@/i18n/locales'
 import { buildAgentMemoryTools } from '@/packages/model-calls/toolsets/agent-memory'
 import { getOS } from '@/packages/navigator'
@@ -16,8 +16,7 @@ import { rendererMemoryService } from '@/stores/memoryRuntime'
 
 /** Same platform mapping as the desktop harness so a project key is stable across devices. */
 function osPlatformFromNavigator(): 'win32' | 'darwin' | 'linux' {
-  const os = getOS()
-  return os === 'Windows' ? 'win32' : os === 'Mac' ? 'darwin' : 'linux'
+  return osNameToPlatform(getOS())
 }
 
 export async function prepareCapacitorMemoryContext(

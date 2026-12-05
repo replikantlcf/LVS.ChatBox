@@ -1,35 +1,9 @@
 import * as Sentry from '@sentry/node'
 import type { SentryAdapter, SentryScope } from '../../shared/utils/sentry_adapter'
 import { normalizeErrorForSentry } from '../../shared/utils/sentry_policy'
-import { store } from '../store-node'
 
-let sentryInitialized = false
-
-function initSentry(): boolean {
-  if (sentryInitialized) {
-    return true
-  }
-
-  // [privacy-patch] Sentry egress disabled for local use
-  return false
-}
-
-initSentry()
-
-store.onDidAnyChange((settings, previousSettings) => {
-  const reportingEnabled = settings?.settings?.allowReportingAndTracking === true
-  const reportingWasEnabled = previousSettings?.settings?.allowReportingAndTracking === true
-  if (reportingEnabled === reportingWasEnabled) {
-    return
-  }
-
-  if (reportingEnabled) {
-    initSentry()
-  } else {
-    sentryInitialized = false
-    void Sentry.close(2000)
-  }
-})
+// [privacy-patch] Sentry egress is disabled for the local-first build, so the adapter
+// below is a safe no-op passthrough that keeps the call sites intact.
 
 /**
  * 主进程的 Sentry 适配器实现

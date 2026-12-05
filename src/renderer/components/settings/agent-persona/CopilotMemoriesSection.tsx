@@ -1,10 +1,12 @@
 import { Badge, Box, Button, Flex, Loader, Text } from '@mantine/core'
 import type { MemoryEntry } from '@shared/types/agent-persona'
+import { compareMemoryEntriesByPriority } from '@shared/types/agent-persona'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PopoverConfirm from '@/components/common/PopoverConfirm'
 import { SettingsListItem, SettingsSection } from '@/components/settings/SettingsLayout'
 import { useCopilotMemory, useMyCopilots } from '@/hooks/useCopilots'
+import { useSettingsStore } from '@/stores/settingsStore'
 import {
   clearCopilotMemories,
   copilotMemoryEpoch,
@@ -30,6 +32,7 @@ export function CopilotMemoriesSection() {
   const { t } = useTranslation()
   const { copilots } = useMyCopilots()
   const { owners } = useCopilotMemory()
+  const memoryEntryMaxChars = useSettingsStore((s) => s.memoryEntryMaxChars)
   const [record, setRecord] = useState<Record<string, MemoryEntry[]> | null>(null)
 
   useEffect(() => {
@@ -126,19 +129,14 @@ export function CopilotMemoriesSection() {
               </Button>
             </PopoverConfirm>
           </SettingsListItem>
-          {[...group.entries]
-            .sort((a, b) => {
-              const ap = a.pinned ? 1 : 0
-              const bp = b.pinned ? 1 : 0
-              if (ap !== bp) return bp - ap
-              return b.createdAt - a.createdAt
-            })
+          {[...group.entries].sort(compareMemoryEntriesByPriority)
             .map((entry) => (
               <MemoryEntryItem
                 key={entry.id}
                 entry={entry}
                 onDelete={() => void handleDelete(group.copilotId, entry.id)}
                 onTogglePin={() => void handleTogglePin(group.copilotId, entry)}
+                maxChars={memoryEntryMaxChars}
               />
             ))}
         </Fragment>

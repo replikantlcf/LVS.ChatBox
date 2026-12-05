@@ -157,7 +157,7 @@ export function RouteComponent() {
                   .filter(Boolean)
                 setSettings({ localOnlyAllowedHosts: hosts })
               }}
-              placeholder="example.com, api.internal"
+              placeholder={t('example.com, api.internal')}
               style={{ width: 260 }}
             />
           }

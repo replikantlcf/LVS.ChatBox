@@ -1,10 +1,11 @@
+import { LOCAL_API_ORIGIN } from '../request/chatbox-api-origin'
 /**
  * Content reporting (`POST /api/report_content`) with injectable origin/fetch/headers.
  * Used directly by the RN mobile shell, and by the renderer through
  * `packages/remote.ts` which injects its `afetch` and Chatbox headers.
  */
 
-const CHATBOX_DEFAULT_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+const CHATBOX_DEFAULT_ORIGIN = LOCAL_API_ORIGIN // [privacy-patch] vendor origin neutralized
 
 export interface ReportNativeContentOptions {
   id: string

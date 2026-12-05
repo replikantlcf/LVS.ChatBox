@@ -71,6 +71,12 @@ function toError(e: unknown): Error {
 }
 
 /**
+ * Global fetch wrapped with network logging so authenticated requests (which use
+ * the raw `fetch` directly) also show up in the network inspector.
+ */
+const loggedFetch: FetchImplementation = withNetworkLogging((input, init) => fetch(input, init))
+
+/**
  * Returns true if `e` represents a caller-initiated abort. Used to short-circuit
  * retry logic — retrying a request the caller already cancelled is wasted work
  * and surfaces a confusing NetworkError instead of the original AbortError.
@@ -240,6 +246,11 @@ export async function uploadFile(file: File, url: string, signal?: AbortSignal) 
       reject(createUploadAbortError())
       return
     }
+    const started = Date.now()
+    const origin = getRequestOrigin(url)
+    const logOutcome = (ok: boolean, status?: number, error?: string) => {
+      recordNetworkRequest({ method: 'PUT', url, origin, status, ok, latencyMs: Date.now() - started, ...(error ? { error } : {}) })
+    }
     const xhr = new XMLHttpRequest()
     const cleanup = () => signal?.removeEventListener('abort', abort)
     const abort = () => {
@@ -254,15 +265,18 @@ export async function uploadFile(file: File, url: string, signal?: AbortSignal) 
     xhr.onload = () => {
       cleanup()
       if (/^2\d\d$/.test(`${xhr.status}`)) {
+        logOutcome(true, xhr.status)
         const ETag = xhr.getResponseHeader('etag')
         resolve({ url: url, ETag: ETag })
       } else {
+        logOutcome(false, xhr.status, `XMLHttpRequest failed, status code ${xhr.status}`)
         const error = new NetworkError(`XMLHttpRequest failed, status code ${xhr.status}`, '')
         reject(error)
       }
     }
     xhr.onerror = () => {
       cleanup()
+      logOutcome(false, xhr.status, `XMLHttpRequest failed, status code ${xhr.status}`)
       const error = new NetworkError(`XMLHttpRequest failed, status code ${xhr.status}`, '')
       reject(error)
     }
@@ -343,7 +357,7 @@ export function createAuthenticatedAfetch(config: AuthenticatedAfetchConfig) {
 
     for (let i = 0; i < retry + 1; i++) {
       try {
-        const res = await fetch(url as RequestInfo, init)
+        const res = await loggedFetch(url, init)
 
         // 检查 401 Unauthorized
         if (res.status === 401) {
@@ -383,7 +397,7 @@ export function createAuthenticatedAfetch(config: AuthenticatedAfetchConfig) {
           }
 
           console.debug('🔄 Retrying request with new token...')
-          const retryRes = await fetch(url as RequestInfo, init)
+          const retryRes = await loggedFetch(url, init)
 
           if (!retryRes.ok) {
             const response = await retryRes.text().catch((e: unknown) => {

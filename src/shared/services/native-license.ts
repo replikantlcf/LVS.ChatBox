@@ -1,3 +1,4 @@
+import { LOCAL_API_ORIGIN } from '../request/chatbox-api-origin'
 import type { AbortSignalLike } from '../types/adapters'
 import type { ChatboxAILicenseDetail } from '../types/settings'
 
@@ -23,7 +24,7 @@ export interface NativeLicenseRequestOptions {
   headers?: Record<string, string>
 }
 
-const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+const DEFAULT_API_ORIGIN = LOCAL_API_ORIGIN // [privacy-patch] vendor origin neutralized
 
 function resolveOrigin(origin: string | undefined): string {
   return (origin?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')

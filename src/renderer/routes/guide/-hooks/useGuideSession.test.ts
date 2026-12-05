@@ -75,11 +75,10 @@ function renderGuide() {
 }
 
 describe('guide import choice', () => {
-  it('offers import after existing-plan setup and starts redirect only after declining once', async () => {
+  it('offers import after setup and starts redirect only after declining once', async () => {
     const { result } = renderGuide()
     await settle()
     await settle(() => result.current.selectUserType('novice'))
-    expect(toolNames(result)).not.toContain('show_import_conversations')
     fixture.settings.licenseKey = 'test-existing-plan'
     await settle(() => result.current.markGuideCompleted())
     expect(toolNames(result)).toContain('show_import_conversations')
@@ -101,22 +100,14 @@ describe('guide import choice', () => {
     ])
   })
 
-  it('keeps the free-plan flow before offering import', async () => {
+  it('completes without any free-plan flow', async () => {
     const { result } = renderGuide()
     await settle()
     await settle(() => result.current.selectUserType('novice'))
+    expect(toolNames(result)).toContain('show_provider_settings_button')
+    expect(toolNames(result)).not.toContain('show_login_button')
+    expect(toolNames(result)).not.toContain('show_free_trial_link')
     await settle(() => result.current.markGuideCompleted())
-    expect(toolNames(result)).toContain('show_free_trial_link')
-    expect(toolNames(result)).not.toContain('show_import_conversations')
-    await settle(() => result.current.onClaimStart())
-    expect(toolNames(result)).toContain('show_claim_waiting')
-    await settle(() =>
-      result.current.onClaimDetected(
-        { key: 'test-new-plan' } as Parameters<typeof result.current.onClaimDetected>[0],
-        'qa@example.invalid'
-      )
-    )
-    expect(fixture.activate).toHaveBeenCalled()
     expect(toolNames(result)).toContain('show_import_conversations')
     expect(toolNames(result)).not.toContain('show_auto_new_chat_loading')
   })
@@ -164,7 +155,9 @@ describe('guide import choice', () => {
     const names = toolNames(result)
     expect(names).toEqual(expect.arrayContaining(['show_provider_settings_button', 'show_import_conversations']))
     expect(names.indexOf('show_provider_settings_button')).toBeLessThan(names.indexOf('show_import_conversations'))
-    expect(JSON.stringify(result.current.messages)).toContain('You can also import your DeepSeek chats into Chatbox.')
+    expect(JSON.stringify(result.current.messages)).toContain(
+      'You can also import your DeepSeek chats into LVS.ChatBox.'
+    )
     expect(toolNames(result)).not.toContain('show_auto_new_chat_loading')
     expect(
       result.current.messages

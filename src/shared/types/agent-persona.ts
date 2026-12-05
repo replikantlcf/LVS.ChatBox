@@ -77,14 +77,6 @@ export const MemoryEntrySchema = z.object({
    */
   pinned: z.boolean().optional(),
   /**
-   * Embedding vector of the content, used for similarity-based recall when the
-   * prompt budget cannot fit every entry. Optional: entries without an embedding
-   * fall back to recency ordering.
-   */
-  embedding: z.array(z.number()).optional().catch(undefined),
-  /** Identifier of the embedding model that produced `embedding` (e.g. "provider:model"). */
-  embeddedModel: z.string().optional().catch(undefined),
-  /**
    * The session that first saved this fact (audit). Optional for backward
    * compatibility with entries saved before this field existed and with
    * imports that do not carry provenance.
@@ -93,6 +85,19 @@ export const MemoryEntrySchema = z.object({
 })
 
 export type MemoryEntry = z.infer<typeof MemoryEntrySchema>
+
+/** Maps a navigator OS name to a platform string; everything except Windows/Mac is treated as Linux. */
+export function osNameToPlatform(os: string): 'win32' | 'darwin' | 'linux' {
+  return os === 'Windows' ? 'win32' : os === 'Mac' ? 'darwin' : 'linux'
+}
+
+/** Pinned entries first, then newest first — the shared ordering of every memory UI list. */
+export function compareMemoryEntriesByPriority(a: MemoryEntry, b: MemoryEntry): number {
+  const ap = a.pinned ? 1 : 0
+  const bp = b.pinned ? 1 : 0
+  if (ap !== bp) return bp - ap
+  return b.createdAt - a.createdAt
+}
 
 /**
  * Which memory store a session reads and writes: the global list, the own list

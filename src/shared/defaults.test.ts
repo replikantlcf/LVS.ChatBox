@@ -21,8 +21,8 @@ describe('defaults', () => {
     expect(result.messageLayout).toBe('classic')
   })
 
-  it('settings() returns allowReportingAndTracking as true', () => {
-    expect(settings().allowReportingAndTracking).toBe(true)
+  it('settings() returns allowReportingAndTracking as false', () => {
+    expect(settings().allowReportingAndTracking).toBe(false)
   })
 
   it('uses default interface colors for legacy settings', () => {
@@ -110,21 +110,21 @@ describe('defaults', () => {
   })
 
   it('getDefaultPrompt() returns expected string', () => {
-    expect(getDefaultPrompt()).toBe('You are a helpful assistant.')
+    expect(getDefaultPrompt()).toBe('You are AI-assistant')
   })
 
   it('chatSessionSettings() returns provider and modelId', () => {
     const result: SessionSettings = chatSessionSettings()
 
-    expect(result.provider).toBe(ModelProviderEnum.ChatboxAI)
-    expect(result.modelId).toBe('chatboxai-4')
+    expect(result.provider).toBe(ModelProviderEnum.OpenAI)
+    expect(result.modelId).toBe('gpt-4o')
   })
 
   it('pictureSessionSettings() returns provider, modelId, dalleStyle, imageGenerateNum', () => {
     const result: SessionSettings = pictureSessionSettings()
 
-    expect(result.provider).toBe(ModelProviderEnum.ChatboxAI)
-    expect(result.modelId).toBe('DALL-E-3')
+    expect(result.provider).toBe(ModelProviderEnum.OpenAI)
+    expect(result.modelId).toBe('gpt-image-1')
     expect(result.dalleStyle).toBe('vivid')
     expect(result.imageGenerateNum).toBe(1)
   })

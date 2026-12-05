@@ -8,6 +8,8 @@
  * restart.
  */
 
+import { hostFromEndpoint, isLocalHost as isSharedLocalHost, normalizeHost } from '../utils/local-host'
+
 export interface LocalOnlyPolicy {
   enabled: boolean
   allowedHosts: string[]
@@ -39,39 +41,16 @@ function resolveUrlString(url: RequestInfo | URL): string {
   return String(url)
 }
 
-function extractHost(raw: string): string {
-  try {
-    return new URL(raw).hostname
-  } catch {
-    // Non-URL form such as "host:11434"; strip scheme/port and keep IPv6 brackets.
-    return raw.replace(/^https?:\/\//, '').split('/')[0]
-  }
-}
-
-function normalizeHost(host: string): string {
-  return host.trim().toLowerCase().replace(/^\[|\]$/g, '')
-}
-
 /** True when the host is the local machine or a private LAN address. */
 export function isLocalHost(host: string): boolean {
-  const h = normalizeHost(host)
-  if (!h) return false
-  if (h === 'localhost' || h.endsWith('.local') || h === '::1') return true
-  if (h === '127.0.0.1' || h === '0.0.0.0') return true
-  const octets = h.split('.').map(Number)
-  if (octets.length === 4 && octets.every((n) => Number.isInteger(n))) {
-    if (octets[0] === 10) return true
-    if (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) return true
-    if (octets[0] === 192 && octets[1] === 168) return true
-  }
-  return false
+  return isSharedLocalHost(host)
 }
 
 /** True when the request URL targets a local host or one of the allowed hosts. */
 export function isAllowedLocalOrigin(url: RequestInfo | URL, allowedHosts: string[]): boolean {
-  const host = normalizeHost(extractHost(resolveUrlString(url)))
+  const host = hostFromEndpoint(resolveUrlString(url))
   if (!host) return false
-  if (isLocalHost(host)) return true
+  if (isSharedLocalHost(host)) return true
   const allowed = new Set(allowedHosts.map((h) => normalizeHost(h)).filter(Boolean))
   return allowed.has(host)
 }

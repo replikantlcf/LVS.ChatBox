@@ -40,8 +40,10 @@ export function createCustomProviderModel(
   dependencies: ModelDependencies
 ): ModelInterface {
   const { settings, providerSetting, formattedApiHost, formattedApiPath, model } = config
-  // A per-model endpoint override takes precedence over the provider-level host.
-  const apiHost = model.apiHost?.trim() ? model.apiHost : formattedApiHost
+  // Resolve the active endpoint at config level: per-model override first, then the
+  // provider's primary host, then any configured fallbacks. The transport is untouched.
+  const endpoints = resolveModelEndpoints(model, providerSetting)
+  const apiHost = endpoints[0] ?? formattedApiHost
 
   switch (customProviderType) {
     case ModelProviderType.Claude:

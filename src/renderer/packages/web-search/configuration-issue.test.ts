@@ -9,12 +9,9 @@ function readiness(
 }
 
 describe('getWebSearchConfigurationIssue', () => {
-  it('requires sign-in only for the built-in provider without a license', () => {
-    expect(getWebSearchConfigurationIssue(readiness({ provider: 'build-in' }))).toBe('chatbox-ai-sign-in')
-    expect(
-      getWebSearchConfigurationIssue(readiness({ provider: 'build-in' }, { licenseKey: 'license-key' }))
-    ).toBeNull()
+  it('no configuration needed for keyless providers', () => {
     expect(getWebSearchConfigurationIssue(readiness({ provider: 'bing' }))).toBeNull()
+    expect(getWebSearchConfigurationIssue(readiness({ provider: 'duckduckgo' }))).toBeNull()
   })
 
   it('reports missing third-party provider configuration', () => {

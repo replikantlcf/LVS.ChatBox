@@ -274,8 +274,12 @@ export class MemoryService {
   }
   addProjectMemory(projectKey: string, content: string, sourceSessionId?: string): Promise<AddMemoryResult> {
     return this.enqueue(async () => {
-      const record = await this.readProjectMemories()
+      const [record, global] = await Promise.all([this.readProjectMemories(), this.readMemories()])
       const memories = record[projectKey] ?? []
+      // A fact already kept globally would otherwise be merged into the prompt twice
+      // (global + project copies carry different ids, so id-based dedup never catches it).
+      if (global.some((entry) => entry.content === content.trim()))
+        return { ok: false, error: 'An identical memory already exists.' }
       const result = this.addition(memories, content)
       if (!result.ok) return result
       await this.writeProjectMemories({

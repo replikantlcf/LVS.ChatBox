@@ -349,7 +349,7 @@ const ShortcutSettingSchema = z.preprocess(
 
 const ExtensionSettingsSchema = z.object({
   webSearch: z.object({
-    provider: z.enum(['build-in', 'bing', 'deepseek', 'tavily', 'bocha', 'querit', 'searxng']).catch('build-in'),
+    provider: z.enum(['bing', 'duckduckgo', 'deepseek', 'tavily', 'bocha', 'querit', 'searxng']).catch('bing'),
     tavilyApiKey: z.string().optional(),
     bochaApiKey: z.string().optional(),
     queritApiKey: z.string().optional(),
@@ -425,14 +425,6 @@ const MCPSettingsSchema = z.object({
       })
     ),
   oauth: z.record(z.string(), MCPOAuthStateSchema).optional().catch(undefined),
-})
-
-const VibedropPublicationSchema = z.object({
-  slug: z.string(),
-  url: z.string(),
-  visibility: z.enum(['unlisted', 'public']),
-  uniqueId: z.string().optional(),
-  updatedAt: z.number(),
 })
 
 export enum Theme {
@@ -528,17 +520,6 @@ export const SettingsSchema = GlobalSessionSettingsSchema.extend({
   // 在 licensekeyview UI中显示/记忆的key，以免用户使用 login 方式后老 key 被清除，他也不记得
   memorizedManualLicenseKey: z.string().optional(),
   chatboxAIDesktopPromptDismissed: z.boolean().default(false),
-
-  // VibeDrop HTML artifact publishing
-  // Cached publish key issued by chatbox-backend, bound to the account email it
-  // was issued for so it is never reused across accounts. Cleared on logout.
-  vibedropPublishKey: z.object({ email: z.string(), key: z.string() }).optional().catch(undefined),
-  // Maps a code block's uniqueId → its published VibeDrop slug, so re-publishing
-  // the same artifact updates the same site (stable URL) instead of creating new.
-  vibedropSlugs: z.record(z.string(), z.string()).optional().catch(undefined),
-  // Recent published sites grouped by session. Used to let users explicitly
-  // choose between creating a page and replacing an existing page.
-  vibedropSessionPublications: z.record(z.string(), z.array(VibedropPublicationSchema)).optional().catch(undefined),
 
   // chat settings
   showWordCount: z.boolean().optional().catch(undefined),

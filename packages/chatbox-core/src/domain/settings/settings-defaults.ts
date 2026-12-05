@@ -3,7 +3,7 @@ import { MEMORY_ENTRY_MAX_CHARS, MEMORY_PROMPT_MAX_CHARS, MEMORY_PROMPT_MAX_ENTR
 import { DEFAULT_ENABLED_BUILTIN_SKILL_NAMES } from '../../types/skills'
 import { type DocumentParserConfig, type Settings, Theme } from './settings-schema'
 
-export const DEFAULT_SYSTEM_PROMPT = 'You are a helpful assistant.'
+export const DEFAULT_SYSTEM_PROMPT = 'You are AI-assistant'
 
 export interface SettingsHostDefaults {
   isDesktopLike: boolean
@@ -40,7 +40,7 @@ export function createDefaultSettings(): Settings {
     fontSize: 14,
     spellCheck: true,
     defaultPrompt: DEFAULT_SYSTEM_PROMPT,
-    allowReportingAndTracking: true,
+    allowReportingAndTracking: false,
     hasExpiredLicense: false,
     chatboxAIDesktopPromptDismissed: false,
     enableMarkdownRendering: true,
@@ -60,7 +60,7 @@ export function createDefaultSettings(): Settings {
     localOnlyMode: false,
     localOnlyAllowedHosts: [],
     autoLaunch: false,
-    autoUpdate: true,
+    autoUpdate: false,
     betaUpdate: false,
     defaultEmbeddingModel: undefined,
     defaultRerankModel: undefined,
@@ -83,7 +83,7 @@ export function createDefaultSettings(): Settings {
     },
     extension: {
       webSearch: {
-        provider: 'build-in',
+        provider: 'bing',
         tavilyApiKey: '',
         bochaApiKey: '',
         queritApiKey: '',

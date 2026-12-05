@@ -51,10 +51,10 @@ export function NetworkInspectorRow() {
                 key={entry.id}
                 component="li"
                 py={4}
-                style={{ borderBottom: '1px solid var(--mantine-color-default-border, rgba(128,128,128,0.15))' }}
+                style={{ borderBottom: '1px solid var(--chatbox-border-primary)' }}
               >
                 <Flex align="center" gap={8}>
-                  <Text size="xs" fw={600} style={{ minWidth: 44, color: entry.ok ? 'var(--mantine-color-chatbox-success, #16a34a)' : 'var(--mantine-color-chatbox-error, #dc2626)' }}>
+                  <Text size="xs" fw={600} style={{ minWidth: 44, color: entry.ok ? 'var(--chatbox-tint-success)' : 'var(--chatbox-tint-error)' }}>
                     {entry.method}
                   </Text>
                   <Text size="xs" style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={entry.url}>

@@ -1083,15 +1083,13 @@ const AgentModePanel = forwardRef<AgentModePanelHandle, AgentModePanelProps>(fun
                 />
               }
               label={t('Web Search')}
-              subtitle={
-                webSearchConfigurationIssue === 'chatbox-ai-sign-in'
-                  ? (t('Sign in required') ?? undefined)
-                  : webSearchConfigurationIssue
-                    ? (t('Setup required') ?? undefined)
-                    : webBrowsingMode
-                      ? webSearchProviderLabel
-                      : undefined
-              }
+               subtitle={
+                 webSearchConfigurationIssue
+                   ? (t('Setup required') ?? undefined)
+                   : webBrowsingMode
+                     ? webSearchProviderLabel
+                     : undefined
+               }
               danger={Boolean(webSearchConfigurationIssue)}
               active={page === 'web-search'}
               page="web-search"
@@ -1142,25 +1140,18 @@ const AgentModePanel = forwardRef<AgentModePanelHandle, AgentModePanelProps>(fun
               >
                 <IconAlertCircle size={14} color="var(--chatbox-tint-error)" className="mt-0.5 shrink-0" />
                 <Stack gap={3} className="min-w-0">
-                  <Text size="xs" c="chatbox-secondary" className="leading-snug">
-                    {webSearchConfigurationIssue === 'chatbox-ai-sign-in'
-                      ? t('Chatbox AI Search needs sign-in. Web Search will be skipped while this setting is on.')
-                      : t('The selected Web Search provider needs to be configured before it can run.')}
-                  </Text>
-                  <UnstyledButton
-                    className="w-fit text-xs font-semibold text-[var(--chatbox-tint-brand)]"
-                    onClick={() => {
-                      onClose()
-                      navigateToSettings(
-                        webSearchConfigurationIssue === 'chatbox-ai-sign-in' ? undefined : '/web-search'
-                      )
-                    }}
-                  >
-                    {webSearchConfigurationIssue === 'chatbox-ai-sign-in'
-                      ? t('Sign in to Chatbox AI')
-                      : t('Open Web Search settings')}{' '}
-                    →
-                  </UnstyledButton>
+                   <Text size="xs" c="chatbox-secondary" className="leading-snug">
+                     {t('The selected Web Search provider needs to be configured before it can run.')}
+                   </Text>
+                   <UnstyledButton
+                     className="w-fit text-xs font-semibold text-[var(--chatbox-tint-brand)]"
+                     onClick={() => {
+                       onClose()
+                       navigateToSettings('/web-search')
+                     }}
+                   >
+                     {t('Open Web Search settings')} →
+                   </UnstyledButton>
                 </Stack>
               </Flex>
             )}

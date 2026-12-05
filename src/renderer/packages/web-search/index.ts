@@ -3,15 +3,15 @@ import { resolveNativeWebSearchApiKey } from '@shared/services/native-web-search
 import type { SearchResultItem } from '@shared/types'
 import { truncate } from 'lodash'
 import platform from '@/platform'
-import { getExtensionSettings, getLanguage, getLicenseKey } from '@/stores/settingActions'
+import { getExtensionSettings, getLanguage } from '@/stores/settingActions'
 import { settingsStore } from '@/stores/settingsStore'
 import { ChatboxAIAPIError } from '../../../shared/models/errors'
 import type WebSearch from './base'
 import { BingSearch } from './bing'
 import { BingNewsSearch } from './bing-news'
 import { BochaSearch } from './bocha'
-import { ChatboxSearch } from './chatbox-search'
 import { DeepSeekSearch } from './deepseek'
+import { DuckDuckGoSearch } from './duckduckgo'
 import { QueritSearch } from './querit'
 import { normalizeSearxngBaseUrl, SearxngSearch } from './searxng'
 import { TavilySearch } from './tavily'
@@ -21,27 +21,20 @@ const MAX_CONTEXT_ITEMS = 10
 // 根据配置的搜索提供方来选择搜索服务
 function getSearchProviders() {
   const settings = getExtensionSettings()
-  const licenseKey = getLicenseKey()
 
   const selectedProviders: WebSearch[] = []
   const provider = settings.webSearch.provider
   const language = getLanguage()
 
   switch (provider) {
-    case 'build-in':
-      if (!licenseKey) {
-        throw ChatboxAIAPIError.fromCodeName(
-          'chatbox_search_license_key_required',
-          'chatbox_search_license_key_required'
-        )
-      }
-      selectedProviders.push(new ChatboxSearch(licenseKey))
-      break
     case 'bing':
       selectedProviders.push(new BingSearch())
       if (language !== 'zh-Hans' && platform.type !== 'mobile') {
         selectedProviders.push(new BingNewsSearch()) // 国内和移动端容易被重定向到 Bing 首页
       }
+      break
+    case 'duckduckgo':
+      selectedProviders.push(new DuckDuckGoSearch())
       break
     case 'deepseek': {
       const apiKey = resolveNativeWebSearchApiKey(settingsStore.getState(), provider).trim()
@@ -164,7 +157,7 @@ export const webSearchExecutor = async (
  * Single source of truth: which configured providers offer the parse_link tool.
  * Keep in sync with the provider classes' `supportsParseLink` flags.
  */
-export const PROVIDERS_WITH_PARSE_LINK: ReadonlySet<string> = new Set(['build-in', 'deepseek', 'tavily'])
+export const PROVIDERS_WITH_PARSE_LINK: ReadonlySet<string> = new Set(['deepseek', 'tavily'])
 
 /**
  * Returns the first configured search provider that supports parseLink.

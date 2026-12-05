@@ -18,7 +18,7 @@ function settings(overrides: Partial<Settings> = {}): Settings {
   return {
     extension: {
       webSearch: {
-        provider: 'build-in',
+        provider: 'bing',
       },
     },
     ...overrides,
@@ -131,7 +131,7 @@ describe('model rig slot settings', () => {
       defaultEmbeddingModel: undefined,
       defaultRerankModel: undefined,
     })
-    expect(applyAllPresetsExtension(current).webSearch.provider).toBe('build-in')
+    expect(applyAllPresetsExtension(current).webSearch.provider).toBe('bing')
     expect(applyAllPresetsExtension(current).documentParser?.type).toBe('chatbox-ai')
     expect(applyAllPresetsExtension(current).webSearch.tavilyApiKey).toBe('secret')
   })
@@ -206,7 +206,7 @@ describe('model rig slot tests', () => {
     expect(pinged).toEqual(['openai/gpt-4.1'])
   })
 
-  test('web search built-in requires a license before it searches', async () => {
+  test('web search bing passes without credentials', async () => {
     const result = await runSlotTest('search', {
       settings: settings(),
       configuredProviderIds: new Set(['openai']),
@@ -216,14 +216,13 @@ describe('model rig slot tests', () => {
       testMineru: async () => true,
       searchWeb: async () => undefined,
     })
-    expect(result.status).toBe('fail')
-    expect(result.error).toMatch(/not activated/i)
+    expect(result).toEqual({ status: 'ok', latencyMs: 0 })
   })
 
   test('local document parser passes without a network call', async () => {
     const result = await runSlotTest('parser', {
       settings: settings({
-        extension: { webSearch: { provider: 'build-in' }, documentParser: { type: 'local' } },
+        extension: { webSearch: { provider: 'bing' }, documentParser: { type: 'local' } },
       }),
       configuredProviderIds: new Set(),
       hasLicense: false,
@@ -240,7 +239,7 @@ describe('DeepSeek document parser', () => {
   function parserDeps(apiKey: string) {
     return {
       settings: settings({
-        extension: { webSearch: { provider: 'build-in' }, documentParser: { type: 'deepseek' } },
+        extension: { webSearch: { provider: 'bing' }, documentParser: { type: 'deepseek' } },
         providers: { [ModelProviderEnum.DeepSeek]: { apiKey } },
       }),
       configuredProviderIds: new Set<string>(),

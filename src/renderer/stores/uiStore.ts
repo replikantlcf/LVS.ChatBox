@@ -28,22 +28,17 @@ export interface TranscriptNavigation {
   }): boolean
 }
 
-/** Tabs of the conversation side panel: pinned tools first, then the built-in browser's pages. */
-export type SessionPanelTab = 'settings' | 'threads' | 'web'
+/** Tabs of the conversation side panel. */
+export type SessionPanelTab = 'settings' | 'threads'
 
 export interface SessionPanelState {
   open: boolean
   tab: SessionPanelTab
-  /** Browser tab shown while `tab` is `web`. */
-  webTab?: string
-  /** Browser tabs the model read while another tab was showing. */
-  unseenWebTabs: string[]
 }
 
 export const DEFAULT_SESSION_PANEL: SessionPanelState = {
   open: false,
   tab: 'settings',
-  unseenWebTabs: [],
 }
 
 const isSmallScreenViewport = () => {
@@ -165,26 +160,14 @@ export const uiStore = createStore(
           })
         },
 
-        /**
-         * Opens the conversation side panel (a bottom sheet on small screens), on `tab` when given;
-         * `webTab` picks the browser tab of the `web` tab.
-         */
-        openSessionPanel: (sessionId: string, tab?: SessionPanelTab, webTab?: string) => {
+        /** Opens the conversation side panel (a bottom sheet on small screens), on `tab` when given. */
+        openSessionPanel: (sessionId: string, tab?: SessionPanelTab) => {
           set((state) => {
             const current = state.sessionPanels[sessionId] ?? DEFAULT_SESSION_PANEL
-            const nextTab = tab ?? current.tab
-            const nextWebTab = webTab ?? current.webTab
             return {
               sessionPanels: {
                 ...state.sessionPanels,
-                [sessionId]: {
-                  ...current,
-                  open: true,
-                  tab: nextTab,
-                  webTab: nextWebTab,
-                  unseenWebTabs:
-                    nextTab === 'web' ? current.unseenWebTabs.filter((id) => id !== nextWebTab) : current.unseenWebTabs,
-                },
+                [sessionId]: { ...current, open: true, tab: tab ?? current.tab },
               },
             }
           })
@@ -195,53 +178,6 @@ export const uiStore = createStore(
             const current = state.sessionPanels[sessionId]
             if (!current?.open) return {}
             return { sessionPanels: { ...state.sessionPanels, [sessionId]: { ...current, open: false } } }
-          })
-        },
-
-        /**
-         * A browser tab the model is reading: brought forward when the panel is closed, marked
-         * unseen when the panel shows something else.
-         */
-        revealSessionWebTab: (sessionId: string, webTab: string) => {
-          set((state) => {
-            const current = state.sessionPanels[sessionId] ?? DEFAULT_SESSION_PANEL
-            if (!current.open) {
-              const unseenWebTabs = current.unseenWebTabs.filter((id) => id !== webTab)
-              return {
-                sessionPanels: {
-                  ...state.sessionPanels,
-                  [sessionId]: { ...current, open: true, tab: 'web', webTab, unseenWebTabs },
-                },
-              }
-            }
-            const showing = current.tab === 'web' && current.webTab === webTab
-            if (showing || current.unseenWebTabs.includes(webTab)) return {}
-            return {
-              sessionPanels: {
-                ...state.sessionPanels,
-                [sessionId]: { ...current, unseenWebTabs: [...current.unseenWebTabs, webTab] },
-              },
-            }
-          })
-        },
-
-        /** Forgets a browser tab that closed; the panel moves to a neighbour or back to settings. */
-        forgetSessionWebTab: (sessionId: string, webTab: string, neighbour?: string) => {
-          set((state) => {
-            const current = state.sessionPanels[sessionId]
-            if (!current) return {}
-            const showing = current.tab === 'web' && current.webTab === webTab
-            return {
-              sessionPanels: {
-                ...state.sessionPanels,
-                [sessionId]: {
-                  ...current,
-                  // The neighbour that comes into view is seen.
-                  unseenWebTabs: current.unseenWebTabs.filter((id) => id !== webTab && !(showing && id === neighbour)),
-                  ...(showing ? (neighbour ? { webTab: neighbour } : { tab: 'settings', webTab: undefined }) : {}),
-                },
-              },
-            }
           })
         },
 

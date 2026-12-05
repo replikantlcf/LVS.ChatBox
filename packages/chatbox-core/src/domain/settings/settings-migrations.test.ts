@@ -217,6 +217,30 @@ describe('settings migrations', () => {
     expect((migrated.mcp as { enabledBuiltinServers?: string[] }).enabledBuiltinServers).toBeUndefined()
   })
 
+  test.each([0, 9, 10])(
+    'drops the removed VibeDrop publishing state from version %i settings',
+    (version) => {
+      const defaults = createDefaultSettings()
+      const migrated = migrateSettings(
+        {
+          ...defaults,
+          vibedropPublishKey: { email: 'a@example.com', key: 'pub-key' },
+          vibedropSlugs: { 'artifact-1': 'site-1' },
+          vibedropSessionPublications: {
+            'session-1': [{ slug: 'site-1', url: 'https://site-1.vibedrop.site', visibility: 'public', updatedAt: 1 }],
+          },
+        },
+        version,
+        { isDesktopLike: true }
+      )
+
+      const migratedAny = migrated as Record<string, unknown>
+      expect(migratedAny.vibedropPublishKey).toBeUndefined()
+      expect(migratedAny.vibedropSlugs).toBeUndefined()
+      expect(migratedAny.vibedropSessionPublications).toBeUndefined()
+    }
+  )
+
   test.each([0, 1, 2, 3, 4, 5, 6, 7])('keeps the complete version %i snapshot compatible', (version) => {
     const defaults = createDefaultSettings()
     const persisted = {

@@ -6,7 +6,6 @@ import { createElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isChatboxAIModelLocked } from '@/components/ModelSelectorV2/chatboxCatalog'
 import type { ChatboxAIModelList } from '@/packages/remote'
-import { useLicenseActivation } from '@/routes/settings/provider/chatbox-ai/-components/useLicenseActivation'
 import useChatboxAIModels, { useRefreshChatboxAIModelsOnLicenseChange } from './useChatboxAIModels'
 
 const mocks = vi.hoisted(() => ({
@@ -157,31 +156,6 @@ describe('Chatbox AI entitlement refresh', () => {
     serverPlan = 'free'
     rerender({ detail: { ...proDetail, status: 'disabled' }, licenseKey: 'active-key' })
     await waitFor(() => expect(result.current.locked).toBe(true))
-  })
-
-  it('refreshes model access after the manual-key detail query receives an upgrade', async () => {
-    mocks.getLicenseDetailRealtime.mockResolvedValue({ data: freeDetail })
-    const { result } = renderHook(
-      () => {
-        useLicenseActivation({
-          settings: {
-            licenseKey: 'active-key',
-            memorizedManualLicenseKey: 'active-key',
-            licenseInstances: { 'active-key': 'instance' },
-            licenseActivationMethod: 'manual',
-          },
-        })
-        return useChatboxAIModels()
-      },
-      { wrapper }
-    )
-    await waitFor(() => expect(result.current.chatboxAIModelList?.license.plan).toBe('free'))
-    serverPlan = 'pro'
-    mocks.getLicenseDetailRealtime.mockResolvedValue({ data: proDetail })
-    await act(async () => {
-      await client.refetchQueries({ queryKey: ['license-detail', 'active-key'] })
-    })
-    await waitFor(() => expect(result.current.chatboxAIModelList?.license.plan).toBe('pro'))
   })
 
   it('does not refetch for quota-only detail updates or another selected key', async () => {

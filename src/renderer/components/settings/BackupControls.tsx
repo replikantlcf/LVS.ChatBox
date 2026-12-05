@@ -251,6 +251,7 @@ export function BackupControls() {
   return (
     <>
       <SettingsSection title={t('Backup')}>
+        {/* biome-ignore lint/nursery/useUniqueElementIds: Setting ids are stable settings-search anchors. */}
         <SettingRow
           id="full-backup"
           label={t('Full backup')}
@@ -266,6 +267,7 @@ export function BackupControls() {
             </Button>
           }
         />
+        {/* biome-ignore lint/nursery/useUniqueElementIds: Setting ids are stable settings-search anchors. */}
         <SettingRow
           id="export-data"
           label={t('Export Data')}
@@ -278,6 +280,7 @@ export function BackupControls() {
         />
       </SettingsSection>
       <SettingsSection title={t('Import Backup')} tone="danger">
+        {/* biome-ignore lint/nursery/useUniqueElementIds: Setting ids are stable settings-search anchors. */}
         <SettingRow
           id="import-data"
           label={t('Import Backup')}

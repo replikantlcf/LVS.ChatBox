@@ -31,7 +31,7 @@ export function AddProviderModal({ opened, onClose }: AddProviderModalProps) {
     let cancelled = false
     setScanning(true)
     setDiscovered([])
-    discoverLocalProviders()
+    void discoverLocalProviders()
       .then((result) => {
         if (!cancelled) setDiscovered(result)
       })
@@ -66,6 +66,24 @@ export function AddProviderModal({ opened, onClose }: AddProviderModalProps) {
   }
 
   const handleUseLocalProvider = (item: DiscoveredLocalProvider) => {
+    // The same endpoint can be discovered repeatedly (and re-clicked); adopt the
+    // existing custom provider for it instead of stacking duplicates.
+    const normalizedHost = (host: string | undefined) =>
+      (host ?? '')
+        .replace(/^https?:\/\//, '')
+        .replace(/\/+$/, '')
+        .toLowerCase()
+    const existing = (customProviders || []).find(
+      (provider) => normalizedHost(providers?.[provider.id]?.apiHost) === normalizedHost(item.apiHost)
+    )
+    if (existing) {
+      onClose()
+      navigate({
+        to: '/settings/provider/$providerId',
+        params: { providerId: existing.id },
+      })
+      return
+    }
     const pid = `custom-provider-${uuidv4()}`
     const hostLabel = item.apiHost.replace(/^https?:\/\//, '').replace(/\/+$/, '')
     const providerSettings = {

@@ -92,48 +92,13 @@ export class AppUpdater {
     }
   }
 
-  async tryUpdate() {
+  tryUpdate(): Promise<null> {
     if (this.isChecking) {
       log.info('auto_updater: check already in progress, skipping')
-      return null
+      return Promise.resolve(null)
     }
-
-    this.isChecking = true
-    try {
-      // [privacy-patch] vendor update feeds neutralized; auto-update stays inert
-      const feedUrls = [
-        'http://127.0.0.1/api/auto_upgrade',
-        'http://127.0.0.1/api/auto_upgrade',
-        'http://127.0.0.1/api/auto_upgrade',
-        'http://127.0.0.1/api/auto_upgrade',
-        'http://127.0.0.1/api/auto_upgrade',
-      ]
-
-      const settings = getSettings()
-      autoUpdater.channel = settings.betaUpdate ? 'beta' : 'latest'
-      autoUpdater.allowDowngrade = false
-
-      let lastError: Error | null = null
-      for (const url of feedUrls) {
-        try {
-          autoUpdater.setFeedURL(url)
-          // Suppress error events from failed URLs — only the final error matters
-          this.suppressError = true
-          const result = await autoUpdater.checkForUpdates()
-          this.suppressError = false
-          return result
-        } catch (e) {
-          lastError = e instanceof Error ? e : new Error(String(e))
-          log.error(`auto_updater: attempt failed: ${url}. `, e)
-        }
-      }
-      this.suppressError = false
-      // All URLs failed — throw so callers handle it (don't return null, which would be misread as "no update")
-      if (lastError) throw lastError
-      return null
-    } finally {
-      this.isChecking = false
-      this.suppressError = false
-    }
+    // [privacy-patch] vendor update feeds neutralized; auto-update stays inert in the local-first build.
+    log.info('auto_updater: update feed disabled, skipping check')
+    return Promise.resolve(null)
   }
 }

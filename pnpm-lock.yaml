@@ -447,12 +447,6 @@ importers:
       '@types/webpack-bundle-analyzer':
         specifier: ^4.6.0
         version: 4.7.0(esbuild@0.27.2)(webpack-cli@5.1.4)
-      '@vibedrop/cli':
-        specifier: 0.3.0
-        version: 0.3.0
-      '@vibedrop/sdk':
-        specifier: 0.3.0
-        version: 0.3.0
       '@vitejs/plugin-react':
         specifier: ^5.1.1
         version: 5.1.2(vite@7.3.6(@types/node@20.2.5)(jiti@1.21.7)(sass@1.97.3)(sugarss@5.0.1(postcss@8.5.21))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))
@@ -6224,13 +6218,6 @@ packages:
   '@vercel/oidc@3.2.0':
     resolution: {integrity: sha512-UycprH3T6n3jH0k44NHMa7pnFHGu/N05MjojYr+Mc6I7obkoLIJujSWwin1pCvdy/eOxrI/l3uDLQsmcrOb4ug==}
     engines: {node: '>= 20'}
-
-  '@vibedrop/cli@0.3.0':
-    resolution: {integrity: sha512-U4Rhs2L4g36n1vdlwYIHN8qOvLh4fzvQATK0WtQVqY0SqztQ66VSt5yTpCdM7S4R+1hIhKlwPvROq575S13Daw==}
-    hasBin: true
-
-  '@vibedrop/sdk@0.3.0':
-    resolution: {integrity: sha512-fkFEWFdpgoVmUoXrniXCy0yw+eMGNjvD6T4fcGfSUuXhM8H3UXgAXv5HHgum2YQUDcWyD0A8OFue9NSXJn+73w==}
 
   '@vitejs/plugin-react@5.1.2':
     resolution: {integrity: sha512-EcA07pHJouywpzsoTUqNh5NwGayl2PPVEJKUSinGGSxFGYn+shYbqMGBg6FXDqgXum9Ou/ecb+411ssw8HImJQ==}
@@ -21506,16 +21493,6 @@ snapshots:
       react: 18.3.1
 
   '@vercel/oidc@3.2.0': {}
-
-  '@vibedrop/cli@0.3.0':
-    dependencies:
-      '@vibedrop/sdk': 0.3.0
-      commander: 12.1.0
-      kleur: 4.1.5
-
-  '@vibedrop/sdk@0.3.0':
-    dependencies:
-      fflate: 0.8.3(patch_hash=d911137eb72db9dddccc301e63a76bbc221a180ce91960f39a925726bf3bcba5)
 
   '@vitejs/plugin-react@5.1.2(vite@7.3.6(@types/node@20.2.5)(jiti@1.21.7)(sass@1.97.3)(sugarss@5.0.1(postcss@8.5.21))(terser@5.46.0)(tsx@4.21.0)(yaml@2.8.2))':
     dependencies:

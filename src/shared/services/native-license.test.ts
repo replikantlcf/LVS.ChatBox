@@ -49,7 +49,7 @@ describe('native license client', () => {
     const deactivateFetch = mockFetch({})
     await expect(deactivateNativeLicense('key', 'inst', { fetchFn: deactivateFetch })).resolves.toBeUndefined()
     const [url] = (deactivateFetch as unknown as ReturnType<typeof vi.fn>).mock.calls[0]
-    expect(url).toBe('http://127.0.0.1/api/license/deactivate') // [privacy-patch] vendor origin neutralized
+    expect(url).toBe('http://localhost:8002/api/license/deactivate') // [privacy-patch] vendor origin neutralized
   })
 
   it('returns an explicit invalid verdict', async () => {
@@ -81,8 +81,8 @@ it('keeps read-only details on all_status and activation validation on realtime'
   await fetchNativeLicenseDetail('expired-key', { fetchFn })
   expect(fetchFn).toHaveBeenNthCalledWith(
     1,
-    'http://127.0.0.1/api/license/detail/all_status', // [privacy-patch] vendor origin neutralized
+    'http://localhost:8002/api/license/detail/all_status', // [privacy-patch] vendor origin neutralized
     expect.objectContaining({ headers: { Authorization: 'expired-key' } })
   )
-  expect(fetchFn).toHaveBeenNthCalledWith(2, 'http://127.0.0.1/api/license/detail/realtime', expect.anything())
+  expect(fetchFn).toHaveBeenNthCalledWith(2, 'http://localhost:8002/api/license/detail/realtime', expect.anything())
 })

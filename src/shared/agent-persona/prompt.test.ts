@@ -11,7 +11,6 @@ import {
   buildAgentPersonaPrompt,
   buildMemoriesSection,
   buildSoulSection,
-  cosineSimilarity,
   DEFAULT_SOUL_PERSONA,
   extractSoulContent,
   selectMemoriesForPrompt,
@@ -21,7 +20,7 @@ import type { MemoryEntry } from '@shared/types/agent-persona'
 describe('buildAgentIdentityPrompt', () => {
   test('formats desktop macOS', () => {
     const prompt = buildAgentIdentityPrompt({ platformType: 'desktop', os: 'Mac' })
-    expect(prompt).toContain('You are AI-agent, running inside the Chatbox client.')
+    expect(prompt).toContain('You are AI-agent, running inside the LVS.ChatBox client.')
     expect(prompt).toContain('Current platform: Desktop (macOS)')
   })
 
@@ -288,19 +287,6 @@ describe('buildAgentPersonaPrompt', () => {
   })
 })
 
-describe('cosineSimilarity', () => {
-  test('returns 1 for parallel vectors and 0 for orthogonal', () => {
-    expect(cosineSimilarity([1, 2, 3], [2, 4, 6])).toBeCloseTo(1)
-    expect(cosineSimilarity([1, 0], [0, 1])).toBeCloseTo(0)
-  })
-
-  test('returns -Infinity for non-comparable vectors', () => {
-    expect(cosineSimilarity([1, 2], [1, 2, 3])).toBe(Number.NEGATIVE_INFINITY)
-    expect(cosineSimilarity([], [])).toBe(Number.NEGATIVE_INFINITY)
-    expect(cosineSimilarity([0, 0], [1, 1])).toBe(Number.NEGATIVE_INFINITY)
-  })
-})
-
 describe('selectMemoriesForPrompt', () => {
   const entry = (id: string, createdAt: number, extra: Partial<MemoryEntry> = {}): MemoryEntry => ({
     id,
@@ -309,62 +295,18 @@ describe('selectMemoriesForPrompt', () => {
     ...extra,
   })
 
-  test('ranks unpinned by similarity to the query embedding', () => {
-    const memories = [
-      entry('a', 1, { embedding: [1, 0] }), // most similar to [1,0]
-      entry('b', 2, { embedding: [0, 1] }), // orthogonal
-      entry('c', 3, { embedding: [0.9, 0.1] }), // second most similar
-    ]
-    const { accepted, omitted } = selectMemoriesForPrompt(memories, {
-      budget: 10_000,
-      maxEntries: 2,
-      queryEmbedding: [1, 0],
-    })
-    expect(omitted).toBe(1)
-    expect(accepted.map((m) => m.id)).toEqual(['a', 'c'])
-  })
-
-  test('pinned facts are eviction-proof even when less similar', () => {
-    const memories = [
-      entry('p', 1, { pinned: true, embedding: [0, 1] }),
-      entry('a', 2, { embedding: [1, 0] }),
-      entry('b', 3, { embedding: [0.9, 0.1] }),
-    ]
-    const { accepted } = selectMemoriesForPrompt(memories, {
-      budget: 10_000,
-      maxEntries: 2,
-      queryEmbedding: [1, 0],
-    })
-    expect(accepted.map((m) => m.id)).toContain('p')
-    expect(accepted).toHaveLength(2)
-  })
-
-  test('falls back to recency when no query embedding is provided', () => {
+  test('ranks unpinned by recency', () => {
     const memories = [entry('a', 1), entry('b', 2), entry('c', 3)]
     const { accepted } = selectMemoriesForPrompt(memories, { budget: 10_000, maxEntries: 2 })
     expect(accepted.map((m) => m.id)).toEqual(['c', 'b'])
   })
 
-  test('embeds unembeddable entries after embedded ones when ranking by similarity', () => {
-    const memories = [
-      entry('plain', 99), // no embedding, very recent
-      entry('a', 1, { embedding: [1, 0] }),
-    ]
-    const { accepted } = selectMemoriesForPrompt(memories, {
-      budget: 10_000,
-      maxEntries: 2,
-      queryEmbedding: [1, 0],
-    })
-    expect(accepted.map((m) => m.id)).toEqual(['a', 'plain'])
-  })
-
   test('respects the character budget', () => {
-    const memories = [entry('a', 1, { embedding: [1, 0] }), entry('b', 2, { embedding: [1, 0] })]
+    const memories = [entry('a', 1), entry('b', 2)]
     // Budget small enough for a single "- [x] fact x" line (~14 chars) only.
     const { accepted, omitted } = selectMemoriesForPrompt(memories, {
       budget: 20,
       maxEntries: 10,
-      queryEmbedding: [1, 0],
     })
     expect(accepted).toHaveLength(1)
     expect(omitted).toBe(1)

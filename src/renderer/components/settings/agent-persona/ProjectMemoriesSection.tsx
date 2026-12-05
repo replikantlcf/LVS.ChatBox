@@ -1,7 +1,7 @@
 import { Badge, Box, Button, Flex, Loader, Text } from '@mantine/core'
 import { estimateMemoryPromptChars } from '@shared/agent-persona/prompt'
 import type { MemoryEntry } from '@shared/types/agent-persona'
-import { MEMORY_PROMPT_MAX_CHARS, MEMORY_PROMPT_MAX_ENTRIES } from '@shared/types/agent-persona'
+import { compareMemoryEntriesByPriority, MEMORY_PROMPT_MAX_CHARS, MEMORY_PROMPT_MAX_ENTRIES } from '@shared/types/agent-persona'
 import { Fragment, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import PopoverConfirm from '@/components/common/PopoverConfirm'
@@ -15,6 +15,7 @@ import {
   setMemoryPinnedForScope,
 } from '@/stores/agentPersonaStore'
 import { useSettingsStore } from '@/stores/settingsStore'
+import { add as addToast } from '@/stores/toastActions'
 import { MemoryEntryItem } from './MemoryEntryItem'
 
 interface ProjectMemoryGroup {
@@ -32,6 +33,7 @@ export function ProjectMemoriesSection() {
   const { t } = useTranslation()
   const memoryPromptMaxChars = useSettingsStore((s) => s.memoryPromptMaxChars)
   const memoryPromptMaxEntries = useSettingsStore((s) => s.memoryPromptMaxEntries)
+  const memoryEntryMaxChars = useSettingsStore((s) => s.memoryEntryMaxChars)
   const [record, setRecord] = useState<Record<string, MemoryEntry[]> | null>(null)
   const [globalMemories, setGlobalMemories] = useState<MemoryEntry[]>([])
 
@@ -56,28 +58,49 @@ export function ProjectMemoriesSection() {
       .sort((a, b) => a.projectKey.localeCompare(b.projectKey))
   }, [record])
 
-  const handleDelete = useCallback(async (projectKey: string, id: string) => {
-    await deleteProjectMemory(projectKey, id)
-    setRecord((current) => ({
-      ...current,
-      [projectKey]: (current?.[projectKey] ?? []).filter((entry) => entry.id !== id),
-    }))
-  }, [])
+  const handleDelete = useCallback(
+    async (projectKey: string, id: string) => {
+      try {
+        await deleteProjectMemory(projectKey, id)
+        setRecord((current) => ({
+          ...current,
+          [projectKey]: (current?.[projectKey] ?? []).filter((entry) => entry.id !== id),
+        }))
+      } catch {
+        addToast(t('Failed to load memories.'))
+      }
+    },
+    [t]
+  )
 
-  const handleClear = useCallback(async (projectKey: string) => {
-    await clearProjectMemories(projectKey)
-    setRecord((current) => ({ ...current, [projectKey]: [] }))
-  }, [])
+  const handleClear = useCallback(
+    async (projectKey: string) => {
+      try {
+        await clearProjectMemories(projectKey)
+        setRecord((current) => ({ ...current, [projectKey]: [] }))
+      } catch {
+        addToast(t('Failed to load memories.'))
+      }
+    },
+    [t]
+  )
 
-  const handleTogglePin = useCallback(async (projectKey: string, entry: MemoryEntry) => {
-    await setMemoryPinnedForScope({ type: 'project', projectKey }, entry.id, !entry.pinned)
-    setRecord((current) => ({
-      ...current,
-      [projectKey]: (current?.[projectKey] ?? []).map((item) =>
-        item.id === entry.id ? { ...item, pinned: !entry.pinned } : item
-      ),
-    }))
-  }, [])
+  const handleTogglePin = useCallback(
+    async (projectKey: string, entry: MemoryEntry) => {
+      try {
+        await setMemoryPinnedForScope({ type: 'project', projectKey }, entry.id, !entry.pinned)
+        setRecord((current) => ({
+          ...current,
+          [projectKey]: (current?.[projectKey] ?? []).map((item) =>
+            item.id === entry.id ? { ...item, pinned: !entry.pinned } : item
+          ),
+        }))
+      } catch {
+        addToast(t('Failed to load memories.'))
+      }
+    },
+    [t]
+  )
 
   const handleEdit = useCallback(
     (projectKey: string, entry: MemoryEntry) => (content: string) =>
@@ -135,13 +158,7 @@ export function ProjectMemoriesSection() {
               </Button>
             </PopoverConfirm>
           </SettingsListItem>
-          {[...group.entries]
-            .sort((a, b) => {
-              const ap = a.pinned ? 1 : 0
-              const bp = b.pinned ? 1 : 0
-              if (ap !== bp) return bp - ap
-              return b.createdAt - a.createdAt
-            })
+          {[...group.entries].sort(compareMemoryEntriesByPriority)
             .map((entry) => (
               <MemoryEntryItem
                 key={entry.id}
@@ -149,6 +166,7 @@ export function ProjectMemoriesSection() {
                 onDelete={() => void handleDelete(group.projectKey, entry.id)}
                 onTogglePin={() => void handleTogglePin(group.projectKey, entry)}
                 onEdit={handleEdit(group.projectKey, entry)}
+                maxChars={memoryEntryMaxChars}
               />
             ))}
         </Fragment>

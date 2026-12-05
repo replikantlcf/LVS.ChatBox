@@ -18,14 +18,14 @@ function buildSaveMemoryTool(
   scope: MemoryScope,
   languageName: string | undefined,
   entryMaxChars: number,
-  sourceSessionId: string | undefined
+  sourceSessionId: string | undefined,
 ): ToolSet[string] {
   const languageLine = languageName
     ? `\nWrite it in the user's preferred language (${languageName}), regardless of the conversation language, so it stays readable in Settings.`
     : ''
   return {
     description: `Save a durable fact to your persistent memory for future sessions.
- Save only facts that will still matter across sessions: stable user preferences, environment details, corrections to your approach, project-level conventions. Do not save one-off task state, secrets, or anything the user asked to keep out of memory. Keep each entry a single compact fact under ${entryMaxChars} characters.${languageLine}`,
+Save only facts that will still matter across sessions: stable user preferences, environment details, corrections to your approach, project-level conventions. Do not save one-off task state, secrets, or anything the user asked to keep out of memory. Keep each entry a single compact fact under ${entryMaxChars} characters.${languageLine}`,
     inputSchema: validatedToolSchema({
       type: 'object',
       properties: {
@@ -84,10 +84,7 @@ function buildDeleteMemoryTool(memory: MemoryToolsPort, scope: MemoryScope): Too
   }
 }
 
-export type MemoryToolsPort = Pick<
-  MemoryService,
-  'addMemoryForScope' | 'deleteMemoryForScope'
-> & {
+export type MemoryToolsPort = Pick<MemoryService, 'addMemoryForScope' | 'deleteMemoryForScope'> & {
   addMemoryForScope(scope: MemoryScope, content: string, sourceSessionId?: string): Promise<AddMemoryResult>
 }
 export interface MemoryToolsOptions {
@@ -117,7 +114,7 @@ export function createMemoryTools(options: MemoryToolsOptions): { tools: ToolSet
         scope,
         options.languageName,
         options.entryMaxChars ?? MEMORY_ENTRY_MAX_CHARS,
-        options.sourceSessionId
+        options.sourceSessionId,
       ),
       delete_memory: buildDeleteMemoryTool(options.memory, scope),
     },

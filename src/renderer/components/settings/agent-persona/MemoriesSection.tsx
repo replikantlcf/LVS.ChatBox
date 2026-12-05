@@ -3,6 +3,7 @@ import type { LocalMemoryCandidate } from '@shared/agent-persona/memory-import'
 import { estimateMemoryPromptChars } from '@shared/agent-persona/prompt'
 import type { MemoryEntry } from '@shared/types/agent-persona'
 import {
+  compareMemoryEntriesByPriority,
   MEMORY_ENTRY_MAX_CHARS,
   MEMORY_MAX_ENTRIES,
   MEMORY_PROMPT_MAX_CHARS,
@@ -146,11 +147,16 @@ export function MemoriesSection() {
   const [importing, setImporting] = useState(false)
 
   const refresh = useCallback(async () => {
-    const [entries, projects] = await Promise.all([listMemories(), listAllProjectMemories().catch(() => ({}))])
-    setMemories(entries)
-    setProjectMemories(projects)
-    setLoading(false)
-  }, [])
+    try {
+      const [entries, projects] = await Promise.all([listMemories(), listAllProjectMemories().catch(() => ({}))])
+      setMemories(entries)
+      setProjectMemories(projects)
+    } catch {
+      addToast(t('Failed to load memories.'))
+    } finally {
+      setLoading(false)
+    }
+  }, [t])
 
   const scanLocalMemories = useCallback(
     async (existingMemories: MemoryEntry[], openReview: boolean) => {
@@ -175,7 +181,13 @@ export function MemoriesSection() {
 
   useEffect(() => {
     let mounted = true
-    void Promise.all([listMemories(), listAllProjectMemories().catch(() => ({}))]).then(async ([entries, projects]) => {
+    void Promise.all([
+      listMemories().catch(() => {
+        if (mounted) addToast(t('Failed to load memories.'))
+        return [] as MemoryEntry[]
+      }),
+      listAllProjectMemories().catch(() => ({})),
+    ]).then(async ([entries, projects]) => {
       if (!mounted) return
       setMemories(entries)
       setProjectMemories(projects)
@@ -191,7 +203,7 @@ export function MemoriesSection() {
     return () => {
       mounted = false
     }
-  }, [scanLocalMemories])
+  }, [scanLocalMemories, t])
 
   const handleDelete = useCallback(
     async (id: string) => {
@@ -344,7 +356,7 @@ export function MemoriesSection() {
             ? `${t(
                 'Facts saved from your conversations. They are loaded into new conversations; deleting one only affects future ones.'
               )} ${t(
-                'Local Claude and Codex memories are scanned automatically only once; use the scan button to check for new ones. Nothing is imported until you review and confirm it.'
+                'Memories of local agents are scanned automatically only once; use the scan button to check for new ones. Nothing is imported until you review and confirm it.'
               )}`
             : t(
                 'Facts saved from your conversations. They are loaded into new conversations; deleting one only affects future ones.'
@@ -446,19 +458,14 @@ export function MemoriesSection() {
           </SettingsListItem>
         )}
         {[...memories]
-          .sort((a, b) => {
-            const ap = a.pinned ? 1 : 0
-            const bp = b.pinned ? 1 : 0
-            if (ap !== bp) return bp - ap
-            return b.createdAt - a.createdAt
-          })
-          .map((entry) => (
+          .sort(compareMemoryEntriesByPriority)          .map((entry) => (
             <MemoryEntryItem
               key={entry.id}
               entry={entry}
               onDelete={() => void handleDelete(entry.id)}
               onTogglePin={() => void handleTogglePin(entry)}
               onEdit={(content) => handleEditContent(entry, content)}
+              maxChars={memoryEntryMaxChars}
             />
           ))}
       </SettingsSection>

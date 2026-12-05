@@ -68,14 +68,14 @@ it('opens the upgrade page when the plan does not support the model', () => {
 it.each([20003, 20004])('shows the login action for signed-out error %s', (errorCode) => {
   show(errorCode)
   expect(screen.getByText('Please log in')).toBeTruthy()
-  fireEvent.click(screen.getByRole('button', { name: 'Chatbox AI Login' }))
+  fireEvent.click(screen.getByRole('button', { name: 'LVS.ChatBox AI Login' }))
   expect(mocks.navigateToSettings).toHaveBeenCalledWith('provider/chatbox-ai?view=login')
 })
 
 it.each([20003, 20004])('shows the free-plan action for signed-in error %s', (errorCode) => {
   mocks.loggedIn = true
   show(errorCode)
-  expect(screen.getByText('No Chatbox AI Account')).toBeTruthy()
+  expect(screen.getByText('No LVS.ChatBox AI Account')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Claim Free Plan' }))
   expect(mocks.openLinkWithAuth).toHaveBeenCalledWith(
     'https://chatboxai.app/redirect_app/claim_free_plan/en/?utm_source=app&utm_content=msg_license_not_found_claim_free'
@@ -86,7 +86,7 @@ it('opens the Chatbox AI license input for a signed-in manual license error', ()
   mocks.loggedIn = true
   mocks.manualLicense = true
   show(20004)
-  expect(screen.getByText('Chatbox AI license not found')).toBeTruthy()
+  expect(screen.getByText('LVS.ChatBox AI license not found')).toBeTruthy()
   fireEvent.click(screen.getByRole('button', { name: 'Re-enter license key' }))
   expect(mocks.navigateToSettings).toHaveBeenCalledWith('provider/chatbox-ai?view=licenseKey')
   expect(mocks.openLinkWithAuth).not.toHaveBeenCalled()
@@ -95,7 +95,7 @@ it('opens the Chatbox AI license input for a signed-in manual license error', ()
 it('keeps login guidance for a signed-out manual license error', () => {
   mocks.manualLicense = true
   show(20004)
-  fireEvent.click(screen.getByRole('button', { name: 'Chatbox AI Login' }))
+  fireEvent.click(screen.getByRole('button', { name: 'LVS.ChatBox AI Login' }))
   expect(mocks.navigateToSettings).toHaveBeenCalledWith('provider/chatbox-ai?view=login')
 })
 
@@ -103,8 +103,8 @@ it('shows the activation step after opening the free plan page', async () => {
   mocks.loggedIn = true
   show(20003)
   fireEvent.click(screen.getByRole('button', { name: 'Claim Free Plan' }))
-  await screen.findByRole('button', { name: 'open Chatbox AI settings' })
-  fireEvent.click(screen.getByRole('button', { name: 'open Chatbox AI settings' }))
+  await screen.findByRole('button', { name: 'open LVS.ChatBox AI settings' })
+  fireEvent.click(screen.getByRole('button', { name: 'open LVS.ChatBox AI settings' }))
   expect(mocks.navigateToSettings).toHaveBeenCalledWith('provider/chatbox-ai?view=login')
 })
 

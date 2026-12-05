@@ -66,16 +66,6 @@ vi.mock('./searxng', async (importOriginal) => {
   }
 })
 
-vi.mock('./chatbox-search', () => {
-  return {
-    ChatboxSearch: class {
-      search = vi.fn().mockResolvedValue({
-        items: [{ title: 'Chatbox Result', snippet: 'test', link: 'https://example.com' }],
-      })
-    },
-  }
-})
-
 import { getExtensionSettings } from '@/stores/settingActions'
 import { settingsStore } from '@/stores/settingsStore'
 import { testWebSearchConnection, webSearchExecutor } from './index'

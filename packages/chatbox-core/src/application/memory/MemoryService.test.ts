@@ -346,6 +346,17 @@ describe('MemoryService', () => {
       expect(other.map((m) => m.content)).toEqual(['global fact'])
     })
 
+    test('rejects a project fact that already exists in global memory', async () => {
+      const { memory } = harness()
+      await memory.addMemory('shared fact')
+      const rejected = await memory.addProjectMemory('/repo/a', 'shared fact')
+      expect(rejected.ok).toBe(false)
+      expect(await memory.listProjectMemories('/repo/a')).toEqual([])
+      // A distinct project fact is still accepted.
+      const accepted = await memory.addProjectMemory('/repo/a', 'distinct fact')
+      expect(accepted.ok).toBe(true)
+    })
+
     test('delete/pin/content work within the project scope', async () => {
       const { memory } = harness()
       const added = await memory.addProjectMemory('/repo/a', 'project fact')

@@ -46,7 +46,6 @@ import type { ShortcutSetting } from 'src/shared/types'
 import { applyDevLaunchHashToUrl, buildDevLaunchHash, parseDevLaunchOptions } from '../shared/dev-launch'
 import type { FileEditRequest } from '../shared/file-edits'
 import { KNOWN_LOCAL_PARSER_ERROR_CODES } from '../shared/file-parse-errors'
-import { startChatboxAPIOriginProbing } from '../shared/request/chatboxai_pool'
 import { setLocalOnlyPolicy } from '../shared/request/local-only'
 import { VIEW_IMAGE_MAX_READ_BYTES } from '../shared/tools/view-image'
 import { flushSentry, sentry } from './adapters/sentry'
@@ -60,7 +59,6 @@ import { registerDesktopDirectRequestHandlers } from './desktop-direct-request'
 import { editTextFile, writeTextFile } from './file-mutations'
 import { isQuitForInstallRequested } from './installer-command'
 import Locale from './locales'
-import { mainFetch } from './main-fetch'
 import * as mcpIpc from './mcp/ipc-stdio-transport'
 import MenuBuilder from './menu'
 import { registerOAuthHandlers } from './oauth'
@@ -142,7 +140,7 @@ function reportMainProcessError(
     handled: boolean
     operation: string
     priority: 'critical' | 'high' | 'normal'
-  }
+  },
 ) {
   sentry.withScope((scope) => {
     scope.setTag('component', context.domain)
@@ -754,11 +752,8 @@ if (quitForInstallRequested) {
   app
     .whenReady()
     .then(async () => {
-      // Apply the local-only policy before any request, so origin probing is
-      // skipped when it is on.
+      // Apply the local-only policy before any request.
       refreshLocalOnlyPolicy()
-      // Main is a separate JS context from the renderer, so it selects its own Chatbox API origin.
-      startChatboxAPIOriginProbing({ fetch: mainFetch })
       await knowledgeBaseInitPromise
       await createWindow()
       startupWindowCreated = true
@@ -883,15 +878,19 @@ function refreshLocalOnlyPolicy(): void {
   })
 }
 
+// Any write to the settings key (set/delete/bulk replace) re-applies the policy, so the
+// local-only mode can never get stale in the main process.
+store.onDidAnyChange((next, previous) => {
+  if (next?.settings !== previous?.settings) refreshLocalOnlyPolicy()
+})
+
 ipcMain.handle('getStoreValue', (event, key) => {
   return store.get(key)
 })
 ipcMain.handle('setStoreValue', (event, key, dataJson) => {
   // 仅在传输层用 JSON 序列化，存储层用原生数据，避免存储层 JSON 损坏后无法自动处理的情况
   const data = JSON.parse(dataJson)
-  const result = store.set(key, data)
-  if (key === 'settings') refreshLocalOnlyPolicy()
-  return result
+  return store.set(key, data)
 })
 ipcMain.handle('delStoreValue', (event, key) => {
   return store.delete(key)
@@ -905,7 +904,6 @@ ipcMain.handle('getAllStoreKeys', (event) => {
 ipcMain.handle('setAllStoreValues', (event, dataJson) => {
   const data = JSON.parse(dataJson)
   store.store = { ...store.store, ...data }
-  refreshLocalOnlyPolicy()
 })
 
 ipcMain.handle('getStoreBlob', async (event, key) => {
@@ -1053,7 +1051,7 @@ ipcMain.handle('ensureAutoLaunch', (event, enable: boolean) => {
   return autoLauncher.ensure(enable)
 })
 
- ipcMain.handle('parseFileLocally', async (event, dataJSON: string) => {
+ipcMain.handle('parseFileLocally', async (event, dataJSON: string) => {
   const params: { filePath: string } = JSON.parse(dataJSON)
   try {
     // Lazy: file-parser pulls heavy deps (chardet/epub/iconv-lite); load on first use.
@@ -1141,7 +1139,7 @@ ipcMain.handle('fs:list', async (_event, params: { dirPath: string }) => {
         const type = entry.isDirectory() ? 'dir' : entry.isFile() ? 'file' : 'other'
         const size = stat?.size ?? 0
         return `${type}\t${size}\t${entry.name}`
-      })
+      }),
     )
     const suffix =
       entries.length > FS_LIST_MAX_ENTRIES ? `\n... ${entries.length - FS_LIST_MAX_ENTRIES} more entries` : ''
@@ -1162,7 +1160,7 @@ ipcMain.handle(
       regex: params.regex,
       include: params.include,
     })
-  }
+  },
 )
 
 ipcMain.handle('fs:write', async (_event, params: { filePath: string; content: string }) => {

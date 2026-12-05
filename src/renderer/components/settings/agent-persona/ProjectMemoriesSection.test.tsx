@@ -53,6 +53,10 @@ vi.mock('@/stores/settingsStore', () => ({
     selector({ memoryPromptMaxChars: undefined, memoryPromptMaxEntries: undefined }),
 }))
 
+vi.mock('@/stores/toastActions', () => ({
+  add: vi.fn(),
+}))
+
 import { ProjectMemoriesSection } from './ProjectMemoriesSection'
 
 function entry(id: string, content: string, createdAt = 1, pinned = false) {

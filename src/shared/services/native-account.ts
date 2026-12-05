@@ -1,3 +1,4 @@
+import { LOCAL_API_ORIGIN } from '../request/chatbox-api-origin'
 import type { ProviderModelGroup, ProviderModelInfo } from '../types'
 import type { AbortSignalLike } from '../types/adapters'
 import type { ChatboxAIPlanType } from '../types/settings'
@@ -61,7 +62,7 @@ export interface NativeChatboxAIModelCatalog {
   links?: { upgrade?: string }
 }
 
-const DEFAULT_API_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
+const DEFAULT_API_ORIGIN = LOCAL_API_ORIGIN // [privacy-patch] vendor origin neutralized
 
 function origin(value: string | undefined): string {
   return (value?.trim() || DEFAULT_API_ORIGIN).replace(/\/+$/, '')

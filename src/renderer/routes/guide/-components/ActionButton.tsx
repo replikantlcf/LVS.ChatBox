@@ -1,10 +1,9 @@
-import { accountLicenseFromApi, selectAccountLicense } from '@shared/utils/account-license'
 /**
  * ActionButton - Reusable button for login and provider settings actions
  */
 
-import { Box, Button, Flex, Group, Modal, Radio, Stack, Text } from '@mantine/core'
-import { IconCirclePlus, IconExternalLink, IconId, IconInfoCircle, IconSettings } from '@tabler/icons-react'
+import { Box, Button, Flex, Group, Stack, Text } from '@mantine/core'
+import { IconCirclePlus, IconExternalLink, IconInfoCircle, IconSettings } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -13,17 +12,10 @@ import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
 import { navigateToSettings } from '@/modals/settings-navigation'
 import { openLinkWithAuth } from '@/packages/openLinkWithAuth'
-import { buildChatboxUrl, getUserProfile, listLicensesByUser, type UserLicense } from '@/packages/remote'
+import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
-import { EmailCodeLoginModal } from '@/routes/settings/provider/chatbox-ai/-components/EmailCodeLoginModal'
 import guideRedirectLoadingGif from '@/static/guide/guide-redirect-loading.gif'
-import { authInfoStore } from '@/stores/authInfoStore'
-import * as premiumActions from '@/stores/premiumActions'
-import { settingsStore, useLanguage } from '@/stores/settingsStore'
-
-interface LoginButtonProps {
-  onLoginSuccess: () => void
-}
+import { settingsStore } from '@/stores/settingsStore'
 
 const GUIDE_ACTION_BUTTON_MAX_WIDTH = 320
 const AUTO_NEW_CHAT_DELAY_SECONDS = 3
@@ -31,167 +23,6 @@ const guideActionButtonWidthStyle = {
   width: '100%',
   maxWidth: GUIDE_ACTION_BUTTON_MAX_WIDTH,
 } as const
-
-export function LoginButton({ onLoginSuccess }: LoginButtonProps) {
-  const { t } = useTranslation()
-  const language = useLanguage()
-  const [showLicenseModal, setShowLicenseModal] = useState(false)
-  const [licenses, setLicenses] = useState<UserLicense[]>([])
-  const [accountEmail, setAccountEmail] = useState<string>()
-  const [selectedLicenseKey, setSelectedLicenseKey] = useState('')
-  const [activatingLicense, setActivatingLicense] = useState(false)
-  // Remember success state to keep showing success UI even after new messages are added
-  const [hasSucceeded, setHasSucceeded] = useState(false)
-  const [loginModalOpened, setLoginModalOpened] = useState(false)
-
-  const activateLicense = useCallback(
-    async (licenseKey: string, email?: string) => {
-      setActivatingLicense(true)
-      try {
-        const result = await premiumActions.activate(licenseKey, 'login', {
-          pageName: JK_PAGE_NAMES.HELP_PAGE,
-          accountEmail: email,
-        })
-        if (result.valid) {
-          setHasSucceeded(true)
-          onLoginSuccess()
-        } else {
-          console.error('License activation failed:', result.error)
-          // Still mark as success since they logged in
-          setHasSucceeded(true)
-          onLoginSuccess()
-        }
-      } catch (error) {
-        console.error('Failed to activate license:', error)
-        setHasSucceeded(true)
-        onLoginSuccess()
-      } finally {
-        setActivatingLicense(false)
-        setShowLicenseModal(false)
-      }
-    },
-    [onLoginSuccess]
-  )
-
-  const handleLoginSuccessInternal = useCallback(
-    async (tokens: { accessToken: string; refreshToken: string }) => {
-      // Save tokens
-      authInfoStore.getState().setTokens(tokens)
-
-      // Try to get and activate licenses
-      try {
-        const [fetchedLicenses, userProfile] = await Promise.all([listLicensesByUser(), getUserProfile()])
-
-        const selection = selectAccountLicense(
-          fetchedLicenses.map(accountLicenseFromApi),
-          settingsStore.getState(),
-          userProfile.email,
-          true
-        )
-        setAccountEmail(userProfile.email)
-        if (selection.selected && (selection.preferred || selection.eligible.length === 1)) {
-          await activateLicense(selection.selected.key, userProfile.email)
-        } else if (selection.eligible.length > 1) {
-          setLicenses(
-            selection.eligible.map((candidate) => fetchedLicenses.find((license) => license.key === candidate.key)!)
-          )
-          setSelectedLicenseKey(selection.selected?.key ?? '')
-          setShowLicenseModal(true)
-        } else {
-          // No licenses but logged in - still mark as success
-          setHasSucceeded(true)
-          onLoginSuccess()
-        }
-      } catch (error) {
-        console.error('Failed to get licenses:', error)
-        // Still mark as login success even if license fetch fails
-        setHasSucceeded(true)
-        onLoginSuccess()
-      }
-    },
-    [onLoginSuccess, activateLicense]
-  )
-
-  const handleLicenseConfirm = useCallback(() => {
-    if (selectedLicenseKey) {
-      void activateLicense(selectedLicenseKey, accountEmail)
-    }
-  }, [selectedLicenseKey, activateLicense, accountEmail])
-
-  const trackLoginButtonClick = useCallback(() => {
-    trackJkClickEvent(JK_EVENTS.LOGIN_BUTTON_CLICK, {
-      pageName: JK_PAGE_NAMES.HELP_PAGE,
-    })
-  }, [])
-
-  return (
-    <>
-      <Stack mt="md" gap="sm" style={guideActionButtonWidthStyle}>
-        <Button
-          onClick={() => {
-            trackLoginButtonClick()
-            setLoginModalOpened(true)
-          }}
-          disabled={hasSucceeded}
-          variant="light"
-          color={hasSucceeded ? 'green' : undefined}
-          fullWidth
-          h={42}
-        >
-          {hasSucceeded ? t('Login Successful') : t('Login to Chatbox AI')}
-        </Button>
-      </Stack>
-
-      {/* License Selection Modal */}
-      <Modal
-        opened={showLicenseModal}
-        onClose={() => {}}
-        title={t('Select License')}
-        centered
-        closeOnClickOutside={false}
-        closeOnEscape={false}
-        withCloseButton={false}
-      >
-        <Stack gap="md">
-          <Text size="sm" c="chatbox-secondary">
-            {t('You have multiple licenses. Please select one to use:')}
-          </Text>
-
-          <Radio.Group value={selectedLicenseKey} onChange={setSelectedLicenseKey}>
-            <Stack gap="xs">
-              {licenses.map((license) => (
-                <Radio
-                  key={license.key}
-                  value={license.key}
-                  label={
-                    <Stack gap={2}>
-                      <Text fw={500}>{license.product_name}</Text>
-                      <Text size="xs" c="chatbox-tertiary" className="font-mono">
-                        {license.key.substring(0, 8)}
-                        {'*'.repeat(12)}
-                      </Text>
-                    </Stack>
-                  }
-                />
-              ))}
-            </Stack>
-          </Radio.Group>
-
-          <Button fullWidth onClick={handleLicenseConfirm} loading={activatingLicense} disabled={!selectedLicenseKey}>
-            {t('Confirm')}
-          </Button>
-        </Stack>
-      </Modal>
-
-      <EmailCodeLoginModal
-        opened={loginModalOpened}
-        onClose={() => setLoginModalOpened(false)}
-        language={language}
-        onLoginSuccess={handleLoginSuccessInternal}
-      />
-    </>
-  )
-}
 
 export function ProviderSettingsButton() {
   const { t } = useTranslation()
@@ -346,7 +177,7 @@ export function AutoNewChatLoading({ waitForWindowFocusBeforeAutoNavigate }: Aut
             lineHeight: 1.35,
           }}
         >
-          {t('Sit back, relax. Chatbox will start a new chat in {{count}}s...', { count: remainingSeconds })}
+          {t('Sit back, relax. LVS.ChatBox will start a new chat in {{count}}s...', { count: remainingSeconds })}
         </Text>
       </Stack>
     </Group>
@@ -390,19 +221,6 @@ export function NewChatTip() {
         </Text>
       </Flex>
     </Box>
-  )
-}
-
-export function ViewLicenseButton() {
-  const { t } = useTranslation()
-
-  return (
-    <Flex mt="xs" style={guideActionButtonWidthStyle}>
-      <Button variant="light" fullWidth h={42} onClick={() => navigateToSettings('provider/chatbox-ai')}>
-        <ScalableIcon icon={IconId} className="mr-2" />
-        {t('View License Details')}
-      </Button>
-    </Flex>
   )
 }
 

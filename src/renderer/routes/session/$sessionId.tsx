@@ -4,13 +4,11 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
-import { JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { rendererApplication } from '@/app/renderer-application'
 import MessageList, { type MessageListRef } from '@/components/chat/MessageList'
-import { ChatboxWelcomeCard } from '@/components/common/ChatboxWelcomeCard'
 import { ErrorBoundary } from '@/components/common/ErrorBoundary'
 import InputBox, { type InputBoxPayload } from '@/components/InputBox/InputBox'
-import { contentColumnContainerClassName, paddedContentColumnClassName } from '@/components/layout/contentColumn'
+import { contentColumnContainerClassName } from '@/components/layout/contentColumn'
 import Header from '@/components/layout/Header'
 import Page from '@/components/layout/Page'
 import { MissingSessionActions } from '@/components/session/MissingSessionActions'
@@ -18,10 +16,8 @@ import { SessionRecoveryDetails } from '@/components/session/SessionRecoveryDeta
 import { SessionSheet } from '@/components/session/SessionSheet'
 import { closeSessionPanel, SessionSidePanel } from '@/components/session/SessionSidePanel'
 import { useGenerationStop } from '@/hooks/useGenerationStop'
-import { useProviders } from '@/hooks/useProviders'
 import { useIsSmallScreen } from '@/hooks/useScreenChange'
 import { useSessionPresentation, useSessionTranscript } from '@/hooks/useSessionPresentation'
-import useVersion from '@/hooks/useVersion'
 import { cn } from '@/lib/utils'
 import { defaultSessionsForCN, defaultSessionsForEN } from '@/packages/initial_data'
 import * as remote from '@/packages/remote'
@@ -31,9 +27,7 @@ import {
   useSessionStartupLoadTarget,
   useSessionStartupQueryFailure,
 } from '@/packages/session-startup-recovery'
-import platform from '@/platform'
 import { showSessionArchiveUndo } from '@/presentation/session/session-archive-notification'
-import { useAuthInfoStore } from '@/stores/authInfoStore'
 import { applyChatboxLicenseDefaultModelToSession } from '@/stores/defaultChatModel'
 import { lastUsedModelStore } from '@/stores/lastUsedModelStore'
 import { switchCurrentSession } from '@/stores/session/crud'
@@ -44,7 +38,6 @@ import { clearSessionActivity, setOnScreenSession } from '@/stores/sessionActivi
 import { useSettingsStore } from '@/stores/settingsStore'
 import { add as addToast } from '@/stores/toastActions'
 import { uiStore, useUIStore } from '@/stores/uiStore'
-import { getHomeWelcomeCardMode } from '@/utils/homeWelcomeCard'
 
 export const Route = createFileRoute('/session/$sessionId')({
   component: SessionRouteWithErrorBoundary,
@@ -93,15 +86,11 @@ function RouteComponent() {
   useEffect(() => {
     if (searchTarget) clearSessionSearchTarget(searchTarget)
   }, [searchTarget])
-  const { providers } = useProviders()
   const licenseKey = useSettingsStore((s) => s.licenseKey)
-  const hasLicense = Boolean(licenseKey)
   const licenseDetail = useSettingsStore((s) => s.licenseDetail)
   const licensePlanName = useSettingsStore((s) => s.licensePlanName)
   const hasExpiredLicense = useSettingsStore((s) => s.hasExpiredLicense)
   const autoScrollNewMessagesToTop = useSettingsStore((s) => s.autoScrollNewMessagesToTop)
-  const isLoggedIn = useAuthInfoStore((s) => Boolean(s.accessToken && s.refreshToken))
-  const { isExceeded, isExceededResolved } = useVersion()
   const widthFull = useUIStore((s) => s.widthFull)
   const isSmallScreen = useIsSmallScreen()
   const setLastUsedChatModel = useStore(lastUsedModelStore, (state) => state.setChatModel)
@@ -112,22 +101,6 @@ function RouteComponent() {
     return () => setOnScreenSession(null)
   }, [currentSessionId])
 
-  const welcomeCardMode = useMemo(
-    () =>
-      getHomeWelcomeCardMode({
-        providerCount: providers.length,
-        isLoggedIn,
-        hasLicense,
-        hasExpiredLicense,
-        hideForStoreReview: isExceeded || !isExceededResolved,
-      }),
-    [providers.length, isLoggedIn, hasLicense, hasExpiredLicense, isExceeded, isExceededResolved]
-  )
-
-  const shouldShowTemplateWelcomeCard = useMemo(
-    () => Boolean(currentSession && builtInTemplateSessionIds.has(currentSession.id) && welcomeCardMode !== 'none'),
-    [currentSession, welcomeCardMode]
-  )
   const currentSessionWithDefaultModel = useMemo(() => {
     if (!currentSession || !builtInTemplateSessionIds.has(currentSession.id)) {
       return currentSession
@@ -306,20 +279,6 @@ function RouteComponent() {
         />
 
         <Box className="relative">
-          {shouldShowTemplateWelcomeCard && (
-            // absolute — taken out of flow, doesn't affect layout of siblings
-            // bottom: '100%' — positioned right above the parent box's top edge (like a tooltip anchoring upward)
-            <Box className="pointer-events-none absolute left-0 right-0 z-10" style={{ bottom: '100%' }} mb="sm">
-              <Box className={paddedContentColumnClassName(widthFull)}>
-                <ChatboxWelcomeCard
-                  mode={welcomeCardMode}
-                  pageName={JK_PAGE_NAMES.CHAT_PAGE}
-                  className="pointer-events-auto w-full"
-                />
-              </Box>
-            </Box>
-          )}
-
           {/* <ScrollButtons /> */}
           <ErrorBoundary name="session-inputbox">
             <InputBox

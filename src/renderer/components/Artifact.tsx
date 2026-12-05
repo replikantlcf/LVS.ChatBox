@@ -11,6 +11,7 @@ import { rendererApplication } from '@/app/renderer-application'
 import { appendArtifactMarkdown, createArtifactCode, renderArtifactCode, type ArtifactCode } from './artifact-code'
 import ArrowRightIcon from './icons/ArrowRightIcon'
 import FullscreenIcon from './icons/FullscreenIcon'
+import localPreviewPage from '@/static/preview/index.html?url'
 
 const RENDERABLE_CODE_LANGUAGES = ['html'] as const
 export type RenderableCodeLanguage = (typeof RENDERABLE_CODE_LANGUAGES)[number]
@@ -259,8 +260,14 @@ export function ArtifactWithButtons(props: {
 
 export function Artifact(props: { htmlCode: string; previewUrl?: string; reloadSign?: number; className?: string }) {
   const { htmlCode, previewUrl, reloadSign, className } = props
+  const { t } = useTranslation()
   const ref = useRef<HTMLIFrameElement>(null)
-  const iframeOrigin = 'http://127.0.0.1/preview' // [privacy-patch] artifact preview egress neutralized
+  const [previewFailed, setPreviewFailed] = useState(false)
+  const iframeOrigin = localPreviewPage // [privacy-patch] artifact preview served from the bundled local page
+
+  useEffect(() => {
+    setPreviewFailed(false)
+  }, [reloadSign, previewUrl])
 
   const sendIframeMsg = useCallback((type: 'html', code: string) => {
     if (!ref.current) {
@@ -294,12 +301,20 @@ export function Artifact(props: { htmlCode: string; previewUrl?: string; reloadS
   }, [previewUrl, updateIframe])
 
   return (
-    <iframe
-      key={`${previewUrl || iframeOrigin}:${reloadSign ?? 0}`}
-      className={cn('w-full', 'border-none', 'h-[400px]', className)}
-      sandbox={previewUrl ? 'allow-scripts allow-forms allow-same-origin' : 'allow-scripts allow-forms'}
-      src={previewUrl || iframeOrigin}
-      ref={ref}
-    />
+    <div className={cn('relative w-full', className)}>
+      <iframe
+        key={`${previewUrl || iframeOrigin}:${reloadSign ?? 0}`}
+        className={cn('w-full', 'border-none', 'h-[400px]')}
+        sandbox={previewUrl ? 'allow-scripts allow-forms allow-same-origin' : 'allow-scripts allow-forms'}
+        src={previewUrl || iframeOrigin}
+        ref={ref}
+        onError={() => setPreviewFailed(true)}
+      />
+      {previewFailed && (
+        <div className="absolute inset-0 flex items-center justify-center p-4 text-sm text-chatbox-tint-secondary">
+          {t('Preview unavailable in local mode')}
+        </div>
+      )}
+    </div>
   )
 }

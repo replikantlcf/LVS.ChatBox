@@ -173,8 +173,7 @@ export const SkillsSection: FC = () => {
       const discoveredNames = new Set(discovered.map((skill) => skill.name))
       const currentSkillSettings = settingsStore.getState().skills
       const appliedDefaultBuiltinSkillNames =
-        currentSkillSettings.appliedDefaultBuiltinSkillNames ??
-        (currentSkillSettings.builtinDefaultsInitialized ? [] : [])
+        currentSkillSettings.appliedDefaultBuiltinSkillNames ?? []
       const newlyAddedDefaultSkillNames = defaultEnabledBuiltinSkillNames.filter(
         (name) => !appliedDefaultBuiltinSkillNames.includes(name)
       )
@@ -199,8 +198,7 @@ export const SkillsSection: FC = () => {
       setSkills(sortedDiscovered)
       settingsStore.setState((state) => {
         const appliedDefaultBuiltinSkillNames =
-          state.skills.appliedDefaultBuiltinSkillNames ??
-          (state.skills.builtinDefaultsInitialized ? [] : [])
+          state.skills.appliedDefaultBuiltinSkillNames ?? []
         const newlyAddedDefaultSkillNames = defaultEnabledBuiltinSkillNames.filter(
           (name) => !appliedDefaultBuiltinSkillNames.includes(name)
         )

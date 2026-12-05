@@ -19,7 +19,6 @@ export function projectSettingsForExport(settings: Settings, includeCredentials:
     delete cleaned.licenseKey
     delete cleaned.lastSelectedLicenseByUser
     delete cleaned.memorizedManualLicenseKey
-    delete cleaned.vibedropPublishKey
     if (settings.providers) {
       cleaned.providers = Object.fromEntries(
         Object.entries(settings.providers).map(([id, provider]) => [id, withoutProviderCredentials(provider)])

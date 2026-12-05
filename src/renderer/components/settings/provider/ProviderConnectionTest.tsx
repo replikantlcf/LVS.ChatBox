@@ -1,6 +1,6 @@
 import { Box, Button, Stack, Text } from '@mantine/core'
 import { TestId } from '@shared/automation/testids'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { testLocalConnection, type LocalConnectionTestResult } from './LocalProviderDiscovery'
 
@@ -12,12 +12,21 @@ export function ProviderConnectionTest({ apiHost }: ProviderConnectionTestProps)
   const { t } = useTranslation()
   const [testing, setTesting] = useState(false)
   const [result, setResult] = useState<LocalConnectionTestResult | null>(null)
+  const mountedRef = useRef(true)
+
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
 
   const handleTest = async () => {
     if (!apiHost) return
     setTesting(true)
     setResult(null)
     const testResult = await testLocalConnection(apiHost)
+    if (!mountedRef.current) return
     setResult(testResult)
     setTesting(false)
   }
@@ -52,7 +61,7 @@ export function ProviderConnectionTest({ apiHost }: ProviderConnectionTestProps)
               ))}
             </Stack>
           ) : (
-            <Text size="sm" c="red">
+            <Text size="sm" c="chatbox-error">
               {t('Connection failed')}: {result.error}
             </Text>
           )}

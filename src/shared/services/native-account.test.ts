@@ -75,7 +75,7 @@ describe('native account service', () => {
 
     await expect(generateNativeWebAuthToken('access', { fetchFn })).resolves.toBe('web-token')
     expect(fetchFn).toHaveBeenCalledWith(
-      'http://127.0.0.1/api/auth/web_auth_token/generate', // [privacy-patch] vendor origin neutralized
+      'http://localhost:8002/api/auth/web_auth_token/generate', // [privacy-patch] vendor origin neutralized
       expect.objectContaining({
         method: 'POST',
         headers: expect.objectContaining({ 'x-chatbox-access-token': 'access' }),

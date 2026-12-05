@@ -60,9 +60,9 @@ export function useSessionPanel(sessionId: string) {
   return useUIStore((s) => s.sessionPanels[sessionId] ?? DEFAULT_SESSION_PANEL)
 }
 
-/** Shows another panel tab; `webTab` picks the browser tab of the `web` tab. */
-export function showSessionPanelTab(sessionId: string, tab: SessionPanelTab, webTab?: string) {
-  uiStore.getState().openSessionPanel(sessionId, tab, webTab)
+/** Shows another panel tab. */
+export function showSessionPanelTab(sessionId: string, tab: SessionPanelTab) {
+  uiStore.getState().openSessionPanel(sessionId, tab)
 }
 
 /** Closes the panel or sheet; fields being edited apply their text as they unmount. */
@@ -224,7 +224,7 @@ function OpenSessionPanel({ session }: { session: SessionHeader }) {
   const showThreads = mode === 'chat' || threadQuery.threads.length > 1
 
   const tabs: PanelTabKey[] = ['settings', ...(showThreads ? (['threads'] as const) : [])]
-  const requested: PanelTabKey = panel.tab === 'web' ? 'settings' : panel.tab
+  const requested: PanelTabKey = panel.tab
   const activeTab: PanelTabKey = tabs.includes(requested) ? requested : 'settings'
 
   useLayoutEffect(() => {

@@ -35,10 +35,7 @@ export function useToggleMCPServer() {
       } else if (effect?.action === 'stop') {
         mcpController.stopServer(effect.id)
       }
-      trackEvent('toggle_mcp_server', {
-        server_type: 'custom',
-        enabled,
-      })
+      trackEvent('toggle_mcp_server', { enabled })
     },
     [setSettings]
   )

@@ -9,7 +9,6 @@ function credentialSettings(): Settings {
     licenseInstances: { device: 'instance' },
     lastSelectedLicenseByUser: { user: 'selected-license' },
     memorizedManualLicenseKey: 'memorized-license',
-    vibedropPublishKey: { email: 'user@example.com', key: 'publish-key' },
     providers: {
       provider: {
         apiKey: 'api-key',
@@ -68,7 +67,6 @@ describe('projectSettingsForExport', () => {
     expect(cleaned).not.toHaveProperty('licenseInstances')
     expect(cleaned).not.toHaveProperty('lastSelectedLicenseByUser')
     expect(cleaned).not.toHaveProperty('memorizedManualLicenseKey')
-    expect(cleaned).not.toHaveProperty('vibedropPublishKey')
     expect(cleaned.providers).toEqual({ provider: { apiHost: 'https://example.com' } })
     expect(cleaned.customProviders).toEqual([
       {
@@ -108,7 +106,6 @@ describe('projectSettingsForExport', () => {
     expect(cleaned).toMatchObject({
       licenseKey: 'license-key',
       memorizedManualLicenseKey: 'memorized-license',
-      vibedropPublishKey: { key: 'publish-key' },
       providers: { provider: { apiKey: 'api-key', oauth: { accessToken: 'access-token' } } },
       customProviders: [{ defaultSettings: { apiKey: 'default-api-key' } }],
       extension: {

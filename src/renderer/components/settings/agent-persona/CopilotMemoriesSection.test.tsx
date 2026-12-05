@@ -43,6 +43,11 @@ vi.mock('@/stores/agentPersonaStore', () => ({
   listAllCopilotMemories: mocks.listAllCopilotMemories,
 }))
 
+vi.mock('@/stores/settingsStore', () => ({
+  useSettingsStore: (selector: (state: { memoryEntryMaxChars?: number }) => unknown) =>
+    selector({ memoryEntryMaxChars: undefined }),
+}))
+
 import { CopilotMemoriesSection } from './CopilotMemoriesSection'
 
 function renderSection() {

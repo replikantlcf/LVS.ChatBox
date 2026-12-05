@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
   platform: { type: 'desktop', isDesktopLike: true },
   addBackButtonListener: vi.fn(),
   settingsState: {
-    extension: { webSearch: { provider: 'build-in' as const } },
+    extension: { webSearch: { provider: 'bing' as 'bing' | 'duckduckgo' | 'searxng' | 'tavily' | 'bocha' | 'querit' | 'deepseek' } },
     licenseKey: '',
   },
 }))
@@ -106,7 +106,7 @@ describe('AgentModeButton', () => {
     agentModeValue = 'on'
     mocks.platform.type = 'desktop'
     mocks.platform.isDesktopLike = true
-    mocks.settingsState.extension.webSearch.provider = 'build-in'
+    mocks.settingsState.extension.webSearch.provider = 'bing'
     mocks.settingsState.licenseKey = ''
     mocks.addBackButtonListener.mockReset()
     window.localStorage.clear()
@@ -135,6 +135,7 @@ describe('AgentModeButton', () => {
   })
 
   test('marks the mode trigger while enabled Web Search needs configuration', () => {
+    mocks.settingsState.extension.webSearch.provider = 'searxng'
     const view = renderButton({ webBrowsingMode: true })
 
     expect(view.container.querySelector('[data-web-search-warning]')).toBeTruthy()

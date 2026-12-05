@@ -29,7 +29,7 @@ const mocks = vi.hoisted(() => {
   const settingsState = {
     extension: {
       webSearch: {
-        provider: 'build-in',
+        provider: 'bing',
         tavilyApiKey: '',
       },
     },
@@ -221,7 +221,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   mocks.agentModeEntry.value = 'on'
   mocks.knowledgeBases.splice(0)
-  mocks.settingsState.extension.webSearch.provider = 'build-in'
+  mocks.settingsState.extension.webSearch.provider = 'bing'
   mocks.settingsState.extension.webSearch.tavilyApiKey = ''
   mocks.settingsState.licenseKey = ''
   mocks.settingsState.memoryEnabled = true
@@ -518,21 +518,8 @@ describe('AgentModePanel capability availability', () => {
     expect(mocks.trackWebSearchClickMock).toHaveBeenCalledWith(
       expect.objectContaining({ mode: 'chat_mode', sessionId: 'new' }),
       true,
-      'build-in'
+      'bing'
     )
-  })
-
-  test('explains that built-in Web Search needs sign-in without changing the enabled switch', () => {
-    renderPanel({ webBrowsingMode: true })
-
-    expect(screen.getByText('Sign in required')).toBeTruthy()
-    expect(
-      screen.getByText('Chatbox AI Search needs sign-in. Web Search will be skipped while this setting is on.')
-    ).toBeTruthy()
-    expect(screen.getByTestId(TestId.chat.webSearchToggle)).toHaveProperty('checked', true)
-
-    fireEvent.click(screen.getByRole('button', { name: /Sign in to Chatbox AI/ }))
-    expect(mocks.navigateToSettingsMock).toHaveBeenCalledWith(undefined)
   })
 
   test('allows selecting a Knowledge Base from Chat Mode', () => {

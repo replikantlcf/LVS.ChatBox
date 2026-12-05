@@ -27,7 +27,7 @@ export type UiInventoryItem = {
   hasTranslation: boolean
 }
 
-export const uiInventoryGeneratedAt = "2026-12-03T08:00:32.307Z"
+export const uiInventoryGeneratedAt = "2026-12-04T05:39:10.834Z"
 
 export const uiInventorySummary = {
   "total": 317,
@@ -253,6 +253,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "isSmallScreen",
       "loading",
       "loadingKey",
+      "previewFailed",
       "reloadSign"
     ],
     "variants": [
@@ -273,6 +274,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Fullscreen",
       "Loading...",
       "Preview",
+      "Preview unavailable in local mode",
       "Promise",
       "Something went wrong"
     ],
@@ -5441,7 +5443,6 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Edit Knowledge Base",
       "Embedding",
       "Failed to create knowledge base, Error: {{error}}",
-      "Failed to fetch Chatbox AI models config, Error: {{error}}",
       "Failed to fetch knowledge base list, Error: {{error}}",
       "Failed to update knowledge base, Error: {{error}}",
       "Knowledge Base",
@@ -8337,6 +8338,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Facts saved from your conversations. They are loaded into new conversations; deleting one only affects future ones.",
       "Failed to export memories.",
       "Failed to import memories.",
+      "Failed to load memories.",
       "Failed to scan local memories.",
       "Found {{count}} new local memories.",
       "Import",
@@ -8501,6 +8503,7 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Clear all",
       "Clear all memories for this project? This cannot be undone.",
       "Facts saved while working in a specific folder. They load alongside global memories only in sessions that use the same folder.",
+      "Failed to load memories.",
       "Project Memories"
     ],
     "stories": [],
@@ -13624,14 +13627,14 @@ export const uiInventoryItems: UiInventoryItem[] = [
       "Actual skills marketplace spotlight with popular skills, installed badges, replacement badges, and search input.",
       "Add provider modal name and API mode states",
       "AddProviderModal",
-      "Answer questions about Chatbox product features and plans.",
+      "Analyze data and generate charts.",
       "Chatbox AI",
-      "chatbox-product-info",
       "Claude",
       "claude-imported-workflow",
       "ConfigModal",
       "Custom MCP server cards add edit and install states",
       "CustomServersSection",
+      "data-analysis",
       "Docs Search",
       "Document parser desktop mineru and token states",
       "DocumentParserSettings",

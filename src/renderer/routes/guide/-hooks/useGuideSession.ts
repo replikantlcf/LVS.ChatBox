@@ -172,7 +172,7 @@ export function useGuideSession(): UseGuideSessionReturn {
     if (enterCompleted) {
       // User already has valid config, show completion message
       const configCompleteMsg = t(
-        "You've already completed the setup and can use Chatbox normally.\n\nIf you have any questions about Chatbox AI, feel free to ask me here."
+        "You've already completed the setup and can use LVS.ChatBox normally.\n\nIf you have any questions about LVS.ChatBox, feel free to ask me here."
       )
       setMessages([
         {
@@ -202,9 +202,9 @@ export function useGuideSession(): UseGuideSessionReturn {
 
       const greeting = isChinese
         ? [
-            t(`## 👋 Hey! I'm Boxy, your setup guide assistant.
+            t(`## 👋 Hey! I'm LVS.ChatBox, your private AI assistant.
 
-Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models including ChatGPT, Claude, DeepSeek, and more.
+LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream models including ChatGPT, Claude, DeepSeek, and more.
 
 ### ✨ Key Features
 - 🔐 **Local First** — Your data stays on your device, ensuring privacy and security
@@ -219,18 +219,17 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
 - 🆘 [Help Center](`),
             helpCenterUrl,
             t(`) — FAQs
-- 📮 Contact us: hi@chatboxai.com
 
-💡 Follow Chatbox on [Xiaohongshu](https://www.xiaohongshu.com/user/profile/67b581b6000000000e01d11f) for the latest updates and tips
+💡 Follow LVS.ChatBox on [Xiaohongshu](https://www.xiaohongshu.com/user/profile/67b581b6000000000e01d11f) for the latest updates and tips
 
 ---
 
 **Now, let me help you get set up!** First, tell me about your AI experience:`),
           ].join('')
         : [
-            t(`## 👋 Hey! I'm Boxy, your setup guide assistant.
+            t(`## 👋 Hey! I'm LVS.ChatBox, your private AI assistant.
 
-Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models including ChatGPT, Claude, DeepSeek, and more.
+LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream models including ChatGPT, Claude, DeepSeek, and more.
 
 ### ✨ Key Features
 - 🔐 **Local First** — Your data stays on your device, ensuring privacy and security
@@ -244,7 +243,6 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
 - 🆘 [Help Center](`),
             helpCenterUrl,
             t(`) — FAQs
-- 📮 Contact us: hi@chatboxai.com
 
 ---
 
@@ -435,48 +433,32 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
       const responseContent =
         type === 'novice'
           ? t(
-              'Great! Chatbox AI is our all-in-one service designed for new users - it works out of the box with no complex setup required.\n\nClick the login button below, then enter your email and verification code in the popup to sign in.'
+              'Great! LVS.ChatBox is an all-in-one AI chat app. Click the button below to configure your model provider and API key. If you need help later, just click the **Help** button in the sidebar. Enjoy!'
             )
           : language === 'zh-Hans'
             ? t(
-                "Excellent! You're ready to explore.\n\nClick the button below to configure your API directly. You can also import your DeepSeek chats into Chatbox. If you need help later, just click the **Help** button in the sidebar. Enjoy!"
+                "Excellent! You're ready to explore.\n\nClick the button below to configure your API directly. You can also import your DeepSeek chats into LVS.ChatBox. If you need help later, just click the **Help** button in the sidebar. Enjoy!"
               )
             : t(
                 "Excellent! You're ready to explore.\n\nClick the button below to configure your API directly. If you need help later, just click the **Help** button in the sidebar. Enjoy!"
               )
 
       // Create appropriate tool parts based on selection
-      let toolParts: GuideToolPart[] = []
-      let shouldShowConfetti = false
-
-      if (type === 'novice') {
-        toolParts = [
-          {
-            type: 'tool-show_login_button',
-            toolCallId: `login-btn-${Date.now()}`,
-            toolName: 'show_login_button',
-            state: 'result',
-            result: { displayed: true },
-          },
-        ]
-        setOnboardingStep('login_flow')
-      } else {
-        toolParts = [
-          {
-            type: 'tool-show_provider_settings_button',
-            toolCallId: `provider-settings-btn-${Date.now()}`,
-            toolName: 'show_provider_settings_button',
-            state: 'result',
-            result: { displayed: true },
-          },
-        ]
-        // Expert/skip users configure on their own - mark as completed
-        onboardingStore.getState().markCompleted()
-        setOnboardingStep('completed')
-        shouldShowConfetti = true
-        if (language === 'zh-Hans') {
-          toolParts.push(createImportConversationsToolPart(`import-${Date.now()}`, false))
-        }
+      const toolParts: GuideToolPart[] = [
+        {
+          type: 'tool-show_provider_settings_button',
+          toolCallId: `provider-settings-btn-${Date.now()}`,
+          toolName: 'show_provider_settings_button',
+          state: 'result',
+          result: { displayed: true },
+        },
+      ]
+      // Users configure their own provider - mark as completed
+      onboardingStore.getState().markCompleted()
+      setOnboardingStep('completed')
+      const shouldShowConfetti = true
+      if (language === 'zh-Hans') {
+        toolParts.push(createImportConversationsToolPart(`import-${Date.now()}`, false))
       }
 
       // Stream assistant response with typing effect
@@ -512,7 +494,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
       await streamFixedMessage(
         offerImport
           ? t('Awesome, everything is ready! Would you like to bring your DeepSeek chats with you?')
-          : t("Awesome, everything is ready! Let's start your first Chatbox AI chat."),
+          : t("Awesome, everything is ready! Let's start your first LVS.ChatBox chat."),
         [
           offerImport
             ? createImportConversationsToolPart(`import-${baseTimestamp}`, true)
@@ -543,7 +525,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     setIsWaitingForImport(false)
     setIsAutoRedirectingToNewChat(true)
     appendFixedMessage(t('No need to import'), undefined, 'user')
-    appendFixedMessage(t("Let's start your first Chatbox AI chat."), [
+    appendFixedMessage(t("Let's start your first LVS.ChatBox chat."), [
       createAutoNewChatLoadingToolPart(`auto-new-chat-${Date.now()}`),
     ])
   }, [appendFixedMessage, isWaitingForImport, t, userTypeSelected])
@@ -575,26 +557,8 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     setHasValidConfig(true)
     onboardingStore.getState().markCompleted()
 
-    const hasLicense = Boolean(settingsStore.getState().licenseKey)
-    if (hasLicense) {
-      await renderCelebration()
-    } else {
-      await streamFixedMessage(
-        t(
-          "You're logged in! Claim your **free plan** below to unlock Chatbox AI features. If you have any questions, feel free to click the Help button in the bottom left corner anytime."
-        ),
-        [
-          {
-            type: 'tool-show_free_trial_link',
-            toolCallId: `free-trial-link-${Date.now()}`,
-            toolName: 'show_free_trial_link',
-            state: 'result',
-            result: { displayed: true },
-          },
-        ]
-      )
-    }
-  }, [streamFixedMessage, t, renderCelebration])
+    await renderCelebration()
+  }, [renderCelebration])
 
   /**
    * Triggered by FreeTrialLink after the claim page successfully opens. Streams the awaiting card
@@ -648,7 +612,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
       setOnboardingStep('completed')
       appendFixedMessage(
         t(
-          "You've already completed the setup and can use Chatbox normally.\n\nIf you have any questions about Chatbox AI, feel free to ask me here."
+          "You've already completed the setup and can use LVS.ChatBox normally.\n\nIf you have any questions about LVS.ChatBox, feel free to ask me here."
         ),
         [
           createNewChatButtonToolPart(`new-chat-btn-${Date.now()}`, {
@@ -869,7 +833,7 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     completionTriggeredRef.current = true
 
     // Add the success message
-    const successText = t("Awesome, everything is ready! Let's start your first Chatbox AI chat.")
+    const successText = t("Awesome, everything is ready! Let's start your first LVS.ChatBox chat.")
     const successMessage: GuideUIMessage = {
       id: generateMessageId(),
       role: 'assistant',
@@ -899,8 +863,8 @@ Chatbox is an **all-in-one AI chat client** that supports 30+ mainstream models 
     fakeMessages.push({
       id: generateMessageId(),
       role: 'assistant',
-      content: t('Welcome to Chatbox!'),
-      parts: [{ type: 'text', text: t('Welcome to Chatbox!') }],
+      content: t('Welcome to LVS.ChatBox!'),
+      parts: [{ type: 'text', text: t('Welcome to LVS.ChatBox!') }],
     })
 
     // Add maxRounds - 1 user messages, so next send triggers limit message

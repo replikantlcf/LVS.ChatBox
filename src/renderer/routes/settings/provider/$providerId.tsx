@@ -44,7 +44,7 @@ import {
 } from '@tabler/icons-react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { uniq } from 'lodash'
-import { type ChangeEvent, useState } from 'react'
+import { type ChangeEvent, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createModelDependencies } from '@/adapters'
 import { trackJkClickEvent } from '@/analytics/jk'
@@ -198,6 +198,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
     cancel,
     logout,
   } = useOAuth(oauthProviderId || providerId, oauthProviderInfo, oauthSettingsProviderId, providerId)
+  const connectionTestId = useId()
   const [oauthLoading, setOAuthLoading] = useState(false)
   const [showCodeInput, setShowCodeInput] = useState(false)
   const [codeInputValue, setCodeInputValue] = useState('')
@@ -637,7 +638,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {/* Connection test for custom (local) providers */}
           {baseInfo.isCustom && customApiHost.apiHost && (
             <SettingRow
-              id="provider-connection-test"
+              id={connectionTestId}
               label={t('Connection test')}
               description={customApiHost.apiHost}
               controlLayout="block"

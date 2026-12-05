@@ -19,11 +19,11 @@ export interface NativeWebSearchResultItem {
 }
 
 /** Same provider set the renderer's Web Search settings expose. */
-export type NativeWebSearchProvider = 'build-in' | 'bing' | 'deepseek' | 'tavily' | 'bocha' | 'querit' | 'searxng'
+export type NativeWebSearchProvider = 'bing' | 'duckduckgo' | 'deepseek' | 'tavily' | 'bocha' | 'querit' | 'searxng'
 
 export const nativeWebSearchProviderOptions: Array<{ id: NativeWebSearchProvider; label: string }> = [
-  { id: 'build-in', label: 'Chatbox AI' },
   { id: 'bing', label: 'Bing Search' },
+  { id: 'duckduckgo', label: 'DuckDuckGo' },
   { id: 'deepseek', label: 'DeepSeek' },
   { id: 'tavily', label: 'Tavily' },
   { id: 'bocha', label: 'BoCha' },
@@ -38,11 +38,9 @@ export interface NativeWebSearchSettings {
   apiHost: string
 }
 
-// Web parity (defaults.ts extension.webSearch.provider): the Chatbox search API
-// is the default. Bare Bing scraping is unreliable from native HTTP clients --
-// without a real browser UA/cookies Bing serves a JS shell with zero results.
+// Web parity (defaults.ts extension.webSearch.provider): Bing is the default.
 export const defaultNativeWebSearchSettings: NativeWebSearchSettings = {
-  provider: 'build-in',
+  provider: 'bing',
   apiKey: '',
   apiHost: '',
 }
@@ -65,25 +63,14 @@ export interface NativeWebSearchOptions {
   provider?: NativeWebSearchProvider
   apiKey?: string
   apiHost?: string
-  /** Chatbox license key, used by the `build-in` provider. */
-  licenseKey?: string
-  /** Chatbox API origin override for the `build-in` provider. */
-  chatboxApiOrigin?: string
   signal?: AbortSignalLike
   fetchFn?: NativeFetch
   maxResults?: number
   /** Querit-only knobs (renderer settings webSearch.queritMaxResults / queritTimeRange). */
   queritTimeRange?: string | null
-  /**
-   * Extra headers merged into the request. The renderer's `build-in` provider injects the
-   * Chatbox platform headers (CHATBOX-PLATFORM/VERSION/...) so the shared call matches the
-   * old `webBrowsing` remote request.
-   */
-  headers?: Record<string, string>
 }
 
 const TAVILY_DEFAULT_HOST = 'https://api.tavily.com'
-const CHATBOX_DEFAULT_ORIGIN = 'http://127.0.0.1' // [privacy-patch] vendor origin neutralized
 const DEFAULT_MAX_RESULTS = 8
 /** DeepSeek search accepts queries of at most 128 characters. */
 const DEEPSEEK_MAX_QUERY_LENGTH = 128
@@ -130,8 +117,7 @@ export function getNativeWebSearchProviderLabel(provider: NativeWebSearchProvide
 }
 
 export function hasNativeWebSearchConfiguration(
-  settings: Pick<NativeWebSearchSettings, 'provider' | 'apiKey'> & Partial<Pick<NativeWebSearchSettings, 'apiHost'>>,
-  licenseKey?: string
+  settings: Pick<NativeWebSearchSettings, 'provider' | 'apiKey'> & Partial<Pick<NativeWebSearchSettings, 'apiHost'>>
 ): boolean {
   if (
     settings.provider === 'deepseek' ||
@@ -141,9 +127,8 @@ export function hasNativeWebSearchConfiguration(
   ) {
     return Boolean(settings.apiKey.trim())
   }
-  if (settings.provider === 'build-in') return Boolean(licenseKey?.trim())
   if (settings.provider === 'searxng') return Boolean(settings.apiHost?.trim())
-  return true // bing needs no credentials
+  return true // bing and duckduckgo need no credentials
 }
 
 export async function searchNativeWeb(
@@ -153,7 +138,7 @@ export async function searchNativeWeb(
   const provider = options.provider ?? 'tavily'
   if (provider === 'deepseek') return searchNativeDeepSeek(query, options)
   if (provider === 'bing') return searchNativeBing(query, options)
-  if (provider === 'build-in') return searchNativeChatbox(query, options)
+  if (provider === 'duckduckgo') return searchNativeDuckDuckGo(query, options)
   if (provider === 'bocha') return searchNativeBocha(query, options)
   if (provider === 'querit') return searchNativeQuerit(query, options)
   if (provider === 'searxng') return searchNativeSearxng(query, options)
@@ -372,48 +357,59 @@ async function searchNativeTavily(
 }
 
 /**
- * Chatbox build-in search — single implementation behind the renderer's `build-in`
- * provider (which injects an afetch `fetchFn` for retry + Chatbox error parsing, plus the
- * Chatbox platform `headers`) and the native shell. `POST /api/tool/web-search`, license
- * key as Authorization. Replaces the old `webBrowsing` remote fork.
+ * DuckDuckGo HTML SERP search — the renderer's DuckDuckGoSearch port for the native
+ * shell (React Native has no DOMParser, so results are extracted with tolerant regexes).
  */
-async function searchNativeChatbox(
+async function searchNativeDuckDuckGo(
   query: string,
   options: NativeWebSearchOptions
 ): Promise<NativeWebSearchResultItem[]> {
   const fetchFn = options.fetchFn ?? fetch
-  const origin = (options.chatboxApiOrigin?.trim() || CHATBOX_DEFAULT_ORIGIN).replace(/\/+$/, '')
-
-  const response = await fetchFn(`${origin}/api/tool/web-search`, {
+  const maxResults = options.maxResults ?? DEFAULT_MAX_RESULTS
+  const response = await fetchFn('https://html.duckduckgo.com/html/', {
     method: 'POST',
     headers: {
-      Authorization: options.licenseKey ?? '',
-      'Content-Type': 'application/json',
-      ...options.headers,
+      'User-Agent':
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+      'Content-Type': 'application/x-www-form-urlencoded',
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
     },
-    body: JSON.stringify({ query }),
+    body: new URLSearchParams({ q: query, df: 'y' }).toString(),
     signal: options.signal as NativeFetchInit['signal'],
   } as NativeFetchInit)
-  const payload = (await response.json().catch(() => null)) as {
-    error?: unknown
-    data?: { links?: Array<{ title?: string; url?: string; content?: string }> }
-  } | null
   if (!response.ok) {
-    // afetch (renderer) throws its parsed Chatbox error before we get here; this path
-    // gives the native plain-fetch caller a meaningful message instead of a bare status.
-    const message =
-      payload && typeof payload.error === 'string' ? payload.error : `Web search failed with status ${response.status}`
-    throw new Error(message)
+    throw new Error(`Web search failed with status ${response.status}`)
   }
-  // No client-side cap or link filtering: matches the old `webBrowsing` remote call, which
-  // returned every link the Chatbox backend sent (already a bounded ~10 Serper organic
-  // results + PeopleAlsoAsk set), so trimming here would only drop the tail.
-  const links = payload?.data?.links ?? []
-  return links.map((link) => ({
-    title: link.title ?? '',
-    link: link.url ?? '',
-    snippet: link.content ?? '',
-  }))
+  const html = await response.text()
+  return extractDuckDuckGoResults(html).slice(0, maxResults)
+}
+
+export function extractDuckDuckGoResults(html: string): NativeWebSearchResultItem[] {
+  const items: NativeWebSearchResultItem[] = []
+  for (const block of html.split(/results_links/i).slice(1)) {
+    const anchor = /<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(block)
+    if (!anchor) continue
+    const link = decodeDuckDuckGoLink(anchor[1])
+    const title = decodeHtmlEntities(stripTags(anchor[2])).trim()
+    if (!link || !title) continue
+    const snippetMatch = /class="result__snippet"[^>]*>([\s\S]*?)<\/a>/.exec(block)
+    const snippet = snippetMatch ? decodeHtmlEntities(stripTags(snippetMatch[1])).trim() : ''
+    items.push({ title, link, snippet })
+  }
+  return items
+}
+
+/** DuckDuckGo SERP links are `//duckduckgo.com/l/?uddg=<target>` redirects; unwrap them. */
+export function decodeDuckDuckGoLink(href: string): string {
+  if (!href) return href
+  if (href.startsWith('//')) href = `https:${href}`
+  if (!href.includes('uddg=')) return href
+  try {
+    const url = new URL(href)
+    const uddg = url.searchParams.get('uddg')
+    if (uddg) return decodeURIComponent(uddg)
+  } catch {}
+  return href
 }
 
 /**

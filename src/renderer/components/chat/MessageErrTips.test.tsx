@@ -556,7 +556,7 @@ test('shows custom provider name, network advice and login guidance after a netw
   const guidance = screen.getByRole('alert').textContent || ''
   expect(guidance).toContain('connection with api.example.test')
   expect(guidance).toContain('your configured My API')
-  expect(guidance).toContain('Sign in to Chatbox AI')
+  expect(guidance).toContain('Sign in to LVS.ChatBox AI')
 })
 
 test('shows available Chatbox AI points after a custom provider network failure', async () => {
@@ -612,7 +612,7 @@ test.each(['token_expire_time', 'plan expires_at'] as const)(
       },
     })
     renderCustomError()
-    await screen.findByText(/2.00K Chatbox expansion pack points/)
+    await screen.findByText(/2.00K LVS.ChatBox expansion pack points/)
     expect(screen.queryByText(/50.00K plan points/)).toBeNull()
   }
 )
