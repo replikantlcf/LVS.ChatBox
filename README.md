@@ -1,40 +1,31 @@
-<p align="right">
-  <a href="README.md">English</a> |
-  <a href="./doc/README-CN.md">简体中文</a>
-</p>
-
 <h1 align="center">
 <img src='./doc/statics/icon.png' width='30'>
 <span>
-    Chatbox
-    <span style="font-size:8px; font-weight: normal;">(Community Edition)</span>
+    LVS.ChatBox
+    <span style="font-size:8px; font-weight: normal;">(Private Edition)</span>
 </span>
 </h1>
 <p align="center">
-    <em>Your Ultimate AI Copilot on the Desktop. <br />Chatbox is a desktop client for ChatGPT, Claude and other LLMs, available on Windows, Mac, Linux</em>
+    <em>Приватный AI-ассистент на рабочем столе.<br />
+    LVS.ChatBox — форк Chatbox Desktop: локальные модели, память агента, приватные дефолты, без облачной коммерции.</em>
 </p>
 
 <p align="center">
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
+<a href="https://github.com/replikantlcf/LVS.ChatBox/releases" target="_blank">
 <img alt="macOS" src="https://img.shields.io/badge/-macOS-black?style=flat-square&logo=apple&logoColor=white" />
 </a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
+<a href="https://github.com/replikantlcf/LVS.ChatBox/releases" target="_blank">
 <img alt="Windows" src="https://img.shields.io/badge/-Windows-blue?style=flat-square&logo=windows&logoColor=white" />
 </a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
+<a href="https://github.com/replikantlcf/LVS.ChatBox/releases" target="_blank">
 <img alt="Linux" src="https://img.shields.io/badge/-Linux-yellow?style=flat-square&logo=linux&logoColor=white" />
 </a>
-<a href="https://github.com/chatboxai/chatbox/releases" target="_blank">
-<img alt="Downloads" src="https://img.shields.io/github/downloads/chatboxai/chatbox/total.svg?style=flat" />
+<a href="https://github.com/replikantlcf/LVS.ChatBox/releases" target="_blank">
+<img alt="Downloads" src="https://img.shields.io/github/downloads/replikantlcf/LVS.ChatBox/total.svg?style=flat" />
 </a>
 <a href="#features">
 <img alt="Privacy" src="https://img.shields.io/badge/-Local%20First-green?style=flat-square&logo=shield&logoColor=white" />
 </a>
-</p>
-
-<p align="center">
-<a href="https://www.producthunt.com/posts/chatbox?utm_source=badge-featured&utm_medium=badge&utm_souce=badge-chatbox" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=429547&theme=light" alt="Chatbox - Better&#0032;UI&#0032;&#0038;&#0032;Desktop&#0032;App&#0032;for&#0032;ChatGPT&#0044;&#0032;Claude&#0032;and&#0032;other&#0032;LLMs&#0046; | Product Hunt" style="width: 150px; height: 30px;" width="100" height="40" /></a>
-<a href="https://trendshift.io/repositories/14871" target="_blank"><img src="https://trendshift.io/api/badge/repositories/14871" alt="chatboxai%2Fchatbox | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 </p>
 
 <p align="center">
@@ -48,11 +39,29 @@
 
 ---
 
+## LVS.ChatBox
+
+Приватный форк [Chatbox Desktop](https://github.com/chatboxai/chatbox) (GPLv3) для командной работы с LLM.
+
+**Что отличает LVS.ChatBox от оригинала:**
+
+- **Без облачной коммерции** — провайдер «Chatbox AI» убран из настроек и дефолтов; приложение работает только с вашими ключами (OpenAI, Anthropic, локальные и т.д.)
+- **Приватные дефолты** — отчёт об ошибках и автоматические обновления выключены по умолчанию
+- **Локальный-first** — оффлайн-кэш каталога моделей, LOCAL-бейдж в пикере, экспорт/импорт памяти (JSON, Markdown), аудит источников памяти, per-model endpoint override, метрика скорости стриминга
+- **Память агента** — управление проектной памятью, импорт из локальных агентов, экспорт сессий в JSON
+- **Без встроенного браузера и vendor-фич** — удалены built-in browser и vibedrop-publish
+- **Поиск** — по умолчанию Bing Search, добавлен DuckDuckGo; коммерческий build-in поиск удалён
+- **Персона** — собственный Soul агента и системная инструкция по умолчанию
+
+Сборки: Windows (x64/arm64), Linux (x64/arm64, AppImage/deb), macOS — в [Releases](https://github.com/replikantlcf/LVS.ChatBox/releases).
+
+---
+
+## Upstream: Chatbox Desktop
+
 This is the repository for the Chatbox Community Edition, open-sourced under the GPLv3 license.
 
-[Chatbox is going open-source Again!](https://github.com/chatboxai/chatbox/issues/2266)
-
-We regularly sync code from the pro repo to this repo, and vice versa.
+We regularly sync code from upstream [chatboxai/chatbox](https://github.com/chatboxai/chatbox) into this fork.
 
 ## Download
 
