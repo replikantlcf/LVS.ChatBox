@@ -15,14 +15,14 @@ export async function exportSessionJson(sessionId: string): Promise<string | nul
 
 export async function exportSessionChat(
   sessionId: string,
-  content: ExportChatScope,
+  content: ExportChatScope | { threadId: string },
   format: ExportChatFormat,
   includeAllBranches = false
 ) {
   const read = await source(sessionId)
   if (!read) return
-  const includeArchived = content === 'all_threads'
-  const threads = read.formattedThreads(includeArchived, includeAllBranches && format !== 'HTML')
+  const selection = typeof content === 'string' ? content === 'all_threads' : content
+  const threads = read.formattedThreads(selection, includeAllBranches && format !== 'HTML')
   const exported =
     format === 'Markdown'
       ? await formatChatAsMarkdown(read.header.name, threads)
@@ -31,7 +31,7 @@ export async function exportSessionChat(
         : format === 'JSON'
           ? await formatSessionAsJson(read)
           : includeAllBranches
-            ? await formatChatAsInteractiveHtml(read, includeArchived)
+            ? await formatChatAsInteractiveHtml(read, selection)
             : await formatChatAsHtml(read.header.name, threads)
   await read.assertCurrent()
   const extension = format === 'Markdown' ? 'md' : format.toLowerCase()

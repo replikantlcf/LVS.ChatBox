@@ -18,6 +18,10 @@ import { generateCommandExplanation } from '@/packages/model-calls/command-expla
 import { buildAgentMemoryTools, buildPausedAgentMemoryTools } from '@/packages/model-calls/toolsets/agent-memory'
 import { buildChatboxCliToolSet } from '@/packages/model-calls/toolsets/chatbox-cli'
 import { buildCodeExecutionTools } from '@/packages/model-calls/toolsets/code-execution'
+import {
+  buildConversationHistorySearchTool,
+  conversationHistorySearchInstructions,
+} from '@/packages/model-calls/toolsets/conversation-history-search'
 import { buildFileTools, fileToolSetDescription } from '@/packages/model-calls/toolsets/file'
 import { buildFilesystemTools } from '@/packages/model-calls/toolsets/filesystem'
 import { getToolSet as getKBToolSet } from '@/packages/model-calls/toolsets/knowledge-base'
@@ -90,10 +94,13 @@ export interface BuildToolsOptions {
   onAgentModeActivated?: () => void
   /**
    * Settings snapshot from the generation request. Keeps tool registration and
-   * prompt assembly on the same view of memoryEnabled/language within one
+   * prompt assembly on the same view of these preferences within one
    * request; falls back to the live store for callers without one.
    */
-  globalSettings?: Pick<Settings, 'memoryEnabled' | 'language' | 'memoryEntryMaxChars' | 'memoryPromptMaxChars'>
+  globalSettings?: Pick<
+    Settings,
+    'conversationHistorySearchEnabled' | 'language' | 'memoryEnabled' | 'memoryEntryMaxChars' | 'memoryPromptMaxChars'
+  >
   /**
    * Frozen workspace-instructions text from the session's SessionPromptContextSnapshot.
    * When set (agent mode), it is used verbatim instead of re-reading AGENTS.md
@@ -604,6 +611,16 @@ In long conversations, earlier tool results may be compressed or summarized. Put
         })
     instructions += memoryToolSet.description
     tools = { ...tools, ...memoryToolSet.tools }
+  }
+
+  if (
+    options.sessionId &&
+    globalSettingsForTools.conversationHistorySearchEnabled === true &&
+    model.isSupportToolUse()
+  ) {
+    const currentUserMessageId = fileMessages.findLast((message) => message.role === 'user')?.id
+    tools.search_conversation_history = buildConversationHistorySearchTool(options.sessionId, currentUserMessageId)
+    instructions += conversationHistorySearchInstructions
   }
 
   if (Object.keys(tools).length > 0) {

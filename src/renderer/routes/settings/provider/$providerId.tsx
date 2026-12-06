@@ -487,12 +487,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
   const isSystemManagedModelList = false
   const showApiKey =
     !isOAuthOnlyProvider &&
-    ![
-      ModelProviderEnum.Ollama,
-      ModelProviderEnum.LMStudio,
-      ModelProviderEnum.Bedrock,
-      '',
-    ].includes(baseInfo.id)
+    ![ModelProviderEnum.Ollama, ModelProviderEnum.LMStudio, ModelProviderEnum.Bedrock, ''].includes(baseInfo.id)
   const showNetworkCompatibility = showsNetworkCompatibility(baseInfo, platform.type)
   const customApiHost = normalizeAPIHost(providerSettings, baseInfo.type)
   const azureEndpoint = normalizeAzureEndpoint(providerSettings?.endpoint || baseInfo.defaultSettings?.endpoint || '')
@@ -575,7 +570,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {baseInfo.isCustom && (
             <>
               <SettingRow
-                id="provider-name"
+                settingId="provider-name"
                 label={t('Name')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -595,7 +590,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
                 )}
               />
               <SettingRow
-                id="provider-api-mode"
+                settingId="provider-api-mode"
                 label={t('API Mode')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -649,7 +644,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {/* OAuth Login (Desktop only) */}
           {isDesktop && supportsOAuth && (
             <SettingRow
-              id="provider-authentication"
+              settingId="provider-authentication"
               label={t('Authentication')}
               description={
                 usesResponsesTransportForOAuth
@@ -717,7 +712,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {/* API Key */}
           {showApiKey && (
             <SettingRow
-              id="provider-api-key"
+              settingId="provider-api-key"
               label={t('API Key')}
               description={isOAuthActive ? t('Using OAuth') : undefined}
               disabled={isOAuthActive}
@@ -763,7 +758,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {/* API Host */}
           {BUILTIN_API_HOST_PROVIDERS.has(baseInfo.id) && (
             <SettingRow
-              id="provider-api-host"
+              settingId="provider-api-host"
               label={t('API Host')}
               disabled={isOAuthActive}
               controlLayout="block"
@@ -793,7 +788,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {baseInfo.isCustom && (
             <>
               <SettingRow
-                id="provider-api-host"
+                settingId="provider-api-host"
                 label={t('API Host')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -822,7 +817,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
                 )}
               />
               <SettingRow
-                id="provider-api-path"
+                settingId="provider-api-path"
                 label={t('API Path')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -847,7 +842,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {baseInfo.id === ModelProviderEnum.Azure && (
             <>
               <SettingRow
-                id="provider-azure-endpoint"
+                settingId="provider-azure-endpoint"
                 label={t('Azure Endpoint')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -871,7 +866,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
                 )}
               />
               <SettingRow
-                id="provider-azure-api-version"
+                settingId="provider-azure-api-version"
                 label={t('Azure API Version')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -896,7 +891,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {baseInfo.id === ModelProviderEnum.Bedrock && (
             <>
               <SettingRow
-                id="provider-aws-access-key"
+                settingId="provider-aws-access-key"
                 label={t('AWS Access Key ID')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -914,7 +909,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
                 )}
               />
               <SettingRow
-                id="provider-aws-secret-key"
+                settingId="provider-aws-secret-key"
                 label={t('AWS Secret Access Key')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -932,7 +927,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
                 )}
               />
               <SettingRow
-                id="provider-aws-region"
+                settingId="provider-aws-region"
                 label={t('AWS Region')}
                 controlLayout="block"
                 control={(fieldId) => (
@@ -984,7 +979,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {/* Network compatibility */}
           {showNetworkCompatibility && (
             <SettingSwitchRow
-              id="provider-network-compatibility"
+              settingId="provider-network-compatibility"
               label={t('Improve Network Compatibility')}
               description={t('Only enable this when necessary, as it may reduce connection speed.')}
               checked={providerSettings?.useProxy || false}
