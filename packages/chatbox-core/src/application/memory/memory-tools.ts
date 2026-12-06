@@ -1,9 +1,25 @@
 import { MEMORY_ENTRY_MAX_CHARS, type MemoryScope } from '@shared/types/agent-persona'
 import { validatedToolSchema } from '@shared/validated-tool-schema'
 import type { ToolSet } from 'ai'
-import { MemoryContextUnavailableError, type AddMemoryResult, type MemoryService } from './MemoryService'
+import { type AddMemoryResult, MemoryContextUnavailableError, type MemoryService } from './MemoryService'
 
 const GLOBAL_SCOPE: MemoryScope = { type: 'global' }
+
+/**
+ * Stores this session may write to. A project session can target its own
+ * project store or the global one; every other scope has exactly one store.
+ */
+function destinationsFor(scope: MemoryScope): string[] {
+  return scope.type === 'project' ? ['project', 'global'] : [scope.type]
+}
+
+function destinationFor(scope: MemoryScope, requested: string | undefined): MemoryScope | undefined {
+  if (requested === undefined) return scope
+  if (requested === 'global') return GLOBAL_SCOPE
+  if (requested === 'project') return scope.type === 'project' ? scope : undefined
+  if (requested === 'copilot') return scope.type === 'copilot' ? scope : undefined
+  return undefined
+}
 
 function formatMemoryOutput(output: unknown): string {
   const record = typeof output === 'object' && output !== null ? (output as Record<string, unknown>) : {}
@@ -18,14 +34,19 @@ function buildSaveMemoryTool(
   scope: MemoryScope,
   languageName: string | undefined,
   entryMaxChars: number,
-  sourceSessionId: string | undefined,
+  sourceSessionId: string | undefined
 ): ToolSet[string] {
+  const destinations = destinationsFor(scope)
+  const scopeChoiceAvailable = destinations.length > 1
   const languageLine = languageName
     ? `\nWrite it in the user's preferred language (${languageName}), regardless of the conversation language, so it stays readable in Settings.`
     : ''
+  const scopeLine = scopeChoiceAvailable
+    ? '\nPick the destination with the scope parameter: project-specific conventions (architecture, tooling, codebase rules) go to project; facts about the user themselves (preferences, language, environment, corrections to your approach) go to global so they apply in every session.'
+    : ''
   return {
     description: `Save a durable fact to your persistent memory for future sessions.
-Save only facts that will still matter across sessions: stable user preferences, environment details, corrections to your approach, project-level conventions. Do not save one-off task state, secrets, or anything the user asked to keep out of memory. Keep each entry a single compact fact under ${entryMaxChars} characters.${languageLine}`,
+Save only facts that will still matter across sessions: stable user preferences, environment details, corrections to your approach, project-level conventions. Do not save one-off task state, secrets, or anything the user asked to keep out of memory. Keep each entry a single compact fact under ${entryMaxChars} characters.${scopeLine}${languageLine}`,
     inputSchema: validatedToolSchema({
       type: 'object',
       properties: {
@@ -33,15 +54,32 @@ Save only facts that will still matter across sessions: stable user preferences,
           type: 'string',
           description: 'The fact to remember, as one compact self-contained sentence or two',
         },
+        ...(scopeChoiceAvailable
+          ? {
+              scope: {
+                type: 'string',
+                enum: destinations,
+                description:
+                  "Destination memory store. 'project' (default) keeps the fact in the current project's memory only; 'global' stores it in the cross-project memory that loads in every session.",
+              },
+            }
+          : {}),
       },
       required: ['content'],
       additionalProperties: false,
     }),
     execute: async (input) => {
-      const { content } = input as { content: string }
-      const result = await memory.addMemoryForScope(scope, content, sourceSessionId)
+      const { content, scope: requestedScope } = input as { content: string; scope?: string }
+      const targetScope = destinationFor(scope, requestedScope)
+      if (!targetScope)
+        return {
+          error: `Scope "${requestedScope}" is not available in this session. Available scopes: ${destinations.join(', ')}.`,
+        }
+      const result = await memory.addMemoryForScope(targetScope, content, sourceSessionId)
       if (!result.ok) return { error: result.error }
-      return { message: `Memory saved with id ${result.entry.id}. It will be loaded in future agent sessions.` }
+      return {
+        message: `Memory saved with id ${result.entry.id} to ${targetScope.type} memory. It will be loaded in future agent sessions.`,
+      }
     },
     toModelOutput: ({ output }: { output: unknown }): { type: 'text'; value: string } => ({
       type: 'text',
@@ -68,7 +106,10 @@ function buildDeleteMemoryTool(memory: MemoryToolsPort, scope: MemoryScope): Too
     execute: async (input) => {
       const { id } = input as { id: string }
       try {
-        const deleted = await memory.deleteMemoryForScope(scope, id)
+        // A project session's Memories section merges project and global entries,
+        // so an id that is not in the project store may still be a global one.
+        let deleted = await memory.deleteMemoryForScope(scope, id)
+        if (!deleted && scope.type === 'project') deleted = await memory.deleteMemoryForScope(GLOBAL_SCOPE, id)
         return deleted
           ? { message: `Memory ${id} deleted.`, content: deleted.content }
           : { error: `No memory found with id ${id}.` }
@@ -105,7 +146,7 @@ export function createMemoryTools(options: MemoryToolsOptions): { tools: ToolSet
     scope.type === 'copilot'
       ? '\n- Your memory belongs to the assistant persona of this conversation: entries load only in future sessions that use the same assistant.'
       : scope.type === 'project'
-        ? '\n- Your memory is scoped to the current project (working directory): entries load only in future sessions that use the same project, and global memory is still available alongside them.'
+        ? '\n- You have two memory stores: the current project\'s memory (default destination) and global memory, which loads in every session. Use save_memory\'s scope parameter to choose per fact: "project" for this project\'s conventions, "global" for facts about the user that apply everywhere. delete_memory reaches both stores.'
         : ''
   return {
     tools: {
@@ -114,7 +155,7 @@ export function createMemoryTools(options: MemoryToolsOptions): { tools: ToolSet
         scope,
         options.languageName,
         options.entryMaxChars ?? MEMORY_ENTRY_MAX_CHARS,
-        options.sourceSessionId,
+        options.sourceSessionId
       ),
       delete_memory: buildDeleteMemoryTool(options.memory, scope),
     },

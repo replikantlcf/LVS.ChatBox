@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { InMemoryKeyValueStorage } from '../../testing/InMemoryKeyValueStorage'
-import { MessageSchema } from '../../types/session'
 import type { Message } from '../../types/session'
+import { MessageSchema } from '../../types/session'
 import { MemoryService } from './MemoryService'
 import { createMemoryToolContext, createPausedMemoryTools } from './paused-memory-tools'
 
@@ -105,5 +105,26 @@ describe('createMemoryToolContext', () => {
     expect(result).toHaveProperty('message')
     expect((await memory.listProjectMemories('/repo/a')).map((m) => m.content)).toEqual(['project fact'])
     expect(await memory.listMemories()).toEqual([])
+  })
+
+  it("keeps a project call's global destination across a resumed generation", async () => {
+    const memory = new MemoryService({ storage: new InMemoryKeyValueStorage() })
+    const targetMessage = {
+      id: 'msg',
+      role: 'assistant',
+      contentParts: [
+        {
+          type: 'tool-call',
+          toolName: 'save_memory',
+          toolCallId: 'call',
+          state: 'call',
+          memoryToolContext: createMemoryToolContext({ type: 'project', projectKey: '/repo/a' }, true),
+        },
+      ],
+    }
+    const { tools } = createPausedMemoryTools({ memory, targetMessage: targetMessage as unknown as Message })
+    await tools.save_memory.execute?.({ content: 'user-level fact', scope: 'global' }, execution('call'))
+    expect(await memory.listMemories()).toHaveLength(1)
+    expect(await memory.listProjectMemories('/repo/a')).toEqual([])
   })
 })
