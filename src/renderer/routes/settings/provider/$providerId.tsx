@@ -633,7 +633,7 @@ function ProviderSettings({ providerId }: { providerId: string }) {
           {/* Connection test for custom (local) providers */}
           {baseInfo.isCustom && customApiHost.apiHost && (
             <SettingRow
-              id={connectionTestId}
+              settingId={connectionTestId}
               label={t('Connection test')}
               description={customApiHost.apiHost}
               controlLayout="block"

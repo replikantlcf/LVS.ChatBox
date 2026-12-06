@@ -89,7 +89,7 @@ export function RouteComponent() {
         )}
       >
         <SettingRow
-          id={memoryEntryMaxCharsId}
+          settingId={memoryEntryMaxCharsId}
           label={t('Max characters per fact')}
           control={
             <NumberInput
@@ -104,7 +104,7 @@ export function RouteComponent() {
           }
         />
         <SettingRow
-          id={memoryPromptMaxCharsId}
+          settingId={memoryPromptMaxCharsId}
           label={t('Max characters injected into the prompt')}
           control={
             <NumberInput
@@ -120,7 +120,7 @@ export function RouteComponent() {
           }
         />
         <SettingRow
-          id={memoryPromptMaxEntriesId}
+          settingId={memoryPromptMaxEntriesId}
           label={t('Max facts injected into the prompt')}
           control={
             <NumberInput
@@ -145,14 +145,14 @@ export function RouteComponent() {
         )}
       >
         <SettingSwitchRow
-          id={localOnlyModeId}
+          settingId={localOnlyModeId}
           label={t('Local-only mode')}
           description={t('Allow only local and allow-listed hosts.')}
           checked={localOnlyMode}
           onChange={(checked) => setSettings({ localOnlyMode: checked })}
         />
         <SettingRow
-          id={localOnlyHostsId}
+          settingId={localOnlyHostsId}
           label={t('Allowed hosts')}
           control={
             <Input

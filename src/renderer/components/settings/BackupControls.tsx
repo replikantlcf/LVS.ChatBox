@@ -253,7 +253,7 @@ export function BackupControls() {
       <SettingsSection title={t('Backup')}>
         {/* biome-ignore lint/nursery/useUniqueElementIds: Setting ids are stable settings-search anchors. */}
         <SettingRow
-          id="full-backup"
+          settingId="full-backup"
           label={t('Full backup')}
           description={t('One-click backup of all conversations, settings, memory and copilots.')}
           control={
