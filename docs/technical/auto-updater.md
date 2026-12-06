@@ -1,5 +1,7 @@
 # 自动更新系统
 
+> **LVS.ChatBox fork**: `autoUpdate` выключен по умолчанию, feed-URLs нейтрализованы (`tryUpdate()` — early return). Документ описывает upstream-механику.
+
 > Last updated: 2026-04
 
 桌面端使用 **electron-updater** 实现自动更新。本文档描述更新机制、状态管理和测试方法。

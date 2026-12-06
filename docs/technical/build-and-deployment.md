@@ -1,5 +1,7 @@
 # 构建与部署
 
+> **LVS.ChatBox fork**: S3/Cloudflare R2 publish удалён из `electron-builder.yml`; дистрибуция — через GitHub Releases (artifacts из `release/build`). Остальной текст описывает upstream-процесс.
+
 > Last updated: 2026-04
 
 本文档描述 Chatbox Pro 的构建系统、依赖管理策略及各平台部署流程，聚焦关键决策的**原因**和踩过的坑。项目结构与命令清单见 `AGENTS.md`。

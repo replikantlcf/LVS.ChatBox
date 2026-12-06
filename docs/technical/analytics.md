@@ -1,5 +1,7 @@
 # 产品分析上报
 
+> **LVS.ChatBox fork**: аналитика (GA4/Plausible/Sentry/protect) в этом форке удалена — документ описывает upstream-поведение, здесь не актуален.
+
 > Last updated: 2026-07
 
 Chatbox 同时使用 Google Analytics（GA）和 Plausible。两者的用户识别方式不同，因此不能直接比较默认的

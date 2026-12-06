@@ -136,6 +136,8 @@ await evaluate(`
 
 ### License 激活
 
+> **LVS.ChatBox fork**: коммерция/licensing удалена — данный раздел не актуален для этого форка.
+
 仅设置 `licenseKey` 不够，`isPremium` 检查需要 `licenseInstances[licenseKey]` 有值：
 
 ```bash

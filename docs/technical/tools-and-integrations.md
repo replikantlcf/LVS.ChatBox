@@ -53,6 +53,8 @@ MCP 支持两种传输方式，分别解决不同部署场景：
 
 ### 内置 MCP 服务器
 
+> **LVS.ChatBox fork**: встроенные MCP-серверы удалены (`packages/chatbox-core/src/mcp/builtin.ts`, `src/renderer/packages/mcp/builtin.ts`) — остаются только кастомные MCP. Ниже — upstream-описание.
+
 Chatbox Pro 预置了一组云端 MCP 服务器（`src/renderer/packages/mcp/builtin.ts`），通过 HTTP 传输连接到 `mcp.chatboxai.app`：
 
 - **Fetch**：网页内容抓取与 HTML 转 Markdown
