@@ -7,10 +7,10 @@ const messages: Message[] = [
 ]
 
 describe('summarizeConversation', () => {
-  it.each([undefined, '', '   \n'])('uses the built-in language-aware prompt for %j', (prompt) => {
+  it.each([undefined, '', '   \n'])('uses the built-in default prompt for %j', (prompt) => {
     const result = summarizeConversation(messages, '简体中文', prompt)
     expect(result.at(-1)?.contentParts).toEqual([{ type: 'text', text: getDefaultCompactionPrompt('简体中文') }])
-    expect(getDefaultCompactionPrompt('简体中文')).toContain('Write in 简体中文')
+    expect(getDefaultCompactionPrompt('简体中文')).toContain('Write in English')
   })
 
   it('replaces the instruction while preserving conversation messages', () => {
