@@ -43,7 +43,7 @@
 - [x] `autoUpdate: false` (Автоматические обновления — выкл)
 
 ### 6. Soul по умолчанию
-- [x] `agentPersonaStore.ts` `buildSoulTemplate()` → текст из `/home/user/new_soul.txt`
+- [x] `agentPersonaStore.ts` `buildSoulTemplate()` → текст из локального файла `new_soul.txt` (вне репозитория)
 
 ### 7. Системная инструкция
 - [x] `DEFAULT_SYSTEM_PROMPT = 'You are AI-assistant'` (settings-defaults.ts)
