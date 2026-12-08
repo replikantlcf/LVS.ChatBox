@@ -42,8 +42,18 @@ export class SessionRowMigration {
     private readonly now: () => number = Date.now
   ) {}
 
-  ensureRows(sessionId: string, upgradeSettings?: SessionHeader['settings']): Promise<SessionRowCommit | null> {
+  async ensureRows(sessionId: string, upgradeSettings?: SessionHeader['settings']): Promise<SessionRowCommit | null> {
+    const published = await this.rows.readCommit(sessionId)
+    if (published) return this.requirePublishedFormat(sessionId, published)
     return this.writes.run(sessionId, () => this.migrate(sessionId, upgradeSettings))
+  }
+
+  private requirePublishedFormat(sessionId: string, committed: SessionRowCommit): SessionRowCommit {
+    if (committed.record.rowAuthority !== 1)
+      throw new SessionMigrationError(sessionId, 'source', new Error('Unsupported row publication version'))
+    if (committed.record.rowFormatVersion !== 3)
+      throw new SessionMigrationError(sessionId, 'source', new Error('Unsupported row format version'))
+    return committed
   }
 
   private async migrate(
@@ -51,13 +61,7 @@ export class SessionRowMigration {
     upgradeSettings?: SessionHeader['settings']
   ): Promise<SessionRowCommit | null> {
     const committed = await this.rows.readCommit(sessionId)
-    if (committed) {
-      if (committed.record.rowAuthority !== 1)
-        throw new SessionMigrationError(sessionId, 'source', new Error('Unsupported row publication version'))
-      if (committed.record.rowFormatVersion !== 3)
-        throw new SessionMigrationError(sessionId, 'source', new Error('Unsupported row format version'))
-      return committed
-    }
+    if (committed) return this.requirePublishedFormat(sessionId, committed)
 
     const expectedRevision = await this.rows.getRevision(sessionId)
     const source = await this.records.getRecord(sessionId)

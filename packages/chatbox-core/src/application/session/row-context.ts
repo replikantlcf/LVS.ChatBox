@@ -208,12 +208,15 @@ export async function readRowContextSource(
   }
   const ids = [...new Set([...candidates.map((entry) => entry.id), ...(plan.target ? [plan.target.messageId] : [])])]
   const messages = new Map<string, Message>()
-  for (let index = 0; index < ids.length; index += SESSION_TOKEN_PAGE_MESSAGES) {
-    const selection = await rows.readMessages({
-      sessionId: request.sessionId,
-      messageIds: ids.slice(index, index + SESSION_TOKEN_PAGE_MESSAGES),
-      expectedRevision: plan.revision,
-    })
+  const batches = Array.from({ length: Math.ceil(ids.length / SESSION_TOKEN_PAGE_MESSAGES) }, (_, batch) =>
+    ids.slice(batch * SESSION_TOKEN_PAGE_MESSAGES, (batch + 1) * SESSION_TOKEN_PAGE_MESSAGES)
+  )
+  const selections = await Promise.all(
+    batches.map((messageIds) =>
+      rows.readMessages({ sessionId: request.sessionId, messageIds, expectedRevision: plan.revision })
+    )
+  )
+  for (const selection of selections) {
     if (!selection) throw new SessionRowConflictError(request.sessionId, plan.revision, null)
     for (const row of selection.messages) messages.set(row.messageId, row.message)
   }
