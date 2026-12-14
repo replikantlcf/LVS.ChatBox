@@ -7,10 +7,10 @@ import {
 import { ofetch } from 'ofetch'
 import { z } from 'zod'
 import { getLogger } from '@/lib/utils'
-import { type ClaimedAgentModeReward, ClaimFreeAgentModeRewardResponseSchema } from '@/packages/agent-mode-reward'
 import platform from '@/platform'
 import { authInfoStore } from '@/stores/authInfoStore'
-import { CHATBOX_BUILD_CHANNEL, USE_BETA_CHATBOX, USE_LOCAL_CHATBOX } from '@/variables'
+import { CHATBOX_BUILD_CHANNEL } from '@/variables'
+import { LOCAL_API_ORIGIN } from '../../shared/request/chatbox-api-origin'
 import * as chatboxaiAPI from '../../shared/request/chatboxai_pool'
 import { isLocalOnlyEnabled } from '../../shared/request/local-only'
 import { createAfetch, createAuthenticatedAfetch, uploadFile } from '../../shared/request/request'
@@ -111,14 +111,11 @@ export function getAPIOrigin() {
   return chatboxaiAPI.getChatboxAPIOrigin()
 }
 
+// [privacy-patch] vendor web origin neutralized for the local-first build: every
+// buildChatboxUrl()/openLinkWithAuth() target now resolves to the inert local
+// origin instead of chatboxai.app, so no commerce/help link can reach the vendor.
 export function getChatboxOrigin() {
-  if (USE_LOCAL_CHATBOX) {
-    return 'http://localhost:3002'
-  } else if (USE_BETA_CHATBOX) {
-    return 'https://beta.chatboxai.app'
-  } else {
-    return 'https://chatboxai.app'
-  }
+  return LOCAL_API_ORIGIN
 }
 
 export function buildChatboxUrl(path: string) {
@@ -326,20 +323,14 @@ const ClientNotificationSchema = z.object({
   content_language: z.enum(['zh', 'en']),
 })
 
-const ClientNotificationResponseSchema = z.object({
-  data: ClientNotificationSchema.nullable(),
-})
-
 export type ClientNotification = z.infer<typeof ClientNotificationSchema>
 
-export async function getNextClientNotification(params: { locale: string; displayed_batch_ids: string[] }) {
-  const response = await ofetch<unknown>(`${getAPIOrigin()}/api/client_notifications/next`, {
-    method: 'POST',
-    retry: 0,
-    body: params,
-    headers: await getChatboxHeaders(),
-  })
-  return ClientNotificationResponseSchema.parse(response).data
+export async function getNextClientNotification(_params: {
+  locale: string
+  displayed_batch_ids: string[]
+}): Promise<ClientNotification | null> {
+  // [privacy-patch] client notification feed disabled for local use; no network call
+  return null
 }
 
 export async function getDialogConfig(params: { uuid: string; language: string; version: string }) {
@@ -1155,30 +1146,6 @@ export async function claimProTrial(licenseKey: string) {
     },
     { parseChatboxRemoteError: true }
   )
-}
-
-export async function claimFreeAgentModeReward(licenseKey: string): Promise<ClaimedAgentModeReward> {
-  const normalizedLicenseKey = licenseKey.trim()
-  if (!normalizedLicenseKey) {
-    throw new Error('A license key is required to claim the Agent Mode reward')
-  }
-
-  const afetch = await getAfetch()
-  const res = await afetch(
-    `${getAPIOrigin()}/api/license/claim-free-agent-mode-reward`,
-    {
-      method: 'POST',
-      headers: {
-        ...(await getChatboxHeaders()),
-        Authorization: `Bearer ${normalizedLicenseKey}`,
-      },
-    },
-    {
-      parseChatboxRemoteError: true,
-      retry: 0,
-    }
-  )
-  return ClaimFreeAgentModeRewardResponseSchema.parse(await res.json())
 }
 
 // ========== Image Generation API ==========

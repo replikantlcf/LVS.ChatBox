@@ -81,7 +81,7 @@ export const ChatboxAIErrorMessageStates: StoryObj = {
           </Text>
           <Divider />
           <Text size="sm">
-            <ChatboxAIErrorMessage errorCode={20001} model="GPT-4.1" trackingSource="storybook_upgrade" />
+            <ChatboxAIErrorMessage errorCode={20001} model="GPT-4.1" />
           </Text>
           <Divider />
           <Text size="sm">

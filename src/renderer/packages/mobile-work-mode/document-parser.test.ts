@@ -91,7 +91,7 @@ describe('mobile work document parsing', () => {
 
   it('requires a license before asking to upload', async () => {
     mocks.license.mockReturnValue('')
-    await expect(parse('report.doc')).rejects.toThrow('Sign in to Chatbox AI')
+    await expect(parse('report.doc')).rejects.toThrow('No Chatbox AI license found')
     expect(NiceModal.show).not.toHaveBeenCalled()
     expect(mocks.cloud).not.toHaveBeenCalled()
   })

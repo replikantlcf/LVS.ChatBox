@@ -12,15 +12,11 @@ export function getOpenAIImageGenerationOptions(
 }
 
 export function compatibleImageApiHeaders(apiHost: string): Record<string, string> | undefined {
+  // [privacy-patch] vendor identification headers (X-Title, aihubmix APP-Code)
+  // removed; Referer is a neutral constant instead of the vendor domain.
   if (apiHost.includes('openrouter.ai')) {
     return {
-      'HTTP-Referer': 'https://chatboxai.app',
-      'X-Title': 'Chatbox AI',
-    }
-  }
-  if (apiHost.includes('aihubmix.com')) {
-    return {
-      'APP-Code': 'VAFU9221',
+      'HTTP-Referer': 'Mozilla',
     }
   }
   return undefined

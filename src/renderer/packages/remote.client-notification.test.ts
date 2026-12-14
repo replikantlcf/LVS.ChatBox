@@ -21,39 +21,15 @@ import { getNextClientNotification } from './remote'
 describe('getNextClientNotification', () => {
   beforeEach(() => ofetchMock.mockReset())
 
-  it.each([undefined, 'https://assets.chatboxai.app/notifications/cover.png'])(
-    'preserves optional cover %s and sends locale and batch history',
-    async (cover_image_url) => {
-      const response = {
-        data: {
-          batch_id: '018f6f6e-7c8f-7b0e-a3f2-2f6e1bf6dc41',
-          title: '更新说明',
-          subtitle: '1.22 版本',
-          body_markdown: '本次更新内容',
-          content_language: 'zh',
-          cover_image_url,
-        },
-      }
-      ofetchMock.mockResolvedValue(response)
+  // [privacy-patch] the client notification feed is disabled in the local-first build.
+  it('is a no-op: resolves to null without making any network call', async () => {
+    await expect(
+      getNextClientNotification({
+        locale: 'zh-Hant',
+        displayed_batch_ids: ['018f6f6e-7c8f-7b0e-a3f2-2f6e1bf6dc40'],
+      })
+    ).resolves.toBeNull()
 
-      await expect(
-        getNextClientNotification({
-          locale: 'zh-Hant',
-          displayed_batch_ids: ['018f6f6e-7c8f-7b0e-a3f2-2f6e1bf6dc40'],
-        })
-      ).resolves.toEqual(response.data)
-
-      expect(ofetchMock).toHaveBeenCalledWith(
-        'http://localhost:8002/api/client_notifications/next',
-        expect.objectContaining({
-          body: {
-            locale: 'zh-Hant',
-            displayed_batch_ids: ['018f6f6e-7c8f-7b0e-a3f2-2f6e1bf6dc40'],
-          },
-          method: 'POST',
-          retry: 0,
-        })
-      )
-    }
-  )
+    expect(ofetchMock).not.toHaveBeenCalled()
+  })
 })

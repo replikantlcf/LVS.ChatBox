@@ -13,10 +13,10 @@ export interface OpenRouterImageModelInfo {
 }
 
 function getOpenRouterHeaders(apiKey: string): Record<string, string> {
+  // [privacy-patch] vendor identification header (X-Title) removed; Referer is neutral
   return {
     Authorization: `Bearer ${apiKey}`,
-    'HTTP-Referer': 'https://chatboxai.app',
-    'X-Title': 'Chatbox AI',
+    'HTTP-Referer': 'Mozilla',
   }
 }
 

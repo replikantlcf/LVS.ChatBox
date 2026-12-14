@@ -85,7 +85,7 @@ export const capacitorDocumentParser: WorkDocumentParser = {
 
     const licenseKey = settingActions.getLicenseKey()
     if (!licenseKey)
-      throw new Error(String(i18n.t('Sign in to Chatbox AI or activate a license to use cloud document parsing.')))
+      throw new Error(String(i18n.t('No Chatbox AI license found. Activate a license to use cloud document parsing.')))
     const allowed = await confirmWorkAction(
       {
         title: i18n.t('Cloud document parsing'),

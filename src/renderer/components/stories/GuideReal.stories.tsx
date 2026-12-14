@@ -6,14 +6,12 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
 import {
-  FreeTrialLink,
   LoginButton,
   NewChatButton,
   NewChatTip,
   ProviderSettingsButton,
   ViewLicenseButton,
 } from '@/routes/guide/-components/ActionButton'
-import { ClaimWaitingCard } from '@/routes/guide/-components/ClaimWaitingCard'
 import { GuideMessage } from '@/routes/guide/-components/GuideMessage'
 import { SuggestedQuestions } from '@/routes/guide/-components/SuggestedQuestions'
 import { UserTypeCards } from '@/routes/guide/-components/UserTypeCards'
@@ -83,9 +81,6 @@ export const GuideActionButtonsStates: StoryObj = {
         <ActionSurface label="License">
           <ViewLicenseButton />
         </ActionSurface>
-        <ActionSurface label="Free trial">
-          <FreeTrialLink onAfterClick={() => undefined} />
-        </ActionSurface>
         <Paper withBorder radius="md" p="md">
           <Text size="xs" c="dimmed" mb="xs">
             New chat tip
@@ -111,24 +106,6 @@ export const SuggestedQuestionsStates: StoryObj = {
     uiInventoryTargets: ['src/renderer/routes/guide/-components/SuggestedQuestions'],
   },
   render: () => <SuggestedQuestionsFixture />,
-}
-
-export const ClaimWaitingCardStates: StoryObj = {
-  name: 'Guide claim waiting card polling and escape actions',
-  parameters: {
-    uiInventoryTargets: ['src/renderer/routes/guide/-components/ClaimWaitingCard'],
-  },
-  render: () => (
-    <Stack gap="lg">
-      <SurfaceLabel
-        title="ClaimWaitingCard"
-        description="Actual waiting card shown after the free-plan claim page opens, including progress indicator, reopen, and skip actions."
-      />
-      <Paper withBorder radius="md" p="md">
-        <ClaimWaitingCard onClaimDetected={() => undefined} />
-      </Paper>
-    </Stack>
-  ),
 }
 
 export const GuideMessageStates: StoryObj = {
@@ -217,7 +194,6 @@ function SuggestedQuestionsFixture() {
 function GuideMessageFixture() {
   const [selectedType, setSelectedType] = useState<UserType | null>(null)
   const [lastQuestion, setLastQuestion] = useState('')
-  const [claimStarted, setClaimStarted] = useState(false)
 
   return (
     <Stack gap="lg">
@@ -241,8 +217,6 @@ function GuideMessageFixture() {
             onSelectUserType={setSelectedType}
             onLoginSuccess={() => undefined}
             onQuestionClick={setLastQuestion}
-            onClaimStart={() => setClaimStarted(true)}
-            onClaimDetected={() => undefined}
           />
         </Stack>
       </Paper>
@@ -252,9 +226,6 @@ function GuideMessageFixture() {
         </Text>
         <Text size="sm" c="dimmed">
           Last question: {lastQuestion || 'None'}
-        </Text>
-        <Text size="sm" c="dimmed">
-          Claim started: {claimStarted ? 'Yes' : 'No'}
         </Text>
       </Group>
     </Stack>
@@ -332,8 +303,6 @@ const toolMessage: GuideUIMessage = {
     },
     toolPart('show_login_button', 'guide-login'),
     toolPart('show_provider_settings_button', 'guide-provider-settings'),
-    toolPart('show_free_trial_link', 'guide-free-trial'),
-    toolPart('show_claim_waiting', 'guide-claim-waiting'),
     toolPart('show_view_license_button', 'guide-view-license'),
     toolPart('show_new_chat_button', 'guide-new-chat', { label: 'Start chatting now' }),
     toolPart('show_new_chat_tip', 'guide-new-chat-tip'),

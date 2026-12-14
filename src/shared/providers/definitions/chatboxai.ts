@@ -6,10 +6,7 @@ export const chatboxAIProvider = defineProvider({
   id: ModelProviderEnum.ChatboxAI,
   name: 'Chatbox AI',
   type: ModelProviderType.ChatboxAI,
-  urls: {
-    website: 'https://chatboxai.app',
-    docs: 'https://chatboxai.app/help-center',
-  },
+  // [privacy-patch] vendor website/docs URLs removed from provider metadata
   createModel: (config) => {
     return new ChatboxAI(
       {

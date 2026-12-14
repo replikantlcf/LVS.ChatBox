@@ -62,8 +62,6 @@ function GuidePage() {
     sendMessage,
     stopGeneration,
     selectUserType,
-    onClaimStart,
-    onClaimDetected,
     handleConfigComplete,
     importConversations,
     skipImport,
@@ -295,8 +293,6 @@ function GuidePage() {
               message={message}
               onSelectUserType={selectUserType}
               onQuestionClick={sendMessage}
-              onClaimStart={onClaimStart}
-              onClaimDetected={onClaimDetected}
               onImportConversations={importConversations}
               onSkipImport={skipImport}
               isLastMessage={index === messages.length - 1}

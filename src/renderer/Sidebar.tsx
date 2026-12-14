@@ -26,8 +26,6 @@ import { ICON_SIZE, ICON_STROKE_WIDTH, IconButton, type IconButtonProps } from '
 import { ScalableIcon } from './components/common/ScalableIcon'
 import ThemeSwitchButton from './components/dev/ThemeSwitchButton'
 import { useAppTitleBarHeight } from './components/layout/AppTitleBar'
-import { SidebarDesktopDownloadCard, useWebAppDownloadPromptVisible } from './components/layout/DesktopDownloadReminder'
-import { SidebarLowQuotaReminder } from './components/layout/LowQuotaReminder'
 import { overlayStackAtom } from './components/layout/Overlay'
 import { formatShortcut } from './components/Shortcut'
 import SessionList from './components/session/SessionList'
@@ -36,8 +34,6 @@ import { useIsSmallScreen, useSidebarWidth } from './hooks/useScreenChange'
 import useVersion from './hooks/useVersion'
 import { navigateToSettings } from './modals/settings-navigation'
 import { trackingEvent } from './packages/event'
-import { buildChatboxUrl } from './packages/remote'
-import platform from './platform'
 import { getSidebarModalSx } from './sidebar-drawer'
 import icon from './static/icon.png'
 import { useLanguage } from './stores/settingsStore'
@@ -78,9 +74,6 @@ export default function Sidebar() {
   const sidebarWidth = useSidebarWidth()
 
   const isSmallScreen = useIsSmallScreen()
-  const showDownloadApp = CHATBOX_BUILD_PLATFORM === 'web'
-  const webAppDownloadPromptVisible = useWebAppDownloadPromptVisible()
-  const showDesktopDownloadCard = showDownloadApp && !isSmallScreen && webAppDownloadPromptVisible
 
   const [isResizing, setIsResizing] = useState(false)
   const resizeStartX = useRef<number>(0)
@@ -118,16 +111,6 @@ export default function Sidebar() {
     }
     trackingEvent('open_image_creator', { event_category: 'user' })
   }, [isSmallScreen, setShowSidebar, navigate])
-
-  const handleDownloadApp = useCallback(() => {
-    void platform.openLink(
-      buildChatboxUrl(`/redirect_app/homepage/${language}?utm_source=web&utm_content=sidebar_download_app#download`)
-    )
-    if (isSmallScreen) {
-      setShowSidebar(false)
-    }
-    trackingEvent('download_app', { event_category: 'user' })
-  }, [isSmallScreen, language, setShowSidebar])
 
   const handleResizeStart = useCallback(
     (e: React.MouseEvent) => {
@@ -289,26 +272,8 @@ export default function Sidebar() {
 
         <SidebarUpdateBanner />
 
-        <Box px="xs" pb="xs" className="empty:hidden">
-          <SidebarLowQuotaReminder />
-        </Box>
-
-        {showDesktopDownloadCard && (
-          <Box px="xs" pb="xs">
-            <SidebarDesktopDownloadCard />
-          </Box>
-        )}
-
         <Stack gap="xs" px="xs" pb="xs">
           <Divider />
-          {showDownloadApp && !showDesktopDownloadCard && (
-            <SidebarNavRow
-              testId={TestId.sidebar.downloadApp}
-              label={t('Download app')}
-              icon={IconDownload}
-              onClick={handleDownloadApp}
-            />
-          )}
           {isSmallScreen && <NewChatButton onClick={handleCreateNewSession} />}
           <Flex align="center" gap={2}>
             <Box flex={1} miw={0}>

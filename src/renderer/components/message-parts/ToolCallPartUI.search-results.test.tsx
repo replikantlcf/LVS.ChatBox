@@ -245,7 +245,7 @@ describe('tool call search result overflow', () => {
     expect(reasoning.getAttribute('style')).toContain('overflow-wrap: anywhere')
   })
 
-  it('expands actionable Web Search guidance without another click', () => {
+  it('expands tool failure status without another click', () => {
     render(
       <MantineProvider>
         <StepTimelineUI
@@ -260,6 +260,6 @@ describe('tool call search result overflow', () => {
     )
 
     expect(screen.getByRole('status')).toBeTruthy()
-    expect(screen.getByText('Web Search was not run: sign in to use Chatbox AI Search')).toBeTruthy()
+    expect(screen.getByText('{{tool}} could not run')).toBeTruthy()
   })
 })

@@ -13,7 +13,6 @@ import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
 import { authInfoStore, useAuthInfoStore } from '@/stores/authInfoStore'
 import { onboardingStore, useOnboardingStore } from '@/stores/onboardingStore'
-import * as premiumActions from '@/stores/premiumActions'
 import { settingsStore, useSettingsStore } from '@/stores/settingsStore'
 import { GUIDE_CONFIG } from '../-utils/config'
 import { type GuideMessage, sendGuideMessage } from '../-utils/guideApi'
@@ -72,8 +71,6 @@ export function useGuideSession(): UseGuideSessionReturn {
   const pendingUpdateRef = useRef<number | null>(null)
   /** markGuideCompleted body has run once. */
   const completionTriggeredRef = useRef(false)
-  /** awaiting-card has been pushed once (idempotency for repeated Claim Free Plan clicks). */
-  const claimWaitingShownRef = useRef(false)
   /** celebration message has been pushed once (terminal). */
   const celebrationShownRef = useRef(false)
   const importChoiceHandledRef = useRef(false)
@@ -536,10 +533,7 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
    * Always sets onboardingStore.completed = true so the app does not re-enter the guide on next launch
    * (regardless of whether the user actually has a license — they have explicitly finished the flow).
    *
-   * Branches the rendered UI:
-   * - has license: stream celebration immediately (terminal state).
-   * - no license: stream the Claim Free Plan CTA. Polling and waiting only kicks in if/when the user
-   *   actually clicks Claim — see onClaimStart below.
+   * Streams the terminal celebration message (idempotent).
    */
   const markGuideCompleted = useCallback(async () => {
     if (completionTriggeredRef.current) return
@@ -559,42 +553,6 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
 
     await renderCelebration()
   }, [renderCelebration])
-
-  /**
-   * Triggered by FreeTrialLink after the claim page successfully opens. Streams the awaiting card
-   * which owns the polling lifecycle. Idempotent: re-clicking Claim does not stack cards.
-   */
-  const onClaimStart = useCallback(async () => {
-    if (claimWaitingShownRef.current) return
-    claimWaitingShownRef.current = true
-
-    await streamFixedMessage(t("We're waiting for you to finish on chatboxai.app..."), [
-      {
-        type: 'tool-show_claim_waiting',
-        toolCallId: `claim-waiting-${Date.now()}`,
-        toolName: 'show_claim_waiting',
-        state: 'result',
-        result: { displayed: true },
-      },
-    ])
-  }, [streamFixedMessage, t])
-
-  /**
-   * Triggered by useClaimPolling when a license appears in the user's account. Activates locally
-   * and runs the celebration. Activation failure is logged but does not block the celebration —
-   * the license is real, the user can re-validate via Settings later.
-   */
-  const onClaimDetected = useCallback(
-    async (license: import('@/packages/remote').UserLicense, email: string) => {
-      try {
-        await premiumActions.activate(license.key, 'login', { accountEmail: email })
-      } catch (err) {
-        console.error('[guide] auto-activate after free-plan claim failed:', err)
-      }
-      await renderCelebration({ waitForWindowFocusBeforeAutoNavigate: true })
-    },
-    [renderCelebration]
-  )
 
   /**
    * Handle config completion (for expert users returning from settings)
@@ -773,7 +731,6 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
     setIsWaitingForImport(false)
     setOnboardingStep('greeting')
     completionTriggeredRef.current = false
-    claimWaitingShownRef.current = false
     celebrationShownRef.current = false
     importChoiceHandledRef.current = false
     greetingInitializedRef.current = false
@@ -897,8 +854,6 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
     stopGeneration,
     selectUserType,
     markGuideCompleted,
-    onClaimStart,
-    onClaimDetected,
     handleConfigComplete,
     importConversations,
     skipImport,

@@ -256,9 +256,7 @@ async function handleActivateLicense(
   const licenseKey = (toolPart.args as { license_key?: string })?.license_key
   if (!licenseKey) return
 
-  const failureMessage = t(
-    'Failed to activate the license key. You can try activating manually in **Settings**, or log in to the [Chatbox AI website](https://chatboxai.app) to view your license details.'
-  )
+  const failureMessage = t('Failed to activate the license key. You can try activating manually in **Settings**.')
 
   try {
     const result = await activateLicense(licenseKey, 'manual')

@@ -3,7 +3,6 @@ import { JK_EVENTS } from '@/analytics/jk-events'
 import { settingsStore } from '@/stores/settingsStore'
 
 type ModelSelectResult = 'success' | 'failed'
-type UpgradeModelPosition = 'list_model' | 'upgrade_modal'
 
 function getPlanTypeLabel() {
   const settings = settingsStore.getState()
@@ -28,32 +27,5 @@ export function trackSelectModelClick(pageName: string, modelId: string, result:
         content: result,
       },
     },
-  })
-}
-
-export function trackUpgradeModelClick(pageName: string, position: UpgradeModelPosition, modelId: string) {
-  trackJkClickEvent(JK_EVENTS.UPGRADE_MODEL_CLICK, {
-    pageName,
-    content: modelId,
-    contentType: getPlanTypeLabel(),
-    contentPosition: position,
-  })
-}
-
-export function trackProTrialClaimClick(pageName: string, position: UpgradeModelPosition, modelId?: string | null) {
-  trackJkClickEvent(JK_EVENTS.PRO_TRIAL_CLAIM_CLICK, {
-    pageName,
-    content: modelId ?? null,
-    contentType: getPlanTypeLabel(),
-    contentPosition: position,
-  })
-}
-
-export function trackProTrialUpgradeClick(pageName: string, modelId?: string | null) {
-  trackJkClickEvent(JK_EVENTS.PRO_TRIAL_UPGRADE_CLICK, {
-    pageName,
-    content: modelId ?? null,
-    contentType: getPlanTypeLabel(),
-    contentPosition: 'list_model',
   })
 }

@@ -5,9 +5,7 @@ import { IconChevronDown } from '@tabler/icons-react'
 import clsx from 'clsx'
 import type { Dispatch, SetStateAction } from 'react'
 import { useTranslation } from 'react-i18next'
-import { trackProTrialUpgradeClick, trackUpgradeModelClick } from '@/analytics/model-selection'
 import type { ChatboxAIModelList } from '@/packages/remote'
-import platform from '@/platform'
 import { ScalableIcon } from '../common/ScalableIcon'
 import {
   type ChatboxAIGroupView,
@@ -16,12 +14,11 @@ import {
   isChatboxAIModelLocked,
   modelMatchesSearch,
 } from './chatboxCatalog'
-import { FALLBACK_UPGRADE_URL, MOBILE_TAP_RESET_STYLE } from './constants'
+import { MOBILE_TAP_RESET_STYLE } from './constants'
 import { getGroupLabel, toProviderModelInfo } from './helpers'
 import { ModelRow } from './ModelRow'
 import { ProviderRowHeader } from './ProviderRowHeader'
 import type { ChatboxAIModel, DetailModel } from './types'
-import { useChatboxAIProTrial } from './useChatboxAIProTrial'
 
 type FavoriteSetting = {
   provider: string
@@ -53,8 +50,6 @@ export function ChatboxProviderRows({
   onDesktopDetailOpen,
   onDesktopDetailClose,
   onDisabledSelect,
-  onClaimProTrial,
-  pageName,
 }: {
   catalog: ChatboxAIModelList
   provider: { id: string; name: string }
@@ -77,20 +72,11 @@ export function ChatboxProviderRows({
   onSelect: (providerId: string, modelId: string) => void
   onToggleFavorite: (providerId: string, modelId: string) => void
   onShowMobileDetail: (detail: DetailModel) => void
-  onDesktopDetailOpen: (
-    key: string,
-    detail: DetailModel,
-    pricingLink: string | undefined,
-    anchor: HTMLElement,
-    upgradeLink?: string
-  ) => void
+  onDesktopDetailOpen: (key: string, detail: DetailModel, pricingLink: string | undefined, anchor: HTMLElement) => void
   onDesktopDetailClose: () => void
   onDisabledSelect: (modelId: string) => void
-  onClaimProTrial: () => void
-  pageName?: string
 }) {
   const { t } = useTranslation()
-  const proTrial = useChatboxAIProTrial(catalog.license)
   const selectedProviderMatches =
     selectedProviderId === provider.id ||
     (provider.name === 'Chatbox AI' && selectedProviderId === ModelProviderEnum.ChatboxAI)
@@ -163,7 +149,7 @@ export function ChatboxProviderRows({
             onFavorite={() => onToggleFavorite(provider.id, modelId)}
             onShowDetail={() => onShowMobileDetail(detail)}
             onDesktopDetailOpen={(anchor) =>
-              onDesktopDetailOpen(detailKey, detail, catalog.links?.modelPricing, anchor, catalog.links?.upgrade)
+              onDesktopDetailOpen(detailKey, detail, catalog.links?.modelPricing, anchor)
             }
             onDesktopDetailClose={onDesktopDetailClose}
             onDisabledSelect={() => onDisabledSelect(detail.modelId)}
@@ -190,41 +176,6 @@ export function ChatboxProviderRows({
             <Text span fw={650} size="sm" lh={1.15}>
               {getGroupLabel(group.id, t)}:
             </Text>
-            {group.isLocked && isChatboxAIAdvancedGroup(group.id) && (
-              <Text
-                span
-                td="underline"
-                c="chatbox-brand"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  if (proTrial.canClaim) {
-                    onClaimProTrial()
-                    return
-                  }
-                  if (pageName && selectedModelId) {
-                    trackUpgradeModelClick(pageName, 'list_model', selectedModelId)
-                  }
-                  proTrial.reportUpgradeClick(selectedModelId)
-                  platform.openLink(catalog.links?.upgrade || FALLBACK_UPGRADE_URL)
-                }}
-              >
-                {proTrial.canClaim ? t('Free trial for a limited time') : t('Upgrade to Pro')}
-              </Text>
-            )}
-            {proTrial.activeUntil && isChatboxAIAdvancedGroup(group.id) && (
-              <Text
-                span
-                td="underline"
-                c="chatbox-brand"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  if (pageName) trackProTrialUpgradeClick(pageName, selectedModelId)
-                  platform.openLink(catalog.links?.upgrade || FALLBACK_UPGRADE_URL)
-                }}
-              >
-                {t('On trial: ends {{time}}', { time: proTrial.activeUntil })}
-              </Text>
-            )}
           </Flex>
         )}
         {groupRows}

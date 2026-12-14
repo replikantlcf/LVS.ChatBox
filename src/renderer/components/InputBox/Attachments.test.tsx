@@ -43,12 +43,12 @@ describe('FileMiniCard session attachment failure', () => {
       </MantineProvider>
     )
 
-    expect(screen.getByText('Sign in needed')).toBeTruthy()
+    expect(screen.getByText('License needed')).toBeTruthy()
     fireEvent.pointerMove(screen.getByText('lecture.pdf').parentElement as HTMLElement)
     const tooltip = await screen.findByRole('tooltip')
-    expect(tooltip.textContent).toContain('Sign in to Chatbox AI')
-    expect(tooltip.textContent).not.toContain('choose a different document parser')
-    fireEvent.click(screen.getByRole('button', { name: 'lecture.pdf: Sign in needed' }))
+    expect(tooltip.textContent).toContain('No license found for the Chatbox AI document parser')
+    expect(tooltip.textContent).not.toContain('Sign in')
+    fireEvent.click(screen.getByRole('button', { name: 'lecture.pdf: License needed' }))
     expect(onErrorClick).toHaveBeenCalledOnce()
   })
 

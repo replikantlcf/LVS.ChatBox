@@ -175,4 +175,20 @@ describe('model-registry fetch', () => {
       dateNow.mockRestore()
     }
   })
+
+  it('never reaches models.dev in local-only mode and serves the bundled snapshot', async () => {
+    const { setLocalOnlyPolicy } = await import('@shared/request/local-only')
+    setLocalOnlyPolicy({ enabled: true, allowedHosts: [] })
+    mockGetStoreBlob.mockResolvedValue(null)
+
+    const { prefetchModelRegistry, requestUnknownModelRegistryRefresh, getRegistrySync } = await import('./fetch')
+    await prefetchModelRegistry()
+    expect(fetch).not.toHaveBeenCalled()
+
+    await requestUnknownModelRegistryRefresh()
+    expect(fetch).not.toHaveBeenCalled()
+
+    expect(getRegistrySync().openai['snapshot-model']).toBeDefined()
+    setLocalOnlyPolicy({ enabled: false, allowedHosts: [] })
+  })
 })

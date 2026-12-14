@@ -16,16 +16,14 @@
 function _errorI18nKeys(t: (key: string) => string) {
   // BEGIN GENERATED ERROR I18N KEYS
   t(
-    'You have used up your monthly Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage or upgrade your plan.'
+    'You have used up your monthly Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage.'
   )
   t('Insufficient points')
   t(
-    'You have used up your daily Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage or upgrade your plan.'
+    'You have used up your daily Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage.'
   )
-  t(
-    'Your current License (Chatbox AI Free/Lite) does not support the {{model}} model. To use this model, please <OpenMorePlanButton>upgrade</OpenMorePlanButton> to Chatbox AI Pro or a higher-tier package.'
-  )
-  t('Your license has expired. Please check your subscription or purchase a new one.')
+  t('Your current License (Chatbox AI Free/Lite) does not support the {{model}} model.')
+  t('Your license has expired. Please update your license in settings and try again.')
   t(
     'Your plan has expired and has been automatically downgraded to the Free plan. Please refresh your license information and try again.'
   )
@@ -35,7 +33,7 @@ function _errorI18nKeys(t: (key: string) => string) {
   t('The license key you entered is invalid. Please check your license key and try again.')
   t('You have exceeded the rate limit for the Chatbox AI service. Please try again later.')
   t(
-    'Invalid request parameters detected. Please try again later. Persistent failures may indicate an outdated software version. Consider upgrading to access the latest performance improvements and features.'
+    'Invalid request parameters detected. Please try again later. Persistent failures may indicate an outdated software version.'
   )
   t(
     'File type not supported. Supported formats vary by parser. Try PDF, modern Office files, EPUB, CSV/TSV, HTML/Markdown, or non-binary text/code files. Legacy Office formats may require Chatbox AI cloud parsing.'
@@ -48,32 +46,19 @@ function _errorI18nKeys(t: (key: string) => string) {
   )
   t('The file size exceeds the limit of 50MB. Please reduce the file size and try again.')
   t(
-    "The {{model}} API doesn't support document understanding. You can use <LinkToAdvancedFileProcessing>Chatbox AI Service</LinkToAdvancedFileProcessing> for cloud-based document analysis, or download <LinkToHomePage>Chatbox Desktop App</LinkToHomePage> for local document analysis."
+    "The {{model}} API doesn't support document understanding. Please switch to a model that supports document understanding."
   )
   t(
-    "The {{model}} API doesn't support document understanding. You can download <LinkToHomePage>Chatbox Desktop App</LinkToHomePage> for local document analysis."
-  )
-  t(
-    'Sorry, the current model {{model}} API itself does not support image understanding. If you need to send images, please switch to another model or use the recommended <OpenMorePlanButton>Chatbox AI Models</OpenMorePlanButton>.'
+    'Sorry, the current model {{model}} API itself does not support image understanding. If you need to send images, please switch to another model that supports vision.'
   )
   t(
     'Vision capability is not enabled for Model {{model}}. Please enable it or set a default OCR model in <OpenSettingButton>Settings</OpenSettingButton>'
   )
   t(
-    'The {{model}} API itself does not support sending files. Due to the complexity of file parsing locally, Chatbox only processes text-based files (including code). For additional file formats and enhanced document understanding capabilities, <LinkToAdvancedFileProcessing>Chatbox AI Service</LinkToAdvancedFileProcessing> is recommended.'
-  )
-  t(
     'The {{model}} API itself does not support sending files. Due to the complexity of file parsing locally, Chatbox only processes text-based files (including code).'
   )
-  t(
-    'An error occurred while processing your request. Please try again later. If this error continues, please send an email to hi@chatboxai.com for support.'
-  )
-  t(
-    'An unknown error occurred. Please try again later. If this error continues, please send an email to hi@chatboxai.com for support.'
-  )
-  t(
-    'The {{model}} API itself does not support web browsing. Supported models: <OpenMorePlanButton>Chatbox AI models</OpenMorePlanButton>, {{supported_web_browsing_models}}'
-  )
+  t('An error occurred while processing your request. Please try again later.')
+  t('An unknown error occurred. Please try again later.')
   t('The {{model}} API itself does not support web browsing. Supported models: {{supported_web_browsing_models}}')
   t(
     'No search results found. Please use another <OpenExtensionSettingButton>search provider</OpenExtensionSettingButton> or try again later.'
@@ -88,17 +73,17 @@ function _errorI18nKeys(t: (key: string) => string) {
     'Tool use is not enabled for Model {{model}}. Please enable it in <OpenSettingButton>provider settings</OpenSettingButton> or switch to a model that supports tool use.'
   )
   t(
-    'Mobile devices temporarily do not support local parsing of this file type. Please use text files (txt, markdown, etc.) or use <LinkToAdvancedFileProcessing>Chatbox AI Service</LinkToAdvancedFileProcessing> for cloud-based document analysis.'
+    'Mobile devices temporarily do not support local parsing of this file type. Please use text files (txt, markdown, etc.).'
   )
   t(
-    'The web version temporarily does not support local parsing of this file type. Please use text files (txt, markdown, etc.) or use <LinkToAdvancedFileProcessing>Chatbox AI Service</LinkToAdvancedFileProcessing> for cloud-based document analysis.'
+    'The web version temporarily does not support local parsing of this file type. Please use text files (txt, markdown, etc.).'
   )
   t(
     'Local document parsing failed. You can go to <OpenDocumentParserSettingButton>Settings</OpenDocumentParserSettingButton> and switch to Chatbox AI for cloud-based document parsing.'
   )
   t('Chatbox AI document parsing failed. Please try again later.')
   t(
-    '<OpenSettingButton>Sign in to Chatbox AI</OpenSettingButton> to use your account license, or choose a different <OpenDocumentParserSettingButton>document parser</OpenDocumentParserSettingButton>.'
+    'No license found for the Chatbox AI document parser. Please choose a different <OpenDocumentParserSettingButton>document parser</OpenDocumentParserSettingButton>.'
   )
   t(
     'Document parsing failed. You can go to <OpenDocumentParserSettingButton>Settings</OpenDocumentParserSettingButton> and switch to Chatbox AI for cloud-based document parsing.'
@@ -142,15 +127,6 @@ function _errorI18nKeys(t: (key: string) => string) {
   )
   t(
     'HTTP error: Forbidden (403). You do not have permission to access your configured {{apiProvider}} API. Please check your API key permissions or account status.'
-  )
-  t(
-    'You currently have a Chatbox {{plan}} plan, with {{planPoints}} plan points and {{expansionPoints}} expansion pack points. Switch to a model under "Chatbox AI" in the model list to use it immediately.'
-  )
-  t(
-    'You currently have a Chatbox {{plan}} plan, with {{planPoints}} plan points. Switch to a model under "Chatbox AI" in the model list to use it immediately.'
-  )
-  t(
-    'You currently have {{expansionPoints}} Chatbox expansion pack points. Switch to a model under "Chatbox AI" in the model list to use it immediately.'
   )
   t('HTTP error: Request Timeout (408). The server took too long to respond. Please try again later.')
   t(
@@ -254,9 +230,6 @@ function _otherI18nKeys(t: (key: string) => string) {
   t(
     'DeepSeek OCR reads PDF, Word, PowerPoint and image files; other files are parsed locally. Uses the API key configured for the DeepSeek model provider and is billed by DeepSeek per page.'
   )
-
-  // src/renderer/modals/FileParseError.tsx
-  t('<OpenSettingButton>Sign in to Chatbox AI</OpenSettingButton> to use your account license.')
 
   // src/renderer/components/knowledge-base/KnowledgeBaseForm.tsx
   t('Parser used to process uploaded documents')

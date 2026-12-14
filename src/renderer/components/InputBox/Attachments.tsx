@@ -9,7 +9,6 @@ import type { MouseEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AppTooltip as Tooltip } from '@/components/ui/tooltip'
 import { GLASS_FILL_CLASS, GLASS_TINT_CLASS } from '@/lib/glass-surface'
-import platform from '@/platform'
 import {
   isSessionAttachmentRagAuthError,
   isSessionAttachmentRagIndexingError,
@@ -32,7 +31,7 @@ function getTranslatedErrorMessage(
 ): string | undefined {
   if (!errorCode) return undefined
   if (isSessionAttachmentRagAuthError(errorCode)) {
-    return t('This large file needs Chatbox AI to finish indexing. Sign in to Chatbox AI, then retry this file.')
+    return t('This large file needs Chatbox AI to finish indexing. Activate a Chatbox AI license, then retry this file.')
   }
   if (isSessionAttachmentRagIndexingError(errorCode)) {
     return recoveryAction
@@ -50,7 +49,7 @@ function getTranslatedErrorMessage(
   if (errorCode === SESSION_ATTACHMENT_RAG_REQUIRES_TOOL_USE_MODEL_ERROR) {
     return t('Large file Q&A requires a model with tool use support. Switch to a compatible model or remove this file.')
   }
-  const errorI18nKey = getFileParseErrorI18nKey(errorCode, platform.isDesktopLike)
+  const errorI18nKey = getFileParseErrorI18nKey(errorCode)
   if (errorI18nKey) {
     // 使用 i18nKey 进行翻译，去掉其中的 HTML 标签以便在 Tooltip 中显示纯文本
     const translated = t(errorI18nKey)
@@ -68,7 +67,7 @@ function getErrorStatusLabel(errorCode: string | undefined, t: (key: string) => 
     return t('Too large')
   }
   if (isSessionAttachmentRagAuthError(errorCode)) {
-    return t('Sign in needed')
+    return t('License needed')
   }
   if (errorCode === SESSION_ATTACHMENT_RAG_REQUIRES_TOOL_USE_MODEL_ERROR) {
     return t('Switch model')
@@ -77,7 +76,7 @@ function getErrorStatusLabel(errorCode: string | undefined, t: (key: string) => 
     return t('Indexing failed')
   }
   if (errorCode === CHATBOX_AI_PARSER_LICENSE_KEY_REQUIRED_ERROR) {
-    return t('Sign in needed')
+    return t('License needed')
   }
   if (errorCode === 'license_key_required') {
     return t('License needed')

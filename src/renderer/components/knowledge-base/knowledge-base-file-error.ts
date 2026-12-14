@@ -24,7 +24,7 @@ export function getKnowledgeBaseFileErrorStatusLabel(
   error: string | undefined,
   t: (key: string) => string
 ): string | undefined {
-  return isChatboxAIParserLicenseRequired(error) ? t('Sign in needed') : getChatboxAIParserAccountErrorLabel(error, t)
+  return isChatboxAIParserLicenseRequired(error) ? t('License needed') : getChatboxAIParserAccountErrorLabel(error, t)
 }
 
 export function canRetryKnowledgeBaseFileWithServer(file: KnowledgeBaseFileRetryState): boolean {

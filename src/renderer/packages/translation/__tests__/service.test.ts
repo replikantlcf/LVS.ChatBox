@@ -313,5 +313,18 @@ describe('translation service', () => {
       )
       expect(msTranslateCall?.[0]).toContain('to=zh-Hans')
     })
+
+    it('should never reach external providers in local-only mode', async () => {
+      const { setLocalOnlyPolicy } = await import('@shared/request/local-only')
+      setLocalOnlyPolicy({ enabled: true, allowedHosts: [] })
+      try {
+        const result = await translateTexts(['Local only text'], 'zh-Hans')
+
+        expect(result).toEqual(['Local only text'])
+        expect(mockFetch).not.toHaveBeenCalled()
+      } finally {
+        setLocalOnlyPolicy({ enabled: false, allowedHosts: [] })
+      }
+    })
   })
 })

@@ -81,48 +81,6 @@ export const AppStoreRatingStates: StoryObj = {
   ),
 }
 
-export const AgentModeRewardClaimSuccessStates: StoryObj = {
-  name: 'Agent Mode limited-time reward success',
-  parameters: {
-    uiInventoryTargets: ['src/renderer/modals/AgentModeRewardClaimSuccess'],
-  },
-  render: () => <AgentModeRewardClaimSuccessFixture />,
-}
-
-function AgentModeRewardClaimSuccessFixture() {
-  const [ready, setReady] = useState(i18n.language === 'zh-Hans')
-
-  useEffect(() => {
-    const previousLanguage = i18n.language
-    const previousSettingsLanguage = settingsStore.getState().language
-    settingsStore.setState({ language: 'zh-Hans' })
-    void i18n.changeLanguage('zh-Hans').then(() => setReady(true))
-    return () => {
-      settingsStore.setState({ language: previousSettingsLanguage })
-      void i18n.changeLanguage(previousLanguage)
-    }
-  }, [])
-
-  if (!ready) {
-    return null
-  }
-
-  return (
-    <ModalPreview
-      title="AgentModeRewardClaimSuccess"
-      description="Production success modal with mocked reward points and expiry. Does not call the claim API."
-    >
-      <OpenModal
-        loadModal={() => import('@/modals/AgentModeRewardClaimSuccess').then((module) => module.default)}
-        props={{
-          tokenLimit: 200000,
-          expiresAt: '2026-08-03T12:00:00.000000+08:00',
-        }}
-      />
-    </ModalPreview>
-  )
-}
-
 export const AttachLinkStates: StoryObj = {
   name: 'Attach link modal multiline URL entry states',
   parameters: {

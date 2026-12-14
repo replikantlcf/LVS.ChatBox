@@ -68,16 +68,12 @@ export default class CustomOpenAIResponses extends AbstractAISDKModel {
       apiKey: this.options.apiKey,
       baseURL: this.options.apiHost,
       fetch: fetchFunction,
+      // [privacy-patch] vendor identification headers (X-Title, aihubmix APP-Code) removed
       headers: this.options.apiHost.includes('openrouter.ai')
         ? {
-            'HTTP-Referer': 'https://chatboxai.app',
-            'X-Title': 'Chatbox AI',
+            'HTTP-Referer': 'Mozilla',
           }
-        : this.options.apiHost.includes('aihubmix.com')
-          ? {
-              'APP-Code': 'VAFU9221',
-            }
-          : undefined,
+        : undefined,
     })
   }
 

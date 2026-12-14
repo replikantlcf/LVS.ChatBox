@@ -217,12 +217,7 @@ export default class MenuBuilder {
     const subMenuHelp: MenuItemConstructorOptions = {
       label: 'Help',
       submenu: [
-        {
-          label: 'Learn More',
-          click() {
-            shell.openExternal('https://chatboxai.app')
-          },
-        },
+        // [privacy-patch] vendor "Learn More" (chatboxai.app) menu item removed
         {
           label: 'Github Repo',
           click() {
@@ -308,12 +303,7 @@ export default class MenuBuilder {
       {
         label: 'Help',
         submenu: [
-          {
-            label: 'Learn More',
-            click() {
-              shell.openExternal('https://chatboxai.app')
-            },
-          },
+          // [privacy-patch] vendor "Learn More" (chatboxai.app) menu item removed
           {
             label: 'Github Repo',
             click() {

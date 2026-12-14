@@ -38,15 +38,12 @@ export class MCPOAuthProvider implements OAuthClientProvider {
     return REDIRECT_URL
   }
 
-  // Client ID Metadata Document (SEP-991): the SDK uses this URL as client_id when the
-  // authorization server advertises client_id_metadata_document_supported, and falls back
-  // to dynamic client registration otherwise. The hosted document must mirror clientMetadata.
-  readonly clientMetadataUrl = 'https://chatboxai.app/.well-known/oauth-client'
-
+  // [privacy-patch] vendor client-id metadata document (chatboxai.app) removed. Without
+  // clientMetadataUrl the SDK always uses dynamic client registration (DCR), the standard
+  // MCP OAuth flow, so connecting to MCP servers keeps working without the vendor host.
   get clientMetadata(): OAuthClientMetadata {
     return {
       client_name: 'Chatbox',
-      client_uri: 'https://chatboxai.app',
       redirect_uris: [REDIRECT_URL],
       grant_types: ['authorization_code', 'refresh_token'],
       response_types: ['code'],

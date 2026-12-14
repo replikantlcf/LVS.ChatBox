@@ -3,19 +3,14 @@
  */
 
 import { Box, Button, Flex, Group, Stack, Text } from '@mantine/core'
-import { IconCirclePlus, IconExternalLink, IconInfoCircle, IconSettings } from '@tabler/icons-react'
+import { IconCirclePlus, IconInfoCircle, IconSettings } from '@tabler/icons-react'
 import { useNavigate } from '@tanstack/react-router'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { trackJkClickEvent } from '@/analytics/jk'
-import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { ScalableIcon } from '@/components/common/ScalableIcon'
 import { navigateToSettings } from '@/modals/settings-navigation'
-import { openLinkWithAuth } from '@/packages/openLinkWithAuth'
-import { buildChatboxUrl } from '@/packages/remote'
 import platform from '@/platform'
 import guideRedirectLoadingGif from '@/static/guide/guide-redirect-loading.gif'
-import { settingsStore } from '@/stores/settingsStore'
 
 const GUIDE_ACTION_BUTTON_MAX_WIDTH = 320
 const AUTO_NEW_CHAT_DELAY_SECONDS = 3
@@ -221,55 +216,5 @@ export function NewChatTip() {
         </Text>
       </Flex>
     </Box>
-  )
-}
-
-interface FreeTrialLinkProps {
-  /** Optional hook that fires after the link successfully opens — used by the guide flow to start polling. */
-  onAfterClick?: () => void
-}
-
-export function FreeTrialLink({ onAfterClick }: FreeTrialLinkProps = {}) {
-  const { t } = useTranslation()
-  const language = settingsStore.getState().language || 'en'
-  const [pendingExternalAction, setPendingExternalAction] = useState(false)
-  const pendingExternalActionRef = useRef(false)
-
-  const handleClaimFreePlan = useCallback(async () => {
-    if (pendingExternalActionRef.current) return
-
-    pendingExternalActionRef.current = true
-    setPendingExternalAction(true)
-    trackJkClickEvent(JK_EVENTS.FREE_LICENSE_CLAIM_CLICK, {
-      pageName: JK_PAGE_NAMES.HELP_PAGE,
-      content: 'onboarding_guide',
-    })
-    try {
-      await openLinkWithAuth(
-        buildChatboxUrl(
-          `/redirect_app/claim_free_plan/${language}/?utm_source=app&utm_content=guide_session_free_trial`
-        )
-      )
-      onAfterClick?.()
-    } finally {
-      pendingExternalActionRef.current = false
-      setPendingExternalAction(false)
-    }
-  }, [language, onAfterClick])
-
-  return (
-    <Flex mt="md">
-      <Button
-        leftSection={<ScalableIcon icon={IconExternalLink} size={18} />}
-        onClick={() => void handleClaimFreePlan()}
-        variant="light"
-        style={guideActionButtonWidthStyle}
-        h={42}
-        loading={pendingExternalAction}
-        disabled={pendingExternalAction}
-      >
-        {t('Claim Free Plan')}
-      </Button>
-    </Flex>
   )
 }

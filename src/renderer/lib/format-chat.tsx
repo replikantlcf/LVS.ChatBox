@@ -107,33 +107,38 @@ function renderHtmlDocument(sessionName: string, content: string, interactiveScr
 <head>
     <meta charset="utf-8">
     <title>${escapedSessionName}</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.tailwindcss.com?plugins=typography"></script>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-    <link rel="shortcut icon" href="https://chatboxai.app/icon.png">
+    <!-- [privacy-patch] external CDN (cdn.tailwindcss.com / cdn.jsdelivr.net katex) removed so exported chats make no third-party requests; equivalent base styles are inlined below. KaTeX math is no longer rendered. -->
     <style>
+      body { margin: 0; background: #f1f3f5; color: #1f2328; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; }
+      .chatbox-export-wrapper { max-width: 64rem; margin: 0 auto; background: #ffffff; padding: 1rem 1.25rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+      .chatbox-export-wrapper h1, .chatbox-export-wrapper h2, .chatbox-export-wrapper h3, .chatbox-export-wrapper h4 { margin: 1.25rem 0 0.5rem; font-weight: 600; line-height: 1.25; }
+      .chatbox-export-wrapper p { margin: 0.6rem 0; }
+      .chatbox-export-wrapper a { color: #0969da; text-decoration: none; }
+      .chatbox-export-wrapper a:hover { text-decoration: underline; }
+      .chatbox-export-wrapper pre { overflow-x: auto; background: #f6f8fa; padding: 0.85rem 1rem; border-radius: 6px; font-size: 0.875rem; }
+      .chatbox-export-wrapper code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: rgba(175, 184, 193, 0.2); padding: 0.1em 0.3em; border-radius: 6px; }
+      .chatbox-export-wrapper pre code { background: transparent; padding: 0; }
+      .chatbox-export-wrapper ul, .chatbox-export-wrapper ol { padding-left: 1.5rem; margin: 0.6rem 0; }
+      .chatbox-export-wrapper blockquote { margin: 0.6rem 0; padding-left: 1rem; border-left: 3px solid #d0d7de; color: #57606a; }
+      .chatbox-export-wrapper table { border-collapse: collapse; margin: 0.6rem 0; }
+      .chatbox-export-wrapper th, .chatbox-export-wrapper td { border: 1px solid #d0d7de; padding: 0.4rem 0.7rem; }
+      .chatbox-export-wrapper img { max-width: 100%; }
+      .chatbox-export-wrapper hr { border: 0; border-top: 1px solid #d8dee4; margin: 1.25rem 0; }
+      .chatbox-export-title { display: flex; flex-direction: row; justify-content: space-between; align-items: center; margin: 1rem 0; }
       .chatbox-fork-navigation { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; margin: -0.5rem 1rem 0.75rem; color: #868e96; }
       .chatbox-fork-navigation button { appearance: none; border: 0; border-radius: 9999px; background: transparent; color: inherit; cursor: pointer; font-size: 1.25rem; line-height: 1; padding: 0.25rem 0.5rem; }
       .chatbox-fork-navigation button:hover { background: #f1f3f5; color: #495057; }
       .chatbox-fork-position { min-width: 3.5rem; text-align: center; font-size: 0.75rem; }
     </style>
 </head>
-<body class='bg-slate-100'>
-    <div class='mx-auto max-w-5xl shadow-md prose bg-white px-2 py-4'>
-        <h1 class='flex flex-row justify-between items-center my-4 h-8'>
+<body>
+    <div class='chatbox-export-wrapper'>
+        <h1 class='chatbox-export-title'>
             <span>${escapedSessionName}</span>
-            <a href="https://chatboxai.app" target="_blank" >
-                <img src='https://chatboxai.app/icon.png' class="w-12">
-            </a>
         </h1>
         <hr />
         ${content}
         <hr />
-        <a href="https://chatboxai.app" style="display: flex; align-items: center;" class="text-sky-500" target="_blank">
-            <img src='https://chatboxai.app/icon.png' class="w-12 pr-2">
-            <b style='font-size:30px'>Chatbox AI</b>
-        </a>
-        <p><a href="https://chatboxai.app" target="_blank">https://chatboxai.app</a></p>
     </div>
     ${interactiveScript}
 </body>

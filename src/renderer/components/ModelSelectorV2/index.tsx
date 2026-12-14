@@ -1,4 +1,3 @@
-import NiceModal from '@ebay/nice-modal-react'
 import { Combobox, Flex, SegmentedControl, Stack, Text, TextInput, useCombobox } from '@mantine/core'
 import { TestId } from '@shared/automation/testids'
 import { isLocalEndpoint } from '@shared/models/openai-compatible'
@@ -21,12 +20,7 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Drawer } from 'vaul'
-import {
-  trackListModelClick,
-  trackProTrialClaimClick,
-  trackSelectModelClick,
-  trackUpgradeModelClick,
-} from '@/analytics/model-selection'
+import { trackListModelClick, trackSelectModelClick } from '@/analytics/model-selection'
 import useChatboxAIModels from '@/hooks/useChatboxAIModels'
 import { useProviders } from '@/hooks/useProviders'
 import { useIsSmallScreen } from '@/hooks/useScreenChange'
@@ -55,7 +49,6 @@ import { filterModelsForSelector } from './filterModels'
 import { GenericProviderRows } from './GenericProviderRows'
 import { searchGenericModel, toProviderModelInfo } from './helpers'
 import type { ChatboxAIModel, DesktopDetailState, DetailModel, ModelSelectorV2Props } from './types'
-import { useChatboxAIProTrial } from './useChatboxAIProTrial'
 
 export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
   (
@@ -79,7 +72,6 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
     const isMobile = useIsSmallScreen()
     const { providers, favoritedModels, favoriteModel, unfavoriteModel, isFavoritedModel } = useProviders()
     const { chatboxAIModelList, chatboxAIModels } = useChatboxAIModels()
-    const proTrial = useChatboxAIProTrial(chatboxAIModelList?.license)
     const favoritedModelsSetting = useSettingsStore((state) => state.favoritedModels)
     const chatboxAIExcludedModels = useSettingsStore(
       (state) => state.providers?.[ModelProviderEnum.ChatboxAI]?.excludedModels || EMPTY_MODEL_IDS
@@ -218,8 +210,7 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
       key: string,
       model: DetailModel,
       pricingLink: string | undefined,
-      anchor: HTMLElement,
-      upgradeLink?: string
+      anchor: HTMLElement
     ) => {
       if (isMobile || typeof window === 'undefined') return
       const dropdownRect = desktopDropdownRef.current?.getBoundingClientRect()
@@ -239,7 +230,6 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
         key,
         model,
         pricingLink,
-        upgradeLink,
         left: left - dropdownRect.left,
         top: rect.top + rect.height / 2 - dropdownRect.top,
       })
@@ -255,17 +245,6 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
         trackSelectModelClick(pageName, modelId, 'success')
       }
       onSelect?.(providerId, modelId)
-    }
-
-    const claimProTrial = (position: 'list_model' | 'upgrade_modal', modelId?: string) => {
-      // The claim dialog must not open underneath the selector dropdown or drawer.
-      clearDesktopDetailCloseTimer()
-      setDesktopDetail(null)
-      combobox.closeDropdown()
-      setMobileOpen(false)
-      setMobileDetail(null)
-      if (pageName) trackProTrialClaimClick(pageName, position, modelId)
-      void NiceModal.show('pro-trial-claim').catch(() => undefined)
     }
 
     const handleDisabledSelect = (modelId: string) => {
@@ -510,8 +489,6 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
                   onDesktopDetailOpen={openDesktopDetail}
                   onDesktopDetailClose={scheduleDesktopDetailClose}
                   onDisabledSelect={handleDisabledSelect}
-                  onClaimProTrial={() => claimProTrial('list_model', selectedModelId)}
-                  pageName={pageName}
                 />
               )}
               <GenericProviderRows
@@ -564,8 +541,6 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
                   onDesktopDetailOpen={openDesktopDetail}
                   onDesktopDetailClose={scheduleDesktopDetailClose}
                   onDisabledSelect={handleDisabledSelect}
-                  onClaimProTrial={() => claimProTrial('list_model', selectedModelId)}
-                  pageName={pageName}
                 />
               )}
               <GenericProviderRows
@@ -643,15 +618,7 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
                     <DetailCard
                       model={mobileDetail}
                       pricingLink={chatboxAIModelList?.links?.modelPricing}
-                      upgradeLink={chatboxAIModelList?.links?.upgrade}
                       onClose={() => setMobileDetail(null)}
-                      onUpgradeClick={() => {
-                        if (pageName) trackUpgradeModelClick(pageName, 'upgrade_modal', mobileDetail.modelId)
-                        proTrial.reportUpgradeClick(mobileDetail.modelId)
-                      }}
-                      onClaimProTrial={
-                        proTrial.canClaim ? () => claimProTrial('upgrade_modal', mobileDetail.modelId) : undefined
-                      }
                       mobile
                     />
                   )}
@@ -707,18 +674,7 @@ export const ModelSelectorV2 = forwardRef<HTMLDivElement, ModelSelectorV2Props>(
               onMouseEnter={clearDesktopDetailCloseTimer}
               onMouseLeave={scheduleDesktopDetailClose}
             >
-              <DetailCard
-                model={desktopDetail.model}
-                pricingLink={desktopDetail.pricingLink}
-                upgradeLink={desktopDetail.upgradeLink}
-                onUpgradeClick={() => {
-                  if (pageName) trackUpgradeModelClick(pageName, 'upgrade_modal', desktopDetail.model.modelId)
-                  proTrial.reportUpgradeClick(desktopDetail.model.modelId)
-                }}
-                onClaimProTrial={
-                  proTrial.canClaim ? () => claimProTrial('upgrade_modal', desktopDetail.model.modelId) : undefined
-                }
-              />
+              <DetailCard model={desktopDetail.model} pricingLink={desktopDetail.pricingLink} />
             </div>
           )}
         </Combobox.Dropdown>

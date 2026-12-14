@@ -35,9 +35,8 @@ export function renderArtifactCode(history: ArtifactCode, markdown: string): str
   const code = { ...history, blocks: { ...history.blocks } }
   appendArtifactMarkdown(code, markdown)
   if (!code.blocks.html) return ''
+  // [privacy-patch] external Tailwind CDN removed so rendered artifacts make no third-party requests.
   return `
-<script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio,line-clamp,container-queries"></script>
-
 ${code.blocks.html}
 
 <style>

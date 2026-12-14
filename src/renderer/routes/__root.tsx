@@ -50,7 +50,7 @@ import ClientNotificationWindow from '@/pages/ClientNotificationWindow'
 import PictureDialog from '@/pages/PictureDialog'
 import SearchDialog from '@/pages/SearchDialog'
 import platform from '@/platform'
-import { getSettingsSearchParam, navigateToDynamicPath, router } from '@/router'
+import { getSettingsSearchParam, navigateToDynamicPath } from '@/router'
 import Sidebar from '@/Sidebar'
 import * as atoms from '@/stores/atoms'
 import { getRendererDevLaunchOptions } from '@/utils/dev-launch'
@@ -65,11 +65,10 @@ function getSessionIdFromPathname(pathname: string): string | null {
 
 import { initOnboardingStore, onboardingStore } from '@/stores/onboardingStore'
 import * as premiumActions from '@/stores/premiumActions'
-import * as settingActions from '@/stores/settingActions'
 import { initSettingsStore, settingsStore, useLanguage, useSettingsStore, useTheme } from '@/stores/settingsStore'
 import { add as addToast } from '@/stores/toastActions'
 import { useUIStore } from '@/stores/uiStore'
-import { CHATBOX_BUILD_CHANNEL, CHATBOX_BUILD_PLATFORM } from '@/variables'
+import { CHATBOX_BUILD_PLATFORM } from '@/variables'
 import { blobToDataUrl } from './image-creator/-components/constants'
 
 /** The chat wallpaper's image URL on chat routes, or undefined until the image is actually available. */
@@ -141,7 +140,7 @@ function Root() {
   const { t } = useTranslation()
   const startupTranslation = useRef(t)
 
-  const { isExceeded, isExceededResolved } = useVersion()
+  useVersion()
   const location = useLocation()
   const startupPathname = useRef(location.pathname)
   const spellCheck = useSettingsStore((state) => state.spellCheck)
@@ -159,8 +158,6 @@ function Root() {
   const pageViewVisitGate = useRef(createPageViewVisitGate())
   const initialized = useRef(false)
 
-  const setOpenAboutDialog = useUIStore((s) => s.setOpenAboutDialog)
-
   const setRemoteConfig = useSetAtom(atoms.remoteConfigAtom)
 
   useEffect(() => {
@@ -172,83 +169,21 @@ function Root() {
       await Promise.all([initSettingsStore(), initOnboardingStore()])
       void prefetchModelRegistry()
 
-      const syncRemoteConfig = async () => {
-        const remoteConfig = await remote
-          .getRemoteConfig('setting_chatboxai_first')
-          .catch(() => ({ setting_chatboxai_first: false }) as RemoteConfig)
-        setRemoteConfig(async (prev) => ({ ...(await prev), ...remoteConfig }))
-        return remoteConfig
-      }
-
       const launchOptions = getRendererDevLaunchOptions()
-      const skipOnboarding = shouldSkipOnboardingGuide(launchOptions)
-      if (skipOnboarding) {
+      if (shouldSkipOnboardingGuide(launchOptions)) {
         onboardingStore.getState().markCompleted()
-        initialized.current = true
-        if (
-          launchOptions.startPage &&
-          shouldNavigateToStartPage(
-            launchOptions.startPage,
-            location.pathname,
-            location.search as Record<string, unknown>
-          )
-        ) {
-          const { pathname, search } = splitLaunchPath(launchOptions.startPage)
-          navigateToDynamicPath({
-            to: pathname,
-            replace: true,
-            search: Object.keys(search).length > 0 ? search : undefined,
-          })
-        }
-        void syncRemoteConfig()
-        return
       }
 
-      const remoteConfig = await syncRemoteConfig()
-
-      // Skip guide-related checks if already on guide, dev tools, or settings/mcp page
-      if (
-        location.pathname === '/guide' ||
-        location.pathname.startsWith('/dev') ||
-        location.pathname === '/settings/mcp'
-      ) {
-        initialized.current = true
-        return
-      }
-
-      // On store builds (iOS / Google Play), wait for both version AND remoteConfig.current_version
-      // before making guide/navigation decisions. isExceeded depends on both async data sources;
-      // if we only wait for version, remoteConfig may still be empty, causing isExceeded to be
-      // falsely falsy and letting the guide navigation slip through during store review.
-      const isStoreReviewPlatform =
-        CHATBOX_BUILD_PLATFORM === 'ios' ||
-        (CHATBOX_BUILD_PLATFORM === 'android' && CHATBOX_BUILD_CHANNEL === 'google_play')
-      if (isStoreReviewPlatform && !isExceededResolved) {
-        return
-      }
+      void remote
+        .getRemoteConfig('setting_chatboxai_first')
+        .catch(() => ({ setting_chatboxai_first: false }) as RemoteConfig)
+        .then((remoteConfig) => {
+          setRemoteConfig(async (prev) => ({ ...(await prev), ...remoteConfig }))
+        })
 
       initialized.current = true
-
-      // Check if user needs onboarding guide
-      // Conditions: not completed onboarding AND no valid config
-      const onboardingCompleted = onboardingStore.getState().completed
-      const needsSetup = settingActions.needEditSetting()
-
-      // Auto-navigate to guide for new users who need setup
-      if (!isExceeded && !onboardingCompleted && needsSetup) {
-        router.navigate({ to: '/guide', replace: true })
-        return
-      }
-
-      // 是否需要弹出关于窗口（更新后首次启动）
-      // 目前仅在桌面版本更新后首次启动、且网络环境为"外网"的情况下才自动弹窗
-      const shouldShowAboutDialogWhenStartUp = await platform.shouldShowAboutDialogWhenStartUp()
-      if (shouldShowAboutDialogWhenStartUp && remoteConfig.setting_chatboxai_first) {
-        setOpenAboutDialog(true)
-        return
-      }
     })()
-  }, [setOpenAboutDialog, setRemoteConfig, location.pathname, location.search, isExceeded, isExceededResolved])
+  }, [setRemoteConfig])
 
   const showSidebar = useUIStore((s) => s.showSidebar)
   const sidebarWidth = useSidebarWidth()

@@ -1,3 +1,4 @@
+import { isLocalOnlyEnabled } from '@shared/request/local-only'
 import type { TranslationCacheEntry, TranslationOptions, TranslationProvider } from './types'
 
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000 // 7 days
@@ -434,6 +435,16 @@ export async function translateTexts(
   }
 
   if (pendingTexts.length === 0) {
+    return results
+  }
+
+  if (isLocalOnlyEnabled()) {
+    // Local-only mode: never reach external translation providers. Cached
+    // translations stay usable; everything else is returned as-is (the same
+    // contract as "both providers failed").
+    for (let i = 0; i < pendingIndices.length; i++) {
+      results[pendingIndices[i]] = pendingTexts[i]
+    }
     return results
   }
 

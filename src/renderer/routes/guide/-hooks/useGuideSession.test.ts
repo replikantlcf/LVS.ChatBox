@@ -106,7 +106,6 @@ describe('guide import choice', () => {
     await settle(() => result.current.selectUserType('novice'))
     expect(toolNames(result)).toContain('show_provider_settings_button')
     expect(toolNames(result)).not.toContain('show_login_button')
-    expect(toolNames(result)).not.toContain('show_free_trial_link')
     await settle(() => result.current.markGuideCompleted())
     expect(toolNames(result)).toContain('show_import_conversations')
     expect(toolNames(result)).not.toContain('show_auto_new_chat_loading')

@@ -3,6 +3,7 @@ import { applyRegistryOverlays } from '@shared/model-registry/legacy-overrides'
 import { MODELS_DEV_SNAPSHOT } from '@shared/model-registry/snapshot.generated'
 import { transformFullResponse } from '@shared/model-registry/transform'
 import type { ModelRegistryData, ModelsDevResponse } from '@shared/model-registry/types'
+import { isLocalOnlyEnabled } from '@shared/request/local-only'
 import platform from '@/platform'
 
 const BLOB_KEY = 'model-registry-cache-v2'
@@ -99,6 +100,11 @@ export async function getRegistry(): Promise<ModelRegistryData> {
 export function fetchAndUpdateRegistry(
   fallbackData: ModelRegistryData = getRegistrySync()
 ): Promise<ModelRegistryData> {
+  // In local-only mode the registry host must not be reached; serve the bundled
+  // snapshot (or cached data) instead of firing a request that policy would block.
+  if (isLocalOnlyEnabled()) {
+    return Promise.resolve(applyRegistry(fallbackData))
+  }
   if (fetchPromise) return fetchPromise
 
   lastNetworkAttemptAt = Date.now()

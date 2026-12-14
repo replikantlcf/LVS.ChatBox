@@ -1,3 +1,4 @@
+import { LOCAL_API_ORIGIN } from '@shared/request/chatbox-api-origin'
 import type { CSSProperties } from 'react'
 import { GLASS_BAR_CLASS, GLASS_SURFACE_CLASS } from '@/lib/glass-surface'
 
@@ -14,7 +15,8 @@ export const MODEL_SELECTOR_STICKY_BAR_CLASS = `${MODEL_SELECTOR_SURFACE_CLASS} 
 export function getModelSelectorFloatingSurfaceClass(mobile: boolean): string {
   return mobile ? '' : `${MODEL_SELECTOR_SURFACE_CLASS} ${GLASS_SURFACE_CLASS}`
 }
-export const FALLBACK_UPGRADE_URL = 'https://chatboxai.app/#pricing'
+// [privacy-patch] vendor pricing fallback neutralized to the inert local origin
+export const FALLBACK_UPGRADE_URL = `${LOCAL_API_ORIGIN}/#pricing`
 export const DESKTOP_DETAIL_CARD_WIDTH = 320
 export const DESKTOP_DETAIL_CARD_MARGIN = 4
 export const DESKTOP_DETAIL_CARD_OUTER_WIDTH = DESKTOP_DETAIL_CARD_WIDTH + DESKTOP_DETAIL_CARD_MARGIN * 2

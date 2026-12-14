@@ -44,10 +44,7 @@ vi.mock('@/stores/authInfoStore', () => ({
 vi.mock('@/stores/atoms/uiAtoms', () => ({ collapsedProvidersAtom: atom({}) }))
 vi.mock('@/analytics/model-selection', () => ({
   trackListModelClick: vi.fn(),
-  trackProTrialClaimClick: vi.fn(),
   trackSelectModelClick: vi.fn(),
-  trackUpgradeModelClick: vi.fn(),
-  trackProTrialUpgradeClick: vi.fn(),
 }))
 vi.mock('@/packages/remote', () => ({ recordAdvancedModelListClick: vi.fn() }))
 vi.mock('@/platform', () => ({ default: { openLink: vi.fn() } }))
@@ -125,14 +122,12 @@ describe('Pro trial model selector', () => {
     )
     vi.setSystemTime(Date.parse(startsAt) + 1000)
     fireEvent.click(screen.getByRole('button', { name: 'Choose model' }))
-    expect(screen.queryByText('On trial: ends {{time}}')).not.toBeNull()
-    expect(screen.queryByText('Upgrade to Pro')).toBeNull()
     expect(screen.getByRole('button', { name: 'advanced-one' }).getAttribute('data-locked')).toBe('false')
     expect(screen.getByRole('button', { name: 'advanced-two' }).getAttribute('data-locked')).toBe('false')
     fireEvent.click(screen.getByRole('button', { name: 'advanced-two' }))
     expect(onSelect).toHaveBeenCalledWith('chatbox-ai', 'advanced-two')
   })
-  it.each([true, false])('restores the upgrade entry when opening after trial expiry, mobile=%s', (mobile) => {
+  it.each([true, false])('locks advanced models when opening after trial expiry, mobile=%s', (mobile) => {
     state.mobile = mobile
     vi.setSystemTime(Date.parse(startsAt) + 1000)
     render(
@@ -144,8 +139,6 @@ describe('Pro trial model selector', () => {
     )
     vi.setSystemTime(Date.parse(expiresAt) + 1000)
     fireEvent.click(screen.getByRole('button', { name: 'Choose model' }))
-    expect(screen.queryByText('On trial: ends {{time}}')).toBeNull()
-    expect(screen.queryByText('Upgrade to Pro')).not.toBeNull()
     expect(screen.getByRole('button', { name: 'advanced-one' }).getAttribute('data-locked')).toBe('true')
     expect(screen.queryByRole('button', { name: 'advanced-two' })).toBeNull()
   })

@@ -177,10 +177,6 @@ describe('trackGenerateEvent', () => {
       aiProvider: 'Chatbox AI',
       causeErrorCode: 10004,
     })
-    expect(resolveMessageErrorPresentation(result)).toMatchObject({
-      kind: 'quota',
-      cardKind: 'ocr-quota-exhausted',
-    })
   })
 
   test('preserves the daily-free scope when Chatbox AI OCR exhausts quota', () => {
@@ -204,10 +200,6 @@ describe('trackGenerateEvent', () => {
     expect(result.errorExtra).toMatchObject({
       aiProvider: 'Chatbox AI',
       causeErrorCode: 20039,
-    })
-    expect(resolveMessageErrorPresentation(result)).toMatchObject({
-      kind: 'quota',
-      cardKind: 'free-ocr-quota-exhausted',
     })
   })
 })

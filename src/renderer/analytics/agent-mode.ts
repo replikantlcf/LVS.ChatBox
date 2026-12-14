@@ -67,31 +67,6 @@ export function trackMemoryClick(context: AgentModeTrackingContext, enabled: boo
   trackJkClickEvent(JK_EVENTS.MEMORY_CLICK, buildAgentModeTrackingOptions(context, enabled ? 'on' : 'off'))
 }
 
-export function trackAgentModeFreePointsCard(context: AgentModeTrackingContext) {
-  const baseOptions = buildChatJkTrackingOptions(context)
-  trackJkAutoEvent(JK_EVENTS.AGENT_MODE_FREE_POINTS_CARD, {
-    ...baseOptions,
-    props: {
-      ...baseOptions.props,
-      content_add_info: {
-        content: context.provider ?? null,
-      },
-      ...(context.model ? { content_info: { type: context.model } } : {}),
-    },
-  })
-}
-
-export function trackAgentModeFreePointsCardClick(context: AgentModeTrackingContext) {
-  trackJkClickEvent(
-    JK_EVENTS.AGENT_MODE_FREE_POINTS_CARD_CLICK,
-    buildAgentModeTrackingOptions(context, 'free_points_claim')
-  )
-}
-
-export function trackAgentModeFreePointsClaimSuccess(context: AgentModeTrackingContext) {
-  trackJkAutoEvent(JK_EVENTS.AGENT_MODE_FREE_POINTS_CLAIM_SUCCESS, buildChatJkTrackingOptions(context))
-}
-
 export function trackAgentModeSuggested(props: { hasFiles: boolean; fileCount: number }) {
   trackEvent('agent_mode_suggested', {
     has_files: toBooleanString(props.hasFiles),

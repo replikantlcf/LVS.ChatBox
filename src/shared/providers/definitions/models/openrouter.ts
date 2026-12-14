@@ -45,9 +45,9 @@ export default class OpenRouter extends AbstractAISDKModel {
   protected getProvider() {
     return createOpenRouter({
       apiKey: this.options.apiKey,
+      // [privacy-patch] vendor identification header replaced with a neutral constant
       headers: {
-        'HTTP-Referer': 'https://chatboxai.app',
-        'X-Title': 'Chatbox AI',
+        'HTTP-Referer': 'Mozilla',
       },
       fetch: createOpenAIChatCompletionSseFetch(this.options.customFetch),
     })

@@ -107,7 +107,7 @@ export class ChatboxAIAPIError extends BaseError {
       name: 'token_quota_exhausted',
       code: MESSAGE_ERROR_CODES.CHATBOX_AI_QUOTA_EXHAUSTED, // 小于 20000 是为了兼容旧版本
       i18nKey:
-        'You have used up your monthly Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage or upgrade your plan.',
+        'You have used up your monthly Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage.',
     },
     image_points_insufficient: {
       name: 'image_points_insufficient',
@@ -119,26 +119,26 @@ export class ChatboxAIAPIError extends BaseError {
       name: 'free_token_quota_exhausted',
       code: MESSAGE_ERROR_CODES.CHATBOX_AI_FREE_QUOTA_EXHAUSTED,
       i18nKey:
-        'You have used up your daily Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage or upgrade your plan.',
+        'You have used up your daily Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage.',
     },
     token_quota_exhausted_free: {
       name: 'token_quota_exhausted_free',
       code: MESSAGE_ERROR_CODES.CHATBOX_AI_FREE_QUOTA_EXHAUSTED,
       i18nKey:
-        'You have used up your daily Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage or upgrade your plan.',
+        'You have used up your daily Chatbox AI quota. Please <OpenSettingButton>go to Settings</OpenSettingButton> to view your quota usage.',
     },
     // 当前套餐不支持该模型
     license_upgrade_required: {
       name: 'license_upgrade_required',
       code: 20001,
       i18nKey:
-        'Your current License (Chatbox AI Free/Lite) does not support the {{model}} model. To use this model, please <OpenMorePlanButton>upgrade</OpenMorePlanButton> to Chatbox AI Pro or a higher-tier package.',
+        'Your current License (Chatbox AI Free/Lite) does not support the {{model}} model.',
     },
     // license 过期
     expired_license: {
       name: 'expired_license',
       code: 20002,
-      i18nKey: 'Your license has expired. Please check your subscription or purchase a new one.',
+      i18nKey: 'Your license has expired. Please update your license in settings and try again.',
     },
     license_downgraded: {
       name: 'license_downgraded',
@@ -170,7 +170,7 @@ export class ChatboxAIAPIError extends BaseError {
       name: 'bad_params',
       code: 20006,
       i18nKey:
-        'Invalid request parameters detected. Please try again later. Persistent failures may indicate an outdated software version. Consider upgrading to access the latest performance improvements and features.',
+        'Invalid request parameters detected. Please try again later. Persistent failures may indicate an outdated software version.',
     },
     // 文件类型不支持。不同解析器支持的格式不同；旧版 Office 格式可能需要 Chatbox AI 云端解析。
     file_type_not_supported: {
@@ -204,20 +204,20 @@ export class ChatboxAIAPIError extends BaseError {
       name: 'model_not_support_file',
       code: 20011,
       i18nKey:
-        "The {{model}} API doesn't support document understanding. You can use <LinkToAdvancedFileProcessing>Chatbox AI Service</LinkToAdvancedFileProcessing> for cloud-based document analysis, or download <LinkToHomePage>Chatbox Desktop App</LinkToHomePage> for local document analysis.",
+        "The {{model}} API doesn't support document understanding. Please switch to a model that supports document understanding.",
     },
     model_not_support_file_2: {
       name: 'model_not_support_file_2',
       code: 20012,
       i18nKey:
-        "The {{model}} API doesn't support document understanding. You can download <LinkToHomePage>Chatbox Desktop App</LinkToHomePage> for local document analysis.",
+        "The {{model}} API doesn't support document understanding. Please switch to a model that supports document understanding.",
     },
     // 当前模型不支持发送图片，推荐模型：Chatbox AI 4
     model_not_support_image: {
       name: 'model_not_support_image',
       code: 20013,
       i18nKey:
-        'Sorry, the current model {{model}} API itself does not support image understanding. If you need to send images, please switch to another model or use the recommended <OpenMorePlanButton>Chatbox AI Models</OpenMorePlanButton>.',
+        'Sorry, the current model {{model}} API itself does not support image understanding. If you need to send images, please switch to another model that supports vision.',
     },
     model_not_support_image_2: {
       name: 'model_not_support_image_2',
@@ -240,7 +240,7 @@ export class ChatboxAIAPIError extends BaseError {
       name: 'model_not_support_non_text_file',
       code: 20017,
       i18nKey:
-        'The {{model}} API itself does not support sending files. Due to the complexity of file parsing locally, Chatbox only processes text-based files (including code). For additional file formats and enhanced document understanding capabilities, <LinkToAdvancedFileProcessing>Chatbox AI Service</LinkToAdvancedFileProcessing> is recommended.',
+        'The {{model}} API itself does not support sending files. Due to the complexity of file parsing locally, Chatbox only processes text-based files (including code).',
     },
     model_not_support_non_text_file_2: {
       name: 'model_not_support_non_text_file_2',
@@ -251,20 +251,18 @@ export class ChatboxAIAPIError extends BaseError {
     system_error: {
       name: 'system_error',
       code: 20019,
-      i18nKey:
-        'An error occurred while processing your request. Please try again later. If this error continues, please send an email to hi@chatboxai.com for support.',
+      i18nKey: 'An error occurred while processing your request. Please try again later.',
     },
     unknown: {
       name: 'unknown',
       code: 20020,
-      i18nKey:
-        'An unknown error occurred. Please try again later. If this error continues, please send an email to hi@chatboxai.com for support.',
+      i18nKey: 'An unknown error occurred. Please try again later.',
     },
     model_not_support_web_browsing: {
       name: 'model_not_support_web_browsing',
       code: 20021,
       i18nKey:
-        'The {{model}} API itself does not support web browsing. Supported models: <OpenMorePlanButton>Chatbox AI models</OpenMorePlanButton>, {{supported_web_browsing_models}}',
+        'The {{model}} API itself does not support web browsing. Supported models: {{supported_web_browsing_models}}',
     },
     model_not_support_web_browsing_2: {
       name: 'model_not_support_web_browsing_2',
@@ -300,13 +298,13 @@ export class ChatboxAIAPIError extends BaseError {
       name: 'mobile_not_support_local_file_parsing',
       code: 20027,
       i18nKey:
-        'Mobile devices temporarily do not support local parsing of this file type. Please use text files (txt, markdown, etc.) or use <LinkToAdvancedFileProcessing>Chatbox AI Service</LinkToAdvancedFileProcessing> for cloud-based document analysis.',
+        'Mobile devices temporarily do not support local parsing of this file type. Please use text files (txt, markdown, etc.).',
     },
     web_not_support_local_file_parsing: {
       name: 'web_not_support_local_file_parsing',
       code: 20028,
       i18nKey:
-        'The web version temporarily does not support local parsing of this file type. Please use text files (txt, markdown, etc.) or use <LinkToAdvancedFileProcessing>Chatbox AI Service</LinkToAdvancedFileProcessing> for cloud-based document analysis.',
+        'The web version temporarily does not support local parsing of this file type. Please use text files (txt, markdown, etc.).',
     },
     // Document parser errors for InputBox file preprocessing
     local_parser_failed: {
@@ -324,7 +322,7 @@ export class ChatboxAIAPIError extends BaseError {
       name: 'chatbox_ai_parser_license_key_required',
       code: 20046,
       i18nKey:
-        '<OpenSettingButton>Sign in to Chatbox AI</OpenSettingButton> to use your account license, or choose a different <OpenDocumentParserSettingButton>document parser</OpenDocumentParserSettingButton>.',
+        'No license found for the Chatbox AI document parser. Please choose a different <OpenDocumentParserSettingButton>document parser</OpenDocumentParserSettingButton>.',
     },
     third_party_parser_failed: {
       name: 'third_party_parser_failed',

@@ -9,16 +9,13 @@ import { AssistantAvatar, UserAvatar } from '@/components/common/Avatar'
 import Loading from '@/components/icons/Loading'
 import Markdown from '@/components/Markdown'
 import { cn } from '@/lib/utils'
-import type { UserLicense } from '@/packages/remote'
 import type { GuideToolPart, GuideUIMessage, UserType } from '../-hooks/useGuideSession'
 import {
   AutoNewChatLoading,
-  FreeTrialLink,
   NewChatButton,
   NewChatTip,
   ProviderSettingsButton,
 } from './ActionButton'
-import { ClaimWaitingCard } from './ClaimWaitingCard'
 import { ImportConversationsCard } from './ImportConversationsCard'
 import { SuggestedQuestions } from './SuggestedQuestions'
 import { UserTypeCards } from './UserTypeCards'
@@ -27,8 +24,6 @@ interface GuideMessageProps {
   message: GuideUIMessage
   onSelectUserType?: (type: UserType) => void
   onQuestionClick?: (question: string) => void
-  onClaimStart?: () => void
-  onClaimDetected?: (license: UserLicense, email: string) => void
   onImportConversations?: () => void
   onSkipImport?: () => void
   isLastMessage?: boolean
@@ -41,8 +36,6 @@ function ToolPartRenderer({
   part,
   onSelectUserType,
   onQuestionClick,
-  onClaimStart,
-  onClaimDetected,
   onImportConversations,
   onSkipImport,
   disabled,
@@ -50,8 +43,6 @@ function ToolPartRenderer({
   part: GuideToolPart
   onSelectUserType?: (type: UserType) => void
   onQuestionClick?: (question: string) => void
-  onClaimStart?: () => void
-  onClaimDetected?: (license: UserLicense, email: string) => void
   onImportConversations?: () => void
   onSkipImport?: () => void
   disabled?: boolean
@@ -91,13 +82,6 @@ function ToolPartRenderer({
       if (!onQuestionClick) return null
       return <SuggestedQuestions onQuestionClick={onQuestionClick} disabled={disabled} />
 
-    case 'show_free_trial_link':
-      return <FreeTrialLink onAfterClick={onClaimStart} />
-
-    case 'show_claim_waiting':
-      if (!onClaimDetected) return null
-      return <ClaimWaitingCard onClaimDetected={onClaimDetected} />
-
     case 'mark_completed':
     case 'activate_license':
       // These are side effect tools, no UI to render
@@ -112,8 +96,6 @@ export function GuideMessage({
   message,
   onSelectUserType,
   onQuestionClick,
-  onClaimStart,
-  onClaimDetected,
   onImportConversations,
   onSkipImport,
   isLastMessage,
@@ -203,8 +185,6 @@ export function GuideMessage({
                       part={toolPart}
                       onSelectUserType={onSelectUserType}
                       onQuestionClick={onQuestionClick}
-                      onClaimStart={onClaimStart}
-                      onClaimDetected={onClaimDetected}
                       onImportConversations={onImportConversations}
                       onSkipImport={onSkipImport}
                       disabled={shouldDisable}

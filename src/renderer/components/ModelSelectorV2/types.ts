@@ -53,7 +53,6 @@ export type DesktopDetailState = {
   key: string
   model: DetailModel
   pricingLink?: string
-  upgradeLink?: string
   left: number
   top: number
 }

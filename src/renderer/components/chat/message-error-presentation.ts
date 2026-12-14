@@ -1,13 +1,5 @@
 import { ChatboxAIAPIError, MESSAGE_ERROR_CODES } from '@shared/models/errors'
-import type { ChatboxAIPlanType, Message } from '@shared/types'
-
-export type QuotaCardKind =
-  | 'quota-exhausted'
-  | 'free-quota-exhausted'
-  | 'ocr-quota-exhausted'
-  | 'free-ocr-quota-exhausted'
-
-export type QuotaCardAction = 'upgrade-plan' | 'buy-expansion-pack'
+import type { Message } from '@shared/types'
 
 type MessageErrorDetails = {
   errorMessage: string
@@ -16,12 +8,6 @@ type MessageErrorDetails = {
 
 export type MessageErrorPresentation = MessageErrorDetails &
   (
-    | {
-        kind: 'quota'
-        cardKind: QuotaCardKind
-        action: QuotaCardAction
-      }
-    | { kind: 'agent-mode-reward' }
     | { kind: 'context-limit' }
     | { kind: 'ocr-failed'; provider: string }
     | { kind: 'api'; providerId?: string; httpStatusCode?: number }
@@ -31,9 +17,6 @@ export type MessageErrorPresentation = MessageErrorDetails &
     | { kind: 'known-chatbox-api'; errorCode: number }
     | { kind: 'unknown' }
   )
-
-const LEGACY_OCR_QUOTA_ERROR_CODE = MESSAGE_ERROR_CODES.FILE_PREPROCESS_FAILED
-const LEGACY_FREE_OCR_QUOTA_ERROR_CODE = MESSAGE_ERROR_CODES.FILE_STORAGE_QUOTA_EXCEEDED
 
 function isHtmlContent(text: string): boolean {
   const trimmed = text.trimStart().toLowerCase()
@@ -90,57 +73,12 @@ function isContextLengthError(errorText: string | null | undefined): boolean {
   )
 }
 
-function resolveQuotaCardKind(msg: Message): QuotaCardKind | undefined {
-  switch (msg.errorCode) {
-    case MESSAGE_ERROR_CODES.CHATBOX_AI_QUOTA_EXHAUSTED:
-      return 'quota-exhausted'
-    case MESSAGE_ERROR_CODES.CHATBOX_AI_FREE_QUOTA_EXHAUSTED:
-      return 'free-quota-exhausted'
-    case MESSAGE_ERROR_CODES.CHATBOX_AI_OCR_QUOTA_EXHAUSTED:
-      return 'ocr-quota-exhausted'
-    case MESSAGE_ERROR_CODES.CHATBOX_AI_FREE_OCR_QUOTA_EXHAUSTED:
-      return 'free-ocr-quota-exhausted'
-    // Older builds may have persisted OCR quota errors with codes already owned
-    // by file preprocessing. The cause code is the stable discriminator; file
-    // errors do not carry it and continue through the generic Chatbox error path.
-    case LEGACY_OCR_QUOTA_ERROR_CODE:
-      return msg.errorExtra?.causeErrorCode === MESSAGE_ERROR_CODES.CHATBOX_AI_QUOTA_EXHAUSTED
-        ? 'ocr-quota-exhausted'
-        : undefined
-    case LEGACY_FREE_OCR_QUOTA_ERROR_CODE:
-      return msg.errorExtra?.causeErrorCode === MESSAGE_ERROR_CODES.CHATBOX_AI_FREE_QUOTA_EXHAUSTED
-        ? 'free-ocr-quota-exhausted'
-        : undefined
-  }
-  return undefined
-}
-
-export function resolveQuotaCardAction(cardKind: QuotaCardKind, licensePlan?: ChatboxAIPlanType): QuotaCardAction {
-  const freeQuota = cardKind === 'free-quota-exhausted' || cardKind === 'free-ocr-quota-exhausted'
-  return licensePlan === 'pro_plus' && !freeQuota ? 'buy-expansion-pack' : 'upgrade-plan'
-}
-
-export function resolveMessageErrorPresentation(
-  msg: Message,
-  options: { licensePlan?: ChatboxAIPlanType } = {}
-): MessageErrorPresentation {
+export function resolveMessageErrorPresentation(msg: Message): MessageErrorPresentation {
   const details = {
     errorMessage: resolveErrorMessage(msg),
     requestId: resolveRequestId(msg),
   }
-  const cardKind = resolveQuotaCardKind(msg)
-  if (cardKind) {
-    return {
-      ...details,
-      kind: 'quota',
-      cardKind,
-      action: resolveQuotaCardAction(cardKind, options.licensePlan),
-    }
-  }
 
-  if (msg.errorCode === MESSAGE_ERROR_CODES.CHATBOX_AI_FREE_AGENT_MODE_QUOTA_EXHAUSTED) {
-    return { ...details, kind: 'agent-mode-reward' }
-  }
   if (isContextLengthError(msg.error) || isContextLengthError(details.errorMessage)) {
     return { ...details, kind: 'context-limit' }
   }
