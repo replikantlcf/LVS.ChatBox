@@ -1,6 +1,9 @@
 // Polyfills first: ES modules evaluate in import order, so this runs before any
 // other module (and before anything that can start a request).
 import './setup/load_polyfill'
+// Forward uncaught renderer errors (with stacks) to the main-process log so
+// production white screens can be diagnosed from main.log alone.
+import './setup/global-error-log'
 import { SplashScreen } from '@capacitor/splash-screen'
 import { ChatboxProvider } from '@chatbox/react'
 import '@mantine/core/styles.css'

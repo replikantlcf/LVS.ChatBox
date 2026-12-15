@@ -525,9 +525,9 @@ async function createWindow() {
   mainWindow.webContents.on('render-process-gone', (_event, details) => {
     taskCloseProtected = false
     taskQuitRequested = false
+    log.warn(`[renderer] process gone: reason=${details.reason} exitCode=${details.exitCode}`)
     // The OS or the user ended the process; nothing in the renderer failed.
     if (details.reason === 'killed' || details.reason === 'clean-exit') {
-      log.warn(`Renderer process exited: ${details.reason} (exit code ${details.exitCode})`)
       return
     }
     reportMainProcessError(new Error(`Renderer process exited unexpectedly: ${details.reason}`), {
@@ -542,15 +542,21 @@ async function createWindow() {
     })
   })
 
+  // [diagnostics] Production builds persist no renderer-side output; mirror console
+  // errors and failed resource loads into the main log so white-screen reports can
+  // be diagnosed from main.log alone.
+  mainWindow.webContents.on('console-message', (_event, level, message, line, sourceId) => {
+    if (level >= 2 || message.includes('Uncaught')) {
+      log.error(`[renderer] L${level} ${message} (${sourceId}:${line})`)
+    }
+  })
+  mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+    log.error(
+      `[renderer] did-fail-load ${errorCode}: ${errorDescription} url=${validatedURL} mainFrame=${isMainFrame}`
+    )
+  })
+
   if (IS_HARMONY_BUILD) {
-    mainWindow.webContents.on('console-message', (_event, level, message, line, sourceId) => {
-      if (level >= 2) {
-        log.error(`[Harmony renderer] ${message} (${sourceId}:${line})`)
-      }
-    })
-    mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription) => {
-      log.error(`[Harmony renderer] did-fail-load ${errorCode}: ${errorDescription}`)
-    })
     const harmonyWindow = mainWindow as BrowserWindow & { setUseNativeFrame?: (visible: boolean) => void }
     if (typeof harmonyWindow.setUseNativeFrame === 'function') {
       harmonyWindow.setUseNativeFrame(false)
