@@ -51,6 +51,24 @@ exports.default = async function ensureAppDeps(context) {
     }
   }
 
+  // Cross-platform packaging: `npm ci` only installs the optional @libsql bindings
+  // matching the build host. Copy the remaining platform bindings available in the
+  // workspace root (e.g. win32-x64-msvc when building Windows from Linux) into the
+  // nested location the lockfile uses, so the target platform resolves its native
+  // module at runtime instead of degrading to "[libsql] Native module not found".
+  const rootLibsqlDir = path.join(projectDir, 'node_modules', '@libsql')
+  const nestedLibsqlDir = path.join(nodeModulesDir, '@libsql', 'client', 'node_modules', '@libsql')
+  if (fs.existsSync(rootLibsqlDir) && fs.existsSync(nestedLibsqlDir)) {
+    for (const name of fs.readdirSync(rootLibsqlDir)) {
+      if (!/^(win32|darwin)-/.test(name)) continue
+      const srcPath = path.join(rootLibsqlDir, name)
+      const destPath = path.join(nestedLibsqlDir, name)
+      if (fs.existsSync(destPath)) continue
+      fs.cpSync(srcPath, destPath, { recursive: true })
+      console.log(`[ensure-app-deps] Added cross-platform binding: @libsql/${name}`)
+    }
+  }
+
   console.log('[ensure-app-deps] Done.')
 }
 
