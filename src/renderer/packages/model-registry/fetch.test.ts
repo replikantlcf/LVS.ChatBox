@@ -191,4 +191,39 @@ describe('model-registry fetch', () => {
     expect(getRegistrySync().openai['snapshot-model']).toBeDefined()
     setLocalOnlyPolicy({ enabled: false, allowedHosts: [] })
   })
+
+  it('keeps the registry version stable for repeated local-only refresh attempts', async () => {
+    const { setLocalOnlyPolicy } = await import('@shared/request/local-only')
+    setLocalOnlyPolicy({ enabled: true, allowedHosts: [] })
+    mockGetStoreBlob.mockResolvedValue(null)
+
+    const {
+      prefetchModelRegistry,
+      requestUnknownModelRegistryRefresh,
+      fetchAndUpdateRegistry,
+      getRegistryVersion,
+      subscribeRegistry,
+    } = await import('./fetch')
+    await prefetchModelRegistry()
+
+    // Regression: a render-time lookup for a model missing from the bundled
+    // snapshot used to re-apply the registry on every call, bumping the version
+    // and re-triggering the lookup in an endless update loop (React #185).
+    let notifications = 0
+    const unsubscribe = subscribeRegistry(() => {
+      notifications += 1
+    })
+    const versionAfterPrefetch = getRegistryVersion()
+
+    expect(await requestUnknownModelRegistryRefresh()).toBeNull()
+    await fetchAndUpdateRegistry()
+    await fetchAndUpdateRegistry()
+
+    expect(getRegistryVersion()).toBe(versionAfterPrefetch)
+    expect(notifications).toBe(0)
+    expect(fetch).not.toHaveBeenCalled()
+
+    unsubscribe()
+    setLocalOnlyPolicy({ enabled: false, allowedHosts: [] })
+  })
 })

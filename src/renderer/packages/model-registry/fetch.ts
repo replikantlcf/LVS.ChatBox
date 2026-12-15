@@ -102,7 +102,12 @@ export function fetchAndUpdateRegistry(
 ): Promise<ModelRegistryData> {
   // In local-only mode the registry host must not be reached; serve the bundled
   // snapshot (or cached data) instead of firing a request that policy would block.
+  // Re-applying the registry on every call would bump registryVersion and notify
+  // listeners in a tight loop for render-time callers (e.g. InputBox memos looking
+  // up a custom model missing from the snapshot), so materialize the runtime
+  // registry only once and hand back the current data afterwards.
   if (isLocalOnlyEnabled()) {
+    if (memoryCache) return Promise.resolve(memoryCache)
     return Promise.resolve(applyRegistry(fallbackData))
   }
   if (fetchPromise) return fetchPromise
@@ -158,6 +163,11 @@ export async function prefetchModelRegistry(): Promise<void> {
  * ids do not hit the network on every request.
  */
 export function requestUnknownModelRegistryRefresh(): Promise<ModelRegistryData> | null {
+  // Local-only mode can never reach the registry host, so treat every request as
+  // cooled down. Without this, render-time lookups for models missing from the
+  // bundled snapshot (custom endpoints) would re-apply the registry on every
+  // render and spin in an update loop.
+  if (isLocalOnlyEnabled()) return null
   if (fetchPromise) return fetchPromise
   if (lastNetworkAttemptAt > 0 && Date.now() - lastNetworkAttemptAt < UNKNOWN_MODEL_REFRESH_COOLDOWN_MS) {
     return null
