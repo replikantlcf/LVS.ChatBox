@@ -754,6 +754,42 @@ describe('reasoning-control', () => {
     expect(customAnthropicMismatch.disabledReason).toBe('requires-anthropic-api-style')
   })
 
+  it('supports Qwen thinking models on custom OpenAI-compatible providers', () => {
+    const custom = 'my-local-engine'
+    const qwen3 = model('qwen3-32b', 'openai')
+    const qwen4 = model('qwen4-35b-a3b', 'openai')
+
+    expect(getReasoningControlCapabilities(custom, qwen3)).toEqual({ supported: true, kind: 'budget' })
+    expect(getReasoningControlCapabilities(custom, qwen4)).toEqual({ supported: true, kind: 'budget' })
+    // Missing apiStyle is treated as OpenAI-compatible, like the DeepSeek path.
+    expect(getReasoningControlCapabilities(custom, model('qwen3-32b')).supported).toBe(true)
+    expect(
+      getReasoningControlOptions(custom, qwen3).map((option) => option.level)
+    ).toEqual(['default', 'off', 'low', 'medium', 'high'])
+
+    const medium = getReasoningProviderOptions(custom, qwen3, 'medium')
+    expect(medium?.openaiCompatible).toEqual({ enable_thinking: true, thinking_budget: 4096 })
+    expect(getReasoningControlLevel(custom, qwen3, medium)).toBe('medium')
+
+    const off = getReasoningProviderOptions(custom, qwen4, 'off')
+    expect(off?.openaiCompatible).toEqual({ enable_thinking: false })
+    expect(getReasoningControlLevel(custom, qwen4, off)).toBe('off')
+
+    // 'default' sends no reasoning parameters.
+    expect(getReasoningProviderOptions(custom, qwen3, 'default')).toBeUndefined()
+    // Non-OpenAI API styles keep the official-provider requirement.
+    expect(getReasoningControlCapabilities(custom, model('qwen3-32b', 'anthropic')).supported).toBe(false)
+  })
+
+  it('keeps Qwen thinking models on official providers for non-custom endpoints', () => {
+    // ChatboxAI serving a Qwen id over OpenAI style still flags the API-style mismatch.
+    const chatboxQwen = getReasoningControlCapabilities(ModelProviderEnum.ChatboxAI, model('qwen3-32b', 'openai'))
+    expect(chatboxQwen.supported).toBe(false)
+    expect(chatboxQwen.disabledReason).toBe('requires-qwen-api-style')
+    // A non-Qwen model on a custom OpenAI endpoint stays unsupported.
+    expect(getReasoningControlCapabilities('my-local-engine', model('some-chat-model', 'openai')).supported).toBe(false)
+  })
+
   it('uses OpenRouter reasoning controls for reasoning-capable OpenRouter models', () => {
     const modelInfo: ProviderModelInfo = {
       modelId: 'anthropic/claude-sonnet-4.6',

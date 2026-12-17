@@ -162,7 +162,7 @@ const CLAUDE_BUDGET_MODELS = [
   /(?:^|\/)claude-haiku-4-5/i,
   /(?:^|\/)claude-opus-4(?![.-]?5)(?![.-]?7)(?![.-]?8)/i,
 ]
-const QWEN_THINKING_MODELS = [/^qwen3/i, /(?:^|\/)qwen3/i]
+const QWEN_THINKING_MODELS = [/^(?:qwen3|qwen4)/i, /(?:^|\/)(?:qwen3|qwen4)/i]
 const GROK_REASONING_EFFORT_MODELS = [
   /(?:^|\/)grok-4\.3(?:-latest)?$/i,
   /(?:^|\/)grok-4(?:-latest|-0709)?$/i,
@@ -302,9 +302,23 @@ export function pickOpenAICompatibleReasoningOptions(
   providerOptions: ProviderOptions | undefined
 ): ProviderOptions['openaiCompatible'] {
   const reasoningEffort = providerOptions?.openai?.reasoningEffort ?? providerOptions?.openaiCompatible?.reasoningEffort
-  if (reasoningEffort === undefined) return undefined
-  if (!isOpenAIReasoningEffortSupported(modelId, reasoningEffort)) return undefined
-  return { reasoningEffort }
+  const effort =
+    reasoningEffort !== undefined && isOpenAIReasoningEffortSupported(modelId, reasoningEffort)
+      ? { reasoningEffort }
+      : undefined
+  // Qwen thinking models take `enable_thinking`/`thinking_budget` as top-level body params
+  // on OpenAI-compatible endpoints (the official Qwen compatible mode does the same), so
+  // they cross this boundary for Qwen model ids only.
+  const compatible = providerOptions?.openaiCompatible
+  const qwenThinking =
+    matchesAny(modelId, QWEN_THINKING_MODELS) && compatible?.enable_thinking !== undefined
+      ? {
+          enable_thinking: compatible.enable_thinking,
+          ...(compatible.thinking_budget !== undefined ? { thinking_budget: compatible.thinking_budget } : {}),
+        }
+      : undefined
+  if (!effort && !qwenThinking) return undefined
+  return { ...qwenThinking, ...effort }
 }
 
 function isOpenAIStyleEffectiveProvider(provider: ModelProvider | undefined): boolean {
@@ -379,6 +393,18 @@ function isOpenAICompatibleApiStyle(provider: ModelProvider | undefined, model: 
   return (
     (provider === ModelProviderEnum.ChatboxAI || isOpenCodeGatewayProvider(provider) || isCustomProviderId(provider)) &&
     (!model.apiStyle || model.apiStyle === 'openai')
+  )
+}
+
+// Qwen thinking models (qwen3*/qwen4*) served through a user-created OpenAI-compatible
+// provider accept the same `enable_thinking`/`thinking_budget` body params as the
+// official Qwen API, so they get budget controls there too. Built-in Qwen/QwenPortal
+// providers keep using their own branch below.
+function isCustomQwenThinkingModel(provider: ModelProvider | undefined, model: ProviderModelInfo): boolean {
+  return (
+    isCustomProviderId(provider) &&
+    isOpenAICompatibleApiStyle(provider, model) &&
+    matchesAny(model.modelId, QWEN_THINKING_MODELS)
   )
 }
 
@@ -642,6 +668,9 @@ export function getReasoningControlCapabilities(
   ) {
     return { supported: true, kind: 'budget' }
   }
+  if (model && isCustomQwenThinkingModel(provider, model)) {
+    return { supported: true, kind: 'budget' }
+  }
   if (effectiveProvider === ModelProviderEnum.XAI && matchesAny(modelId, GROK_REASONING_EFFORT_MODELS)) {
     return { supported: true, kind: 'xai-effort' }
   }
@@ -691,7 +720,8 @@ function getApiStyleDisabledReason(
     matchesAny(modelId, QWEN_THINKING_MODELS) &&
     effectiveProvider !== ModelProviderEnum.Qwen &&
     effectiveProvider !== ModelProviderEnum.QwenPortal &&
-    !isOpenCodeGatewayProvider(provider)
+    !isOpenCodeGatewayProvider(provider) &&
+    !isCustomQwenThinkingModel(provider, model)
   ) {
     return 'requires-qwen-api-style'
   }
@@ -754,6 +784,9 @@ function deriveReasoningControlLevel(
       providerOptions?.deepseek?.reasoningEffort
     )
   }
+  if (model && isCustomQwenThinkingModel(provider, model)) {
+    return deriveQwenBudgetLevel(providerOptions?.openaiCompatible)
+  }
   if (effectiveProvider === ModelProviderEnum.Claude) {
     if (capabilities.kind === 'anthropic-adaptive-effort' || capabilities.kind === 'anthropic-effort') {
       return normalizeEffortToLevel(providerOptions?.claude?.effort)
@@ -799,13 +832,7 @@ function deriveReasoningControlLevel(
     )
   }
   if (effectiveProvider === ModelProviderEnum.Qwen || effectiveProvider === ModelProviderEnum.QwenPortal) {
-    const openaiCompatible = providerOptions?.openaiCompatible
-    if (openaiCompatible?.enable_thinking === false) return 'off'
-    if (openaiCompatible?.enable_thinking !== true) return 'default'
-    const budget = openaiCompatible.thinking_budget
-    if (budget !== undefined && budget >= QWEN_THINKING_BUDGET_BY_LEVEL.high) return 'high'
-    if (budget !== undefined && budget >= QWEN_THINKING_BUDGET_BY_LEVEL.medium) return 'medium'
-    return 'low'
+    return deriveQwenBudgetLevel(providerOptions?.openaiCompatible)
   }
   return 'default'
 }
@@ -881,6 +908,8 @@ export function getReasoningProviderOptions(
       next.claude = { thinking: { type: 'disabled', budgetTokens: 0 } }
     } else if (isOpenAICompatibleApiStyle(provider, model as ProviderModelInfo) && isDeepSeekThinkingModel(model)) {
       next.deepseek = { thinking: { type: 'disabled' } }
+    } else if (model && isCustomQwenThinkingModel(provider, model)) {
+      next.openaiCompatible = { enable_thinking: false }
     } else if (isOpenAIStyleEffectiveProvider(effectiveProvider)) {
       next.openai = {
         reasoningEffort: getOpenAIReasoningEffort(model?.modelId || '', level),
@@ -921,6 +950,11 @@ export function getReasoningProviderOptions(
       ...(isDeepSeekReasoningEffortModel(model?.modelId || '')
         ? { reasoningEffort: DEEPSEEK_EFFORT_BY_LEVEL[level] }
         : {}),
+    }
+  } else if (model && isCustomQwenThinkingModel(provider, model)) {
+    next.openaiCompatible = {
+      enable_thinking: true,
+      thinking_budget: QWEN_THINKING_BUDGET_BY_LEVEL[level],
     }
   } else if (isOpenAIStyleEffectiveProvider(effectiveProvider)) {
     // Keep compatible wire mappings in pickOpenAICompatibleReasoningOptions in sync when
@@ -1005,6 +1039,15 @@ function deriveDeepSeekResponsesLevel(modelId: string, effort: string | undefine
   if (!isDeepSeekReasoningEffortModel(modelId) || !effort) return 'default'
   if (effort === 'none') return 'off'
   return normalizeDeepSeekEffortToLevel(effort)
+}
+
+function deriveQwenBudgetLevel(openaiCompatible: ProviderOptions['openaiCompatible']): ReasoningControlLevel {
+  if (openaiCompatible?.enable_thinking === false) return 'off'
+  if (openaiCompatible?.enable_thinking !== true) return 'default'
+  const budget = openaiCompatible.thinking_budget
+  if (budget !== undefined && budget >= QWEN_THINKING_BUDGET_BY_LEVEL.high) return 'high'
+  if (budget !== undefined && budget >= QWEN_THINKING_BUDGET_BY_LEVEL.medium) return 'medium'
+  return 'low'
 }
 
 function normalizeDeepSeekEffortToLevel(effort: string | undefined): ReasoningControlLevel {

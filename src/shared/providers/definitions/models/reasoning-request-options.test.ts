@@ -649,6 +649,43 @@ describe('reasoning request options', () => {
     })
   })
 
+  it('forwards Qwen thinking params for custom OpenAI providers serving Qwen models', () => {
+    const customOpenAI = new CustomOpenAI(
+      {
+        apiKey: 'test-key',
+        apiHost: 'http://127.0.0.1:8000/v1',
+        apiPath: '/chat/completions',
+        model: {
+          modelId: 'qwen3-32b',
+          type: 'chat',
+          apiStyle: 'openai',
+          providerId: 'my-local-engine',
+        },
+      },
+      createDependencies()
+    )
+
+    const settings = (customOpenAI as unknown as ResolveCallSettingsHarness).resolveCallSettings({
+      providerOptions: {
+        openaiCompatible: {
+          enable_thinking: true,
+          thinking_budget: 4096,
+        },
+      },
+    })
+
+    expect(settings.providerOptions).toEqual({
+      openaiCompatible: {
+        enable_thinking: true,
+        thinking_budget: 4096,
+      },
+      'Custom OpenAI': {
+        enable_thinking: true,
+        thinking_budget: 4096,
+      },
+    })
+  })
+
   it('leaves reasoning provider options untouched when the provider id is unknown', () => {
     // Defensive default: without a provider id we cannot positively classify support,
     // so options must pass through unchanged.

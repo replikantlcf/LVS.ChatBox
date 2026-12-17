@@ -83,7 +83,8 @@ getReasoningControlCapabilities(provider, model): {
 | ChatboxAI 的 DeepSeek V4 | `isDeepSeekReasoningEffortModel()` + 服务端返回的 `apiStyle`（OpenAI Chat / Anthropic / Responses） | `deepseek-effort` | off + low/medium/high，按 API 风格映射官方参数 |
 | ChatboxAI 的 V4 之前 DeepSeek 思考模型 | `isDeepSeekReasoningModel()` 且非 V4；OpenAI Chat / Anthropic | `toggle` | off + on |
 | OpenAI 系（OpenAI / OpenAIResponses / Azure） | `gpt-5*`、`gpt-oss*`（`GPT_EFFORT_MODELS`） | `openai-effort` | off + low/medium/high |
-| Qwen / QwenPortal | `qwen3*`（`QWEN_THINKING_MODELS`） | `budget` | off + low/medium/high |
+| Qwen / QwenPortal | `qwen3*`、`qwen4*`（`QWEN_THINKING_MODELS`） | `budget` | off + low/medium/high |
+| 自建供应商（custom，OpenAI 风格） | `qwen3*`、`qwen4*` | `budget` | off + low/medium/high（`enable_thinking`/`thinking_budget`，经 `openaiCompatible` 透传） |
 | XAI | `grok-4*`（`GROK_REASONING_EFFORT_MODELS`） | `xai-effort` | off + low/medium/high |
 | OpenRouter | `isOpenRouterReasoningModel()`（聚合上述 Claude/GPT/Qwen/Grok/DeepSeek/o 系列） | `openrouter-reasoning` | off + low/medium/high |
 
