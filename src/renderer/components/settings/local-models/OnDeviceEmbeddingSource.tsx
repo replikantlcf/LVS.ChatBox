@@ -9,6 +9,7 @@ import { AppTooltip as Tooltip } from '@/components/ui/tooltip'
 import { ON_DEVICE_EMBEDDING_STATUS_KEY, useOnDeviceEmbeddingStatus } from '@/packages/local-models/on-device-embedding'
 import { toastError } from '@/packages/toast'
 import platform from '@/platform'
+import { useSettingsStore } from '@/stores/settingsStore'
 import { LocationPill, ModelRow, SourceGroup, StatusPill } from './LocalModelsParts'
 
 /** The embedding model Chatbox downloads and runs, in the Embedding panel; absent where the platform cannot run it. */
@@ -16,6 +17,7 @@ export function OnDeviceEmbeddingSource({ usage }: { usage: Map<string, number> 
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const { data: status, isFetchedAfterMount } = useOnDeviceEmbeddingStatus()
+  const onlyLocal = useSettingsStore((s) => s.localOnlyMode === true)
   const [progress, setProgress] = useState<number>()
   const [error, setError] = useState<string>()
   const [deleting, setDeleting] = useState(false)
@@ -77,7 +79,11 @@ export function OnDeviceEmbeddingSource({ usage }: { usage: Map<string, number> 
   ) : progress !== undefined ? (
     <StatusPill tone="brand">{t('Downloading')}</StatusPill>
   ) : !status.installed ? (
-    <StatusPill tone="brand">{t('Recommended')}</StatusPill>
+    onlyLocal ? (
+      <StatusPill tone="neutral">{t('Local-only mode')}</StatusPill>
+    ) : (
+      <StatusPill tone="brand">{t('Recommended')}</StatusPill>
+    )
   ) : usedBy ? (
     <StatusPill tone="success">{t('In use')}</StatusPill>
   ) : (
@@ -105,9 +111,11 @@ export function OnDeviceEmbeddingSource({ usage }: { usage: Map<string, number> 
       {t('Downloading… {{percent}}%', { percent: Math.round(progress * 100) })}
     </Text>
   ) : !status.installed ? (
-    <Button size="compact-sm" variant="light" onClick={() => void download()}>
-      {t('Download')}
-    </Button>
+    onlyLocal ? null : (
+      <Button size="compact-sm" variant="light" onClick={() => void download()}>
+        {t('Download')}
+      </Button>
+    )
   ) : usedBy ? (
     <Tooltip label={t('Used by {{count}} knowledge bases. Delete those knowledge bases first.', { count: usedBy })}>
       <span>{deleteButton}</span>
