@@ -12,6 +12,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Modal } from '@/components/layout/Overlay'
 import { SettingsListItem, SettingsPage, SettingsSection } from '@/components/settings/SettingsLayout'
+import { OnDeviceEmbeddingSource } from '@/components/settings/local-models/OnDeviceEmbeddingSource'
 import { AppTooltip as Tooltip } from '@/components/ui/tooltip'
 import { useProviders } from '@/hooks/useProviders'
 import { navigateToSettings } from '@/modals/settings-navigation'
@@ -206,10 +207,16 @@ const KnowledgeBasePage: React.FC = () => {
         onDeviceEmbeddingStatus,
         kbList.map((kb) => kb.embeddingModel),
         t('Downloaded by Chatbox')
-      ),
+      ).flatMap((group) => group.items),
       ...getModelList((model) => !!model.type && model.type === 'embedding'),
     ]
   }, [getModelList, onDeviceEmbeddingStatus, kbList, t])
+
+  const onDeviceEmbeddingUsage = useMemo(() => {
+    const usage = new Map<string, number>()
+    for (const kb of kbList) usage.set(kb.embeddingModel, (usage.get(kb.embeddingModel) ?? 0) + 1)
+    return usage
+  }, [kbList])
 
   const rerankModelList = useMemo(() => {
     return getModelList((model) => model.type === 'rerank')
@@ -543,6 +550,11 @@ const KnowledgeBasePage: React.FC = () => {
           </Group>
         </Alert>
       )}
+      <SettingsSection title={t('On-device embedding')}>
+        <SettingsListItem>
+          <OnDeviceEmbeddingSource usage={onDeviceEmbeddingUsage} />
+        </SettingsListItem>
+      </SettingsSection>
       {kbList.length === 0 && (
         <SettingsSection>
           <SettingsListItem className="!flex-col !items-center !py-8 text-center">

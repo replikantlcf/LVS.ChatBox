@@ -4,6 +4,7 @@ import { mkdir, rename, rm, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { Writable } from 'node:stream'
 import type { FetchImplementation } from '../shared/request/request'
+import { isLocalOnlyEnabled } from '../shared/request/local-only'
 
 /** A file Chatbox downloads on demand, and the sources it tries in order. */
 export interface ModelFile {
@@ -103,6 +104,9 @@ export async function downloadModelFiles(
   onProgress: (fraction: number) => void,
   failure: string
 ) {
+  if (isLocalOnlyEnabled()) {
+    throw new Error('Local-only mode is on, so on-device model downloads are disabled. Turn it off to download.')
+  }
   const total = files.reduce((sum, file) => sum + file.size, 0)
   let done = 0
   let reportedPercent = -1

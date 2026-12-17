@@ -4,18 +4,6 @@ import type { FileEditRequest, FileEditResult } from '@shared/file-edits'
 import type { SessionRowStorePort } from '@chatbox/core/ports'
 import type { LocalMemoryScanResult } from '@shared/agent-persona/memory-import'
 import type { AnalyticsEventParams } from '@shared/analytics'
-/** The embedding model Chatbox downloads and runs for knowledge bases. */
-export interface OnDeviceEmbedding {
-  getStatus(): Promise<OnDeviceEmbeddingStatus>
-  /** Downloads the model, or joins the download that is running. Rejects with the reason it failed. */
-  download(onProgress: (fraction: number) => void): Promise<void>
-  /** Keeps the model when knowledge bases use it or it is downloading. */
-  delete(): Promise<OnDeviceEmbeddingDeleteResult>
-}
-
-export interface Platform extends Storage {
-  type: PlatformType
-  onDeviceEmbedding?: OnDeviceEmbedding
 import type { PlatformType as SharedPlatformType } from '@shared/platform'
 import type {
   SandboxExecLanguage,
@@ -29,8 +17,18 @@ import type { ImageGenerationStorage } from '@/storage/ImageGenerationStorage'
 import type { SessionMetaStorage } from '@/storage/SessionMetaStorage'
 import type { KnowledgeBaseController } from './knowledge-base/interface'
 import type { SessionAttachmentRagController } from './session-attachment-rag/interface'
+import type { OnDeviceEmbeddingDeleteResult, OnDeviceEmbeddingStatus } from '@shared/on-device-embedding'
 
 export type PlatformType = SharedPlatformType
+
+/** The embedding model Chatbox downloads and runs for knowledge bases. */
+export interface OnDeviceEmbedding {
+  getStatus(): Promise<OnDeviceEmbeddingStatus>
+  /** Downloads the model, or joins the download that is running. Rejects with the reason it failed. */
+  download(onProgress: (fraction: number) => void): Promise<void>
+  /** Keeps the model when knowledge bases use it or it is downloading. */
+  delete(): Promise<OnDeviceEmbeddingDeleteResult>
+}
 
 export interface Storage {
   /** Copy a value inside the backend; returns false when the source is absent. */
@@ -48,7 +46,9 @@ export interface Storage {
   setAllStoreValues(data: { [key: string]: any }): Promise<void>
 }
 
-import type { OnDeviceEmbeddingDeleteResult, OnDeviceEmbeddingStatus } from '@shared/on-device-embedding'
+export interface Platform extends Storage {
+  type: PlatformType
+  onDeviceEmbedding?: OnDeviceEmbedding
   /** Whether this platform is backed by the Electron main/preload bridge. */
   isDesktopLike: boolean
 
