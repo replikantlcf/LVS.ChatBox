@@ -27,6 +27,7 @@ import type { Message, CompactionPoint, Settings } from '../../types'
 import {
   type CompactionBudget,
   estimateDraftTokensImmediately,
+  FALLBACK_CONTEXT_WINDOW_TOKENS,
   getCompactionBudget,
   LONG_DRAFT_TOKENIZATION_THRESHOLD,
 } from './math'
@@ -34,6 +35,7 @@ export {
   type CompactionBudget,
   DEFAULT_COMPACTION_THRESHOLD,
   estimateDraftTokensImmediately,
+  FALLBACK_CONTEXT_WINDOW_TOKENS,
   getCompactionBudget,
   getRetainedTailTokens,
   LONG_DRAFT_TOKENIZATION_THRESHOLD,
@@ -206,8 +208,7 @@ export function getCompactionBudgetForModel(options: {
   compactionThreshold?: Settings['compactionThreshold']
   maxOutputTokens?: number
 }): CompactionBudget | null {
-  const { provider, modelId, contextWindow: configured } = options.model
-  const contextWindow = resolveContextWindow({ providerId: provider, modelId, contextWindow: configured })
+  const contextWindow = resolveModelContextWindow(options.model) ?? FALLBACK_CONTEXT_WINDOW_TOKENS
   return getCompactionBudget(contextWindow, {
     compactionThreshold: options.compactionThreshold,
     maxOutputTokens: options.maxOutputTokens,

@@ -111,7 +111,6 @@ function restoreOmittedCredentials(imported: Settings, local: Settings): Setting
     licenseKey: fill(imported.licenseKey, local.licenseKey),
     memorizedManualLicenseKey: fill(imported.memorizedManualLicenseKey, local.memorizedManualLicenseKey),
     lastSelectedLicenseByUser: fill(imported.lastSelectedLicenseByUser, local.lastSelectedLicenseByUser),
-    vibedropPublishKey: fill(imported.vibedropPublishKey, local.vibedropPublishKey),
     providers,
     customProviders,
     extension: {

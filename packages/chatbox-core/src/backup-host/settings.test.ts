@@ -176,14 +176,13 @@ describe('backup settings commit', () => {
     expect(host.settings.getSettings().providers?.openai).toEqual(local)
   })
 
-  it('keeps license, publishing, search, and document parser credentials the backup omits', async () => {
+  it('keeps license, search, and document parser credentials the backup omits', async () => {
     vi.useFakeTimers()
     const host = setup()
     const local = {
       licenseKey: 'local-license',
       memorizedManualLicenseKey: 'local-manual-license',
       lastSelectedLicenseByUser: { user: 'local-license' },
-      vibedropPublishKey: { email: 'qa@example.test', key: 'local-publish-key' },
     }
     const { extension } = host.settings.getSettings()
     host.settings.updateSettings({
@@ -239,7 +238,6 @@ describe('backup settings commit', () => {
           http('moved', 'https://old.example.test', { Authorization: 'Bearer moved' }),
           stdio('server', { TOKEN: 'local' }),
         ],
-        enabledBuiltinServers: [],
         oauth: { remote: tokens('remote'), moved: tokens('moved') },
       },
     })
@@ -249,7 +247,7 @@ describe('backup settings commit', () => {
       http('moved', 'https://new.example.test'),
       stdio('server'),
     ]
-    await commitBackupSettings({ ...imported, mcp: { servers, enabledBuiltinServers: [] } }, host)
+    await commitBackupSettings({ ...imported, mcp: { servers } }, host)
 
     expect(host.settings.getSettings().mcp).toEqual({
       servers: [
@@ -257,7 +255,6 @@ describe('backup settings commit', () => {
         servers[1],
         stdio('server', { TOKEN: 'local' }),
       ],
-      enabledBuiltinServers: [],
       oauth: { remote: tokens('remote') },
     })
   })
