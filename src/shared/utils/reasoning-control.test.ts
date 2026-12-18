@@ -12,6 +12,7 @@ import {
   isOpenAIReasoningEffortSupported,
   normalizeClaudeReasoningOptions,
   normalizeOpenAIReasoningOptions,
+  pickOpenAICompatibleReasoningOptions,
   resolveReasoningProviderOptions,
   resolveReasoningReplayPolicy,
   setReasoningProviderOptionsForModel,
@@ -1320,5 +1321,31 @@ describe('reasoning-control', () => {
         )
       ).toBe(false)
     })
+  })
+})
+
+describe('pickOpenAICompatibleReasoningOptions', () => {
+  const qwenOptions = { openaiCompatible: { enable_thinking: true, thinking_budget: 8192 } }
+
+  it('strips Qwen thinking keys when the caller does not serve the Qwen API', () => {
+    expect(pickOpenAICompatibleReasoningOptions('qwen3.7-max', qwenOptions)).toBeUndefined()
+    expect(pickOpenAICompatibleReasoningOptions('qwen3.7-max', qwenOptions, {})).toBeUndefined()
+  })
+
+  it('keeps Qwen thinking keys for callers that serve the Qwen API', () => {
+    expect(
+      pickOpenAICompatibleReasoningOptions('qwen3.7-max', qwenOptions, { allowQwenThinkingPassthrough: true })
+    ).toEqual({ enable_thinking: true, thinking_budget: 8192 })
+    expect(
+      pickOpenAICompatibleReasoningOptions('qwen4-plus', { openaiCompatible: { enable_thinking: false } }, {
+        allowQwenThinkingPassthrough: true,
+      })
+    ).toEqual({ enable_thinking: false })
+  })
+
+  it('does not strip or keep Qwen keys for non-Qwen model ids', () => {
+    expect(
+      pickOpenAICompatibleReasoningOptions('gpt-4o', qwenOptions, { allowQwenThinkingPassthrough: true })
+    ).toBeUndefined()
   })
 })

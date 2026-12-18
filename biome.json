@@ -40,6 +40,7 @@
       "src/**",
       "packages/**",
       "!packages/chatbox-core/src/testing/fixtures/published-backups/**",
+      "!**/*.generated.ts",
       "test/integration/**/*.ts",
       "test/e2e/**/*.ts",
       "scripts/check-shared-boundaries.mjs",
@@ -64,7 +65,11 @@
       "correctness": {
         "useExhaustiveDependencies": "warn",
         "noUnusedFunctionParameters": "warn",
-        "noUnusedImports": "warn"
+        "noUnusedImports": "warn",
+        "noEmptyPattern": "warn",
+        "noUnsafeFinally": "warn",
+        "useJsxKeyInIterable": "warn",
+        "useYield": "warn"
       },
       "style": {
         "useNodejsImportProtocol": "warn",
@@ -72,6 +77,11 @@
       },
       "suspicious": {
         "noExplicitAny": "warn",
+        "noAssignInExpressions": "warn",
+        "noControlCharactersInRegex": "warn",
+        "noDuplicateProperties": "warn",
+        "noGlobalAssign": "warn",
+        "noShadowRestrictedNames": "warn",
         "useAwait": "warn",
         "noArrayIndexKey": "warn",
         "noConsole": {
@@ -82,12 +92,15 @@
         }
       },
       "nursery": {
-        "noFloatingPromises": "warn"
+        "noFloatingPromises": "warn",
+        "noNestedComponentDefinitions": "warn",
+        "useUniqueElementIds": "off"
       }
     },
     "includes": [
       "src/**",
       "packages/**",
+      "!**/*.generated.ts",
       "test/integration/**/*.ts",
       "test/e2e/**/*.ts",
       "scripts/check-shared-boundaries.mjs",
@@ -104,6 +117,18 @@
       "!erb/**"
     ]
   },
+  "overrides": [
+    {
+      "includes": ["src/shared/electron-types.ts"],
+      "linter": {
+        "rules": {
+          "suspicious": {
+            "noExplicitAny": "warn"
+          }
+        }
+      }
+    }
+  ],
   "javascript": {
     "formatter": {
       "jsxQuoteStyle": "double",

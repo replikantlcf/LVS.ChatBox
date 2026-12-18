@@ -68,12 +68,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/chatboxai/chatbox.git"
+    "url": "https://github.com/replikantlcf/LVS.ChatBox.git"
   },
   "keywords": [],
   "author": {
-    "name": "bennhuang",
-    "email": "tohuangbin@gmail.com"
+    "name": "Replikant",
+    "email": "replikant.lcf@gmail.com"
   },
   "devDependencies": {
     "@ai-sdk/amazon-bedrock": "5.0.76",

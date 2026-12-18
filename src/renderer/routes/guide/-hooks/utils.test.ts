@@ -1,19 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createNewChatButtonToolPart, createSuggestedQuestionsToolPart, shouldGuideEnterCompleted } from './utils'
-
-describe('createSuggestedQuestionsToolPart', () => {
-  it('creates a result tool part for suggested questions', () => {
-    const part = createSuggestedQuestionsToolPart('suggested-123')
-
-    expect(part).toEqual({
-      type: 'tool-show_suggested_questions',
-      toolCallId: 'suggested-123',
-      toolName: 'show_suggested_questions',
-      state: 'result',
-      result: { displayed: true },
-    })
-  })
-})
+import { createNewChatButtonToolPart, shouldGuideEnterCompleted } from './utils'
 
 describe('createNewChatButtonToolPart', () => {
   it('creates a result tool part for the new chat button', () => {

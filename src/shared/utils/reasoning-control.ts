@@ -296,10 +296,15 @@ export function normalizeOpenAIReasoningOptions(
  *
  * Keep this whitelist in sync with the OpenAI option writers in getReasoningProviderOptions.
  * Add a key here only after its compatible request-body mapping is verified.
+ *
+ * The Qwen `enable_thinking`/`thinking_budget` passthrough is opt-in (`allowQwenThinkingPassthrough`):
+ * only models whose provider serves the Qwen OpenAI-compatible API may forward it, so stale
+ * options persisted by an official-Qwen session never leak through a built-in proxy provider.
  */
 export function pickOpenAICompatibleReasoningOptions(
   modelId: string,
-  providerOptions: ProviderOptions | undefined
+  providerOptions: ProviderOptions | undefined,
+  options?: { allowQwenThinkingPassthrough?: boolean }
 ): ProviderOptions['openaiCompatible'] {
   const reasoningEffort = providerOptions?.openai?.reasoningEffort ?? providerOptions?.openaiCompatible?.reasoningEffort
   const effort =
@@ -308,10 +313,12 @@ export function pickOpenAICompatibleReasoningOptions(
       : undefined
   // Qwen thinking models take `enable_thinking`/`thinking_budget` as top-level body params
   // on OpenAI-compatible endpoints (the official Qwen compatible mode does the same), so
-  // they cross this boundary for Qwen model ids only.
+  // they cross this boundary for Qwen model ids only when the caller serves that API.
   const compatible = providerOptions?.openaiCompatible
   const qwenThinking =
-    matchesAny(modelId, QWEN_THINKING_MODELS) && compatible?.enable_thinking !== undefined
+    options?.allowQwenThinkingPassthrough === true &&
+    matchesAny(modelId, QWEN_THINKING_MODELS) &&
+    compatible?.enable_thinking !== undefined
       ? {
           enable_thinking: compatible.enable_thinking,
           ...(compatible.thinking_budget !== undefined ? { thinking_budget: compatible.thinking_budget } : {}),

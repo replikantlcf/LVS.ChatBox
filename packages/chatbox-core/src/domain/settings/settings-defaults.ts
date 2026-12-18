@@ -9,8 +9,9 @@ export interface SettingsHostDefaults {
   isDesktopLike: boolean
 }
 
-export function getDefaultDocumentParser(host: SettingsHostDefaults): DocumentParserConfig {
-  return host.isDesktopLike ? { type: 'local' } : { type: 'chatbox-ai' }
+export function getDefaultDocumentParser(_host: SettingsHostDefaults): DocumentParserConfig {
+  // The Chatbox AI cloud parser is gone from this build on every host; local parsing is the default.
+  return { type: 'local' }
 }
 
 /**

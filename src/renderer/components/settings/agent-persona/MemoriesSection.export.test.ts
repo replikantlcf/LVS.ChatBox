@@ -57,7 +57,7 @@ describe('memoriesToMarkdown / parseMemoriesExport (Markdown round-trip)', () =>
   test('round-trips contents', () => {
     const memories = [entry('a', 'fact one'), entry('b', 'fact two', true)]
     const md = memoriesToMarkdown(memories)
-    expect(md).toContain('# Chatbox Memories')
+    expect(md).toContain('# LVS.ChatBox Memories')
     expect(parseMemoriesExport(md)).toEqual({ global: ['fact one', 'fact two'], projects: {} })
   })
 

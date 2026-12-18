@@ -34,9 +34,9 @@ Var /GLOBAL pid
         Goto installerWaitForAppExit
       ${EndIf}
 
-      ; Older Chatbox versions do not understand --quit-for-install. Fall back
+      ; Older LVS.ChatBox versions do not understand --quit-for-install. Fall back
       ; to electron-builder's process termination after the graceful timeout.
-      DetailPrint "Graceful exit timed out; force-closing Chatbox"
+      DetailPrint "Graceful exit timed out; force-closing LVS.ChatBox"
       StrCpy $pid 0
       !insertmacro KILL_PROCESS "${APP_EXECUTABLE_FILENAME}" 1
 

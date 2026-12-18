@@ -144,9 +144,9 @@ void runRendererStartup({
     // covering the page forever.
     const root = document.getElementById('root')
     if (root) {
-      root.innerHTML = '<div class="startup-error">Chatbox could not start. Please reload the page.</div>'
+      root.innerHTML = '<div class="startup-error">LVS.ChatBox could not start. Please reload the page.</div>'
     }
-    console.error('Failed to bootstrap Chatbox:', error)
+    console.error('Failed to bootstrap LVS.ChatBox:', error)
   },
   finalize: () => {
     clearTimeout(tid)

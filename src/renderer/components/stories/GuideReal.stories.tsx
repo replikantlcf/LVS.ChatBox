@@ -1,19 +1,11 @@
 import NiceModal from '@ebay/nice-modal-react'
 import { Box, Group, Paper, SimpleGrid, Stack, Text } from '@mantine/core'
-import type { UserLicense } from '@shared/types'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryHistory, createRootRoute, createRoute, createRouter, RouterProvider } from '@tanstack/react-router'
 import { createContext, type ReactNode, useContext, useEffect, useState } from 'react'
-import {
-  LoginButton,
-  NewChatButton,
-  NewChatTip,
-  ProviderSettingsButton,
-  ViewLicenseButton,
-} from '@/routes/guide/-components/ActionButton'
+import { NewChatButton, NewChatTip, ProviderSettingsButton } from '@/routes/guide/-components/ActionButton'
 import { GuideMessage } from '@/routes/guide/-components/GuideMessage'
-import { SuggestedQuestions } from '@/routes/guide/-components/SuggestedQuestions'
 import { UserTypeCards } from '@/routes/guide/-components/UserTypeCards'
 import type { GuideToolName, GuideToolPart, GuideUIMessage, UserType } from '@/routes/guide/-hooks/useGuideSession'
 import { settingsStore } from '@/stores/settingsStore'
@@ -47,18 +39,8 @@ const meta: Meta = {
 
 export default meta
 
-const sampleLicense: UserLicense = {
-  key: 'trial-guide-story-license',
-  product_name: 'Chatbox AI Pro',
-  product_id: 'chatbox-ai-pro',
-  active: true,
-  created_at: new Date().toISOString(),
-  expired_at: new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString(),
-  seats: 1,
-}
-
 export const GuideActionButtonsStates: StoryObj = {
-  name: 'Guide action login settings license free trial and new chat states',
+  name: 'Guide action settings and new chat states',
   parameters: {
     uiInventoryTargets: ['src/renderer/routes/guide/-components/ActionButton'],
   },
@@ -66,20 +48,14 @@ export const GuideActionButtonsStates: StoryObj = {
     <Stack gap="lg">
       <SurfaceLabel
         title="ActionButton"
-        description="Actual guide action components for login, provider settings, new chat, onboarding tip, license details, and free trial claim."
+        description="Actual guide action components for provider settings, new chat, and the onboarding tip."
       />
       <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-        <ActionSurface label="Login">
-          <LoginButton onLoginSuccess={() => undefined} />
-        </ActionSurface>
         <ActionSurface label="Provider settings">
           <ProviderSettingsButton />
         </ActionSurface>
         <ActionSurface label="New chat">
           <NewChatButton label="Start a new chat" />
-        </ActionSurface>
-        <ActionSurface label="License">
-          <ViewLicenseButton />
         </ActionSurface>
         <Paper withBorder radius="md" p="md">
           <Text size="xs" c="dimmed" mb="xs">
@@ -98,14 +74,6 @@ export const UserTypeCardsStates: StoryObj = {
     uiInventoryTargets: ['src/renderer/routes/guide/-components/UserTypeCards'],
   },
   render: () => <UserTypeCardsFixture />,
-}
-
-export const SuggestedQuestionsStates: StoryObj = {
-  name: 'Guide suggested questions active and disabled states',
-  parameters: {
-    uiInventoryTargets: ['src/renderer/routes/guide/-components/SuggestedQuestions'],
-  },
-  render: () => <SuggestedQuestionsFixture />,
 }
 
 export const GuideMessageStates: StoryObj = {
@@ -161,39 +129,8 @@ function UserTypeCardsFixture() {
   )
 }
 
-function SuggestedQuestionsFixture() {
-  const [lastQuestion, setLastQuestion] = useState('')
-
-  return (
-    <Stack gap="lg">
-      <SurfaceLabel
-        title="SuggestedQuestions"
-        description="Actual suggested guide questions with active chip buttons and disabled previous-message state."
-      />
-      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md">
-        <Paper withBorder radius="md" p="md">
-          <Text size="xs" c="dimmed" mb="xs">
-            Active
-          </Text>
-          <SuggestedQuestions onQuestionClick={setLastQuestion} />
-        </Paper>
-        <Paper withBorder radius="md" p="md">
-          <Text size="xs" c="dimmed" mb="xs">
-            Disabled
-          </Text>
-          <SuggestedQuestions onQuestionClick={() => undefined} disabled />
-        </Paper>
-      </SimpleGrid>
-      <Text size="sm" c="dimmed">
-        Last clicked question: {lastQuestion || 'None'}
-      </Text>
-    </Stack>
-  )
-}
-
 function GuideMessageFixture() {
   const [selectedType, setSelectedType] = useState<UserType | null>(null)
-  const [lastQuestion, setLastQuestion] = useState('')
 
   return (
     <Stack gap="lg">
@@ -204,28 +141,14 @@ function GuideMessageFixture() {
       <Paper withBorder radius="md" p="md">
         <Stack gap={0}>
           <GuideMessage message={userMessage} />
-          <GuideMessage
-            message={assistantGreetingMessage}
-            isLastMessage={false}
-            onSelectUserType={setSelectedType}
-            onQuestionClick={setLastQuestion}
-          />
+          <GuideMessage message={assistantGreetingMessage} isLastMessage={false} onSelectUserType={setSelectedType} />
           <GuideMessage message={streamingMessage} isLastMessage />
-          <GuideMessage
-            message={toolMessage}
-            isLastMessage
-            onSelectUserType={setSelectedType}
-            onLoginSuccess={() => undefined}
-            onQuestionClick={setLastQuestion}
-          />
+          <GuideMessage message={toolMessage} isLastMessage onSelectUserType={setSelectedType} />
         </Stack>
       </Paper>
       <Group gap="lg">
         <Text size="sm" c="dimmed">
           Selected user type: {selectedType ?? 'None'}
-        </Text>
-        <Text size="sm" c="dimmed">
-          Last question: {lastQuestion || 'None'}
         </Text>
       </Group>
     </Stack>
@@ -248,7 +171,6 @@ function GuideStoryEnvironment() {
     ...state,
     language: 'en',
     languageInited: true,
-    licenseKey: sampleLicense.key,
   }))
   return null
 }
@@ -266,21 +188,20 @@ function toolPart(toolName: GuideToolName, toolCallId: string, result?: Record<s
 const userMessage: GuideUIMessage = {
   id: 'guide-user-message',
   role: 'user',
-  content: 'I am new to AI tools. Please help me set up Chatbox.',
-  parts: [{ type: 'text', text: 'I am new to AI tools. Please help me set up Chatbox.' }],
+  content: 'I am new to AI tools. Please help me set up LVS.ChatBox.',
+  parts: [{ type: 'text', text: 'I am new to AI tools. Please help me set up LVS.ChatBox.' }],
 }
 
 const assistantGreetingMessage: GuideUIMessage = {
   id: 'guide-assistant-greeting',
   role: 'assistant',
-  content: 'Welcome to Chatbox. First, tell me about your AI experience.',
+  content: 'Welcome to LVS.ChatBox. First, tell me about your AI experience.',
   parts: [
     {
       type: 'text',
-      text: 'Welcome to Chatbox. First, tell me about your AI experience.',
+      text: 'Welcome to LVS.ChatBox. First, tell me about your AI experience.',
     },
     toolPart('show_user_type_cards', 'guide-user-type-cards'),
-    toolPart('show_suggested_questions', 'guide-suggested-questions'),
   ],
 }
 
@@ -295,15 +216,13 @@ const streamingMessage: GuideUIMessage = {
 const toolMessage: GuideUIMessage = {
   id: 'guide-tool-message',
   role: 'assistant',
-  content: 'Your account is ready. You can review the license or start a fresh chat.',
+  content: 'Your setup is ready. You can open provider settings or start a fresh chat.',
   parts: [
     {
       type: 'text',
-      text: 'Your account is ready. You can review the license, open provider settings, claim the free plan, or start a fresh chat.',
+      text: 'Your setup is ready. You can open provider settings or start a fresh chat.',
     },
-    toolPart('show_login_button', 'guide-login'),
     toolPart('show_provider_settings_button', 'guide-provider-settings'),
-    toolPart('show_view_license_button', 'guide-view-license'),
     toolPart('show_new_chat_button', 'guide-new-chat', { label: 'Start chatting now' }),
     toolPart('show_new_chat_tip', 'guide-new-chat-tip'),
   ],

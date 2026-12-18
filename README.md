@@ -66,7 +66,7 @@
 
 | Платформа | Формат |
 |---|---|
-| Windows 10+ (x64 / arm64) | `Chatbox-<version>-Setup.exe` (NSIS) |
+| Windows 10+ (x64 / arm64) | `LVS.ChatBox-<version>-Setup.exe` (NSIS) |
 | Linux (x64 / arm64) | AppImage / deb |
 | macOS 11+ (Intel / Apple Silicon) | DMG |
 

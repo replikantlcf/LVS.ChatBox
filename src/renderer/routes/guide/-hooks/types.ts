@@ -4,17 +4,12 @@
 
 /** Tool part types that can be rendered in the UI */
 export type GuideToolName =
-  | 'show_login_button'
   | 'show_provider_settings_button'
   | 'show_user_type_cards'
   | 'show_new_chat_button'
   | 'show_auto_new_chat_loading'
   | 'show_new_chat_tip'
-  | 'show_view_license_button'
-  | 'show_suggested_questions'
   | 'show_import_conversations'
-  | 'mark_completed'
-  | 'activate_license'
 
 /** A tool part in the message */
 export interface GuideToolPart {
@@ -54,13 +49,9 @@ export type OnboardingStep = 'greeting' | 'selection' | 'login_flow' | 'complete
 export interface UseGuideSessionReturn {
   // State
   messages: GuideUIMessage[]
-  isLoading: boolean
-  error: string | null
   onboardingStep: OnboardingStep
 
   // Actions
-  sendMessage: (content: string) => Promise<void>
-  stopGeneration: () => void
   selectUserType: (type: UserType) => void
   markGuideCompleted: () => Promise<void>
   handleConfigComplete: () => void
@@ -69,11 +60,8 @@ export interface UseGuideSessionReturn {
   clearSession: () => void
   debugResetGuide: () => void
   debugSkipToLoginSuccess: () => void
-  debugTriggerRoundLimit: () => void
 
   // Computed
-  canSendMessage: boolean
   hasValidConfig: boolean
-  userMessageCount: number
   isGuideInProgress: boolean
 }

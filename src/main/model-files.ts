@@ -28,17 +28,23 @@ export function modelScopeFileUrl(repo: string, revision: string, file: string) 
 // An attempt that receives nothing for this long, headers or body, moves on to the next source.
 const STALL_TIMEOUT_MS = 30_000
 
-/** Whether every file is in place with its expected size. */
+/** Whether every file is in place with its expected size and checksum. Hashes are cached per path+mtime+size. */
+const installedHashCache = new Map<string, { size: number; mtimeMs: number; sha256: string }>()
+
 export async function areModelFilesInstalled(files: ModelFile[]) {
-  const sizes = await Promise.all(
-    files.map((file) =>
-      stat(file.path).then(
-        (info) => info.size,
-        () => -1
-      )
-    )
-  )
-  return sizes.every((size, index) => size === files[index].size)
+  for (const file of files) {
+    const info = await stat(file.path).catch(() => undefined)
+    if (!info || info.size !== file.size) return false
+    const cached = installedHashCache.get(file.path)
+    if (cached && cached.size === info.size && cached.mtimeMs === info.mtimeMs) {
+      if (cached.sha256 !== file.sha256) return false
+      continue
+    }
+    const sha256 = await sha256OfFile(file.path)
+    installedHashCache.set(file.path, { size: info.size, mtimeMs: info.mtimeMs, sha256 })
+    if (sha256 !== file.sha256) return false
+  }
+  return true
 }
 
 async function sha256OfFile(file: string) {

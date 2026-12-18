@@ -160,10 +160,9 @@ export function FileMiniCard(props: {
 
   // 获取翻译后的错误消息
   const translatedError = getTranslatedErrorMessage(errorMessage, t, recoveryAction)
-  // 解析完成后展示解析结果和点数消耗提示；处理中/错误时优先展示状态文案
+  // 解析完成后展示解析结果；处理中/错误时优先展示状态文案
   const miniCardParserLabel = getParserDisplayName(parserType, t)
-  const parserCostLabel = getParserCostLabel(parserType, t)
-  const parserLabel = [miniCardParserLabel, parserCostLabel].filter(Boolean).join('\n')
+  const parserLabel = miniCardParserLabel
   const displayedStatusText =
     status === 'error'
       ? (statusText ?? getErrorStatusLabel(errorMessage, t))
@@ -312,7 +311,7 @@ export function getParserDisplayName(
     case 'local':
       return t('Parser: Local')
     case 'chatbox-ai':
-      return t('Parser: {{parser}}', { parser: 'Chatbox AI' })
+      return t('Parser: {{parser}}', { parser: 'LVS.ChatBox AI' })
     case 'mineru':
       return t('Parser: {{parser}}', { parser: 'MinerU' })
     case 'deepseek':
@@ -322,25 +321,11 @@ export function getParserDisplayName(
   }
 }
 
-function getParserCostLabel(
-  parserType: string | undefined,
-  t: (key: string, options?: Record<string, unknown>) => string
-): string | undefined {
-  switch (parserType) {
-    case 'local':
-      return t('No points consumed')
-    default:
-      return undefined
-  }
-}
-
 export function getParserTypeLabel(
   parserType: string | undefined,
   t: (key: string, options?: Record<string, unknown>) => string
 ): string | undefined {
-  const parserName = getParserDisplayName(parserType, t)
-  const costLabel = getParserCostLabel(parserType, t)
-  return [parserName, costLabel].filter(Boolean).join(' · ') || undefined
+  return getParserDisplayName(parserType, t)
 }
 
 function getIndexingStageLabel(stage: SessionAttachmentIndexingStage | undefined, t: (key: string) => string) {

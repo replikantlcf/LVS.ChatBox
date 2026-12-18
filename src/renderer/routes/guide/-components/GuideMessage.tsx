@@ -17,13 +17,11 @@ import {
   ProviderSettingsButton,
 } from './ActionButton'
 import { ImportConversationsCard } from './ImportConversationsCard'
-import { SuggestedQuestions } from './SuggestedQuestions'
 import { UserTypeCards } from './UserTypeCards'
 
 interface GuideMessageProps {
   message: GuideUIMessage
   onSelectUserType?: (type: UserType) => void
-  onQuestionClick?: (question: string) => void
   onImportConversations?: () => void
   onSkipImport?: () => void
   isLastMessage?: boolean
@@ -35,14 +33,12 @@ interface GuideMessageProps {
 function ToolPartRenderer({
   part,
   onSelectUserType,
-  onQuestionClick,
   onImportConversations,
   onSkipImport,
   disabled,
 }: {
   part: GuideToolPart
   onSelectUserType?: (type: UserType) => void
-  onQuestionClick?: (question: string) => void
   onImportConversations?: () => void
   onSkipImport?: () => void
   disabled?: boolean
@@ -78,15 +74,6 @@ function ToolPartRenderer({
     case 'show_new_chat_tip':
       return <NewChatTip />
 
-    case 'show_suggested_questions':
-      if (!onQuestionClick) return null
-      return <SuggestedQuestions onQuestionClick={onQuestionClick} disabled={disabled} />
-
-    case 'mark_completed':
-    case 'activate_license':
-      // These are side effect tools, no UI to render
-      return null
-
     default:
       return null
   }
@@ -95,7 +82,6 @@ function ToolPartRenderer({
 export function GuideMessage({
   message,
   onSelectUserType,
-  onQuestionClick,
   onImportConversations,
   onSkipImport,
   isLastMessage,
@@ -166,25 +152,18 @@ export function GuideMessage({
               {message.parts.map((part) => {
                 if (part.type.startsWith('tool-')) {
                   const toolPart = part as GuideToolPart
-                  // Always render certain tools regardless of message position:
-                  // - show_user_type_cards: selection state persists
-                  // - show_suggested_questions: users can continue clicking questions
+                  // Always render user type cards regardless of message position:
+                  // the selection state persists across messages.
                   // Only hide other tools for non-last messages
-                  if (
-                    !isLastMessage &&
-                    toolPart.toolName !== 'show_user_type_cards' &&
-                    toolPart.toolName !== 'show_suggested_questions'
-                  ) {
+                  if (!isLastMessage && toolPart.toolName !== 'show_user_type_cards') {
                     return null
                   }
-                  // Suggested questions should always be clickable (not disabled)
-                  const shouldDisable = !isLastMessage && toolPart.toolName !== 'show_suggested_questions'
+                  const shouldDisable = !isLastMessage
                   return (
                     <ToolPartRenderer
                       key={toolPart.toolCallId}
                       part={toolPart}
                       onSelectUserType={onSelectUserType}
-                      onQuestionClick={onQuestionClick}
                       onImportConversations={onImportConversations}
                       onSkipImport={onSkipImport}
                       disabled={shouldDisable}

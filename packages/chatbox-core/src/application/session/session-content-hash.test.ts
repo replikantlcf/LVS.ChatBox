@@ -29,6 +29,7 @@ describe('session content hash compatibility', () => {
       -0,
       true,
       { z: undefined, a: '\\"\n\t\u0000', '10': 'ten', '2': 'two', '01': 'one', Ä: '中😀', Z: false },
+      // biome-ignore lint/suspicious/noSparseArray: the hole is the fixture — JSON serialization of sparse arrays is what this test pins
       [undefined, , Symbol('x'), () => {}, null, new Date('2026-01-01')],
       {
         nested: {

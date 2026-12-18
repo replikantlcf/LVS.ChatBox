@@ -50,7 +50,7 @@ describe('createOnDeviceEmbeddingModel', () => {
     isInstalled.mockResolvedValue(false)
     const model = createOnDeviceEmbeddingModel(ON_DEVICE_EMBEDDING_MODEL.id)
     await expect(embedMany({ model, values: ['a'], maxRetries: 0 })).rejects.toThrow(
-      "The on-device embedding model isn't downloaded. Download it in Settings → Local Models."
+      "The on-device embedding model isn't downloaded. Download it in Settings → Knowledge Base → On-device embedding."
     )
     expect(embedInWorker).not.toHaveBeenCalled()
   })

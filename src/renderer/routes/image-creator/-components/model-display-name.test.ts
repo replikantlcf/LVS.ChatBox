@@ -40,7 +40,7 @@ describe('getHistoryImageModelDisplayName', () => {
   it('names a legacy record by its shipped display name', () => {
     expect(
       getHistoryImageModelDisplayName({ provider: ModelProviderEnum.ChatboxAI, modelId: 'chatboxai-paint' }, context)
-    ).toBe('Chatbox AI Paint')
+    ).toBe('LVS.ChatBox AI Paint')
   })
 
   it('keeps naming a legacy record that shipped without a model id', () => {

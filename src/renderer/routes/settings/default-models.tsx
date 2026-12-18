@@ -130,7 +130,7 @@ const SLOT_ICONS = {
 } as const
 
 const PARSER_OPTION_LABELS: Record<string, string> = {
-  'chatbox-ai': 'Chatbox AI',
+  'chatbox-ai': 'LVS.ChatBox AI',
   local: 'Built-in parser',
   mineru: 'MinerU',
   deepseek: 'DeepSeek',
@@ -766,7 +766,7 @@ function sourceForSlot(
       ? 'Remote service'
       : parser === 'local'
         ? 'Built-in parsing. Image recognition may use the selected OCR provider.'
-        : 'Uses local parsing where supported, with Chatbox cloud parsing as a fallback.'
+        : 'Uses local parsing where supported.'
   if (slotId === 'search') return 'Search requests are sent to the selected service.'
   if (!provider) return 'Automatic selection follows the defaults for this feature.'
   const endpoint =

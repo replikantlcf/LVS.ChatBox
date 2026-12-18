@@ -9,7 +9,7 @@ import platform from '@/platform'
 import { router } from '@/router'
 import { UpdateSection } from '@/routes/about'
 import iconPNG from '@/static/icon.png'
-import { useLanguage, useSettingsStore } from '@/stores/settingsStore'
+import { useSettingsStore } from '@/stores/settingsStore'
 
 export const Route = createFileRoute('/settings/about')({
   component: RouteComponent,
@@ -18,7 +18,6 @@ export const Route = createFileRoute('/settings/about')({
 export function RouteComponent() {
   const { t } = useTranslation()
   const version = useVersion()
-  const language = useLanguage()
   const autoLaunch = useSettingsStore((s) => s.autoLaunch)
   const autoUpdate = useSettingsStore((s) => s.autoUpdate)
   const betaUpdate = useSettingsStore((s) => s.betaUpdate)
@@ -36,7 +35,7 @@ export function RouteComponent() {
               <span>LVS.ChatBox{hasVersion ? ` ${version.version}` : ''}</span>
             </Flex>
           }
-          control={<UpdateSection language={language} needCheckUpdate={version.needCheckUpdate} />}
+          control={<UpdateSection />}
         />
         <SettingRow
           settingId="about-chatbox"

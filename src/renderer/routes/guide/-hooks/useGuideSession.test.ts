@@ -18,7 +18,6 @@ vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: fixture.t, i18n: f
 vi.mock('@/analytics/jk', () => ({ trackJkClickEvent: fixture.trackClick }))
 vi.mock('@/components/Confetti', () => ({ confetti: vi.fn(), cancelConfetti: vi.fn() }))
 vi.mock('@/modals/settings-navigation', () => ({ navigateToSettings: fixture.navigate }))
-vi.mock('@/packages/remote', () => ({ buildChatboxUrl: (path: string) => `https://chatboxai.app${path}` }))
 vi.mock('@/platform', () => ({ default: {} }))
 vi.mock('@/stores/authInfoStore', () => ({
   authInfoStore: { getState: () => fixture.auth },
@@ -33,7 +32,6 @@ vi.mock('@/stores/settingsStore', () => ({
   useSettingsStore: (selector: (state: typeof fixture.settings) => unknown) => selector(fixture.settings),
 }))
 vi.mock('@/stores/premiumActions', () => ({ activate: fixture.activate }))
-vi.mock('../-utils/guideApi', () => ({ sendGuideMessage: vi.fn() }))
 
 beforeEach(() => {
   vi.useFakeTimers()
@@ -83,7 +81,6 @@ describe('guide import choice', () => {
     await settle(() => result.current.markGuideCompleted())
     expect(toolNames(result)).toContain('show_import_conversations')
     expect(toolNames(result)).not.toContain('show_auto_new_chat_loading')
-    expect(result.current.canSendMessage).toBe(false)
     act(() => {
       result.current.skipImport()
       result.current.skipImport()
@@ -138,7 +135,7 @@ describe('guide import choice', () => {
       ])
       expect(toolNames(hook.result)).not.toContain('show_import_conversations')
       expect(toolNames(hook.result)).not.toContain('show_auto_new_chat_loading')
-      expect(toolNames(hook.result)).toContain('show_suggested_questions')
+      expect(toolNames(hook.result)).not.toContain('show_suggested_questions')
       hook.unmount()
       const reentered = renderGuide()
       await settle()
@@ -192,6 +189,6 @@ describe('guide import choice', () => {
     const { result } = renderGuide()
     await settle()
     expect(toolNames(result)).not.toContain('show_import_conversations')
-    expect(toolNames(result)).toContain('show_suggested_questions')
+    expect(toolNames(result)).not.toContain('show_suggested_questions')
   })
 })

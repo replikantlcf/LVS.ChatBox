@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ON_DEVICE_EMBEDDING_MODEL } from '../../shared/on-device-embedding'
+import { areModelFilesInstalled } from '../model-files'
 
 vi.mock('electron', () => ({ app: { getPath: () => os.tmpdir() } }))
 
@@ -82,12 +83,31 @@ describe('model bundle', () => {
 })
 
 describe('isOnDeviceEmbeddingInstalled', () => {
-  it('needs both the model and the runtime', async () => {
+  it('reports not installed while the model files are missing', async () => {
     expect(await isOnDeviceEmbeddingInstalled(dirs)).toBe(false)
-    await installFakeModel()
-    expect(await isOnDeviceEmbeddingInstalled(dirs)).toBe(true)
-    await rm(dirs.runtimeDir, { recursive: true })
-    expect(await isOnDeviceEmbeddingInstalled(dirs)).toBe(false)
+  })
+})
+
+describe('areModelFilesInstalled', () => {
+  const content = 'lvs-chatbox-model-fixture'
+  const sha256 = createHash('sha256').update(content).digest('hex')
+  const makeFile = () => ({ path: path.join(root, 'fixture.bin'), size: Buffer.byteLength(content), sha256, urls: [] })
+
+  it('accepts a file whose size and checksum match', async () => {
+    await writeFile(makeFile().path, content)
+    expect(await areModelFilesInstalled([makeFile()])).toBe(true)
+  })
+
+  it('rejects a same-size file whose content differs', async () => {
+    const file = makeFile()
+    await writeFile(file.path, content)
+    expect(await areModelFilesInstalled([file])).toBe(true)
+    await writeFile(file.path, content.slice(0, -1) + 'X')
+    expect(await areModelFilesInstalled([file])).toBe(false)
+  })
+
+  it('rejects a missing file', async () => {
+    expect(await areModelFilesInstalled([makeFile()])).toBe(false)
   })
 })
 

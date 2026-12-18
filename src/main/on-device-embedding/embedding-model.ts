@@ -1,5 +1,6 @@
 import type { EmbeddingModelV4 } from '@ai-sdk/provider'
 import { ON_DEVICE_EMBEDDING_MODEL, ON_DEVICE_PROVIDER_ID } from '../../shared/on-device-embedding'
+import { isLocalOnlyEnabled } from '../../shared/request/local-only'
 import { getOnDeviceEmbeddingDirs, isOnDeviceEmbeddingInstalled } from './model'
 import { embedInWorker } from './process'
 
@@ -16,7 +17,11 @@ export function createOnDeviceEmbeddingModel(modelId: string): EmbeddingModelV4 
     async doEmbed({ values, abortSignal, providerOptions }) {
       const dirs = getOnDeviceEmbeddingDirs()
       if (!(await isOnDeviceEmbeddingInstalled(dirs))) {
-        throw new Error("The on-device embedding model isn't downloaded. Download it in Settings → Local Models.")
+        throw new Error(
+          isLocalOnlyEnabled()
+            ? "The on-device embedding model isn't downloaded. Local-only mode blocks the download — turn it off in Settings to download the model, or choose an embedding model from a provider."
+            : "The on-device embedding model isn't downloaded. Download it in Settings → Knowledge Base → On-device embedding."
+        )
       }
       const inputType = providerOptions?.[ON_DEVICE_PROVIDER_ID]?.inputType === 'query' ? 'query' : 'passage'
       const { embeddings, tokens } = await embedInWorker({ ...dirs, values, inputType }, abortSignal)

@@ -84,19 +84,6 @@ export function isGuideLanguageReady(
 }
 
 /**
- * Create a tool part for rendering the suggested questions list in guide UI.
- */
-export function createSuggestedQuestionsToolPart(toolCallId: string): GuideToolPart {
-  return {
-    type: 'tool-show_suggested_questions',
-    toolCallId,
-    toolName: 'show_suggested_questions',
-    state: 'result',
-    result: { displayed: true },
-  }
-}
-
-/**
  * Create a tool part for rendering the New Chat CTA in guide UI.
  */
 export function createNewChatButtonToolPart(toolCallId: string, options?: { label?: string }): GuideToolPart {

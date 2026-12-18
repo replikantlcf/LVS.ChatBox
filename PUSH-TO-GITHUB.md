@@ -66,9 +66,9 @@ pnpm run package:all
 ```
 
 Артефакты появляются в `release/build/`:
-- `Chatbox-<version>-Setup.exe` (win x64), arm64
-- `Chatbox-<version>-x64.AppImage` / `.deb`, arm64
-- `Chatbox-<version>-arm64.dmg` / `-x64.dmg` (сборка на macOS)
+- `LVS.ChatBox-<version>-Setup.exe` (win x64), arm64
+- `LVS.ChatBox-<version>-x64.AppImage` / `.deb`, arm64
+- `LVS.ChatBox-<version>-arm64.dmg` / `-x64.dmg` (сборка на macOS)
 
 Важно: скрипты `package`/`package:all` уже используют `--publish never` — автоматической отправки на S3 нет (удалено), загрузка на GitHub — ручная (шаг 4).
 
@@ -85,13 +85,13 @@ npm version patch --no-git-tag-version   # или вручную правка pa
 ```bash
 TAG="v$(node -p "require('./package.json').version")"
 # артефакты называются productName-версия, например:
-#   release/build/Chatbox-0.0.1-Setup.exe
+#   release/build/LVS.ChatBox-0.0.1-Setup.exe
 # подставьте фактические имена из release/build/
 
 gh release create "$TAG" \
-  "release/build/Chatbox-0.0.1-Setup.exe" \
-  "release/build/Chatbox-0.0.1-x64.AppImage" \
-  "release/build/Chatbox-0.0.1-x64.deb" \
+  "release/build/LVS.ChatBox-0.0.1-Setup.exe" \
+  "release/build/LVS.ChatBox-0.0.1-x64.AppImage" \
+  "release/build/LVS.ChatBox-0.0.1-x64.deb" \
   --title "LVS.ChatBox $TAG (Private Edition)" \
   --notes "Приватное издание: без коммерции и phone-home, local-first, память агента. См. README." \
   --target main

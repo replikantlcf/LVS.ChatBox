@@ -63,7 +63,7 @@ export function memoriesToJSON(memories: MemoryEntry[], projects?: Record<string
 }
 
 export function memoriesToMarkdown(memories: MemoryEntry[], projects?: Record<string, MemoryEntry[]>): string {
-  const lines = ['# Chatbox Memories', '']
+  const lines = ['# LVS.ChatBox Memories', '']
   for (const entry of memories) {
     lines.push(`- [${entry.id}]${entry.pinned ? ' (pinned)' : ''} ${entry.content}`)
   }

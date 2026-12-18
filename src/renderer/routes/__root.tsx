@@ -10,12 +10,11 @@ import {
 import { Box, Grid } from '@mui/material'
 import CssBaseline from '@mui/material/CssBaseline'
 import { ThemeProvider } from '@mui/material/styles'
-import { shouldNavigateToStartPage, shouldSkipOnboardingGuide, splitLaunchPath } from '@shared/dev-launch'
-import { type RemoteConfig, Theme } from '@shared/types'
+import { shouldSkipOnboardingGuide } from '@shared/dev-launch'
+import { Theme } from '@shared/types'
 import { useQuery } from '@tanstack/react-query'
 import { createRootRoute, Outlet, useLocation } from '@tanstack/react-router'
 import clsx from 'clsx'
-import { useSetAtom } from 'jotai'
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { currentBlobStorage } from '@/adapters/CurrentBlobStorage'
@@ -44,7 +43,6 @@ import SettingsModal from '@/modals/Settings'
 import { navigateToSettings } from '@/modals/settings-navigation'
 import { prefetchModelRegistry } from '@/packages/model-registry'
 import { getOS } from '@/packages/navigator'
-import * as remote from '@/packages/remote'
 import { sessionStartupRecovery, useSessionStartupLoadTarget } from '@/packages/session-startup-recovery'
 import ClientNotificationWindow from '@/pages/ClientNotificationWindow'
 import PictureDialog from '@/pages/PictureDialog'
@@ -52,7 +50,6 @@ import SearchDialog from '@/pages/SearchDialog'
 import platform from '@/platform'
 import { getSettingsSearchParam, navigateToDynamicPath } from '@/router'
 import Sidebar from '@/Sidebar'
-import * as atoms from '@/stores/atoms'
 import { getRendererDevLaunchOptions } from '@/utils/dev-launch'
 
 const useSessionHeader = (sessionId: string | null) => rendererApplication.sessionHooks.useSessionHeader(sessionId)
@@ -64,7 +61,6 @@ function getSessionIdFromPathname(pathname: string): string | null {
 }
 
 import { initOnboardingStore, onboardingStore } from '@/stores/onboardingStore'
-import * as premiumActions from '@/stores/premiumActions'
 import { initSettingsStore, settingsStore, useLanguage, useSettingsStore, useTheme } from '@/stores/settingsStore'
 import { add as addToast } from '@/stores/toastActions'
 import { useUIStore } from '@/stores/uiStore'
@@ -158,8 +154,6 @@ function Root() {
   const pageViewVisitGate = useRef(createPageViewVisitGate())
   const initialized = useRef(false)
 
-  const setRemoteConfig = useSetAtom(atoms.remoteConfigAtom)
-
   useEffect(() => {
     if (initialized.current) {
       return
@@ -174,16 +168,9 @@ function Root() {
         onboardingStore.getState().markCompleted()
       }
 
-      void remote
-        .getRemoteConfig('setting_chatboxai_first')
-        .catch(() => ({ setting_chatboxai_first: false }) as RemoteConfig)
-        .then((remoteConfig) => {
-          setRemoteConfig(async (prev) => ({ ...(await prev), ...remoteConfig }))
-        })
-
       initialized.current = true
     })()
-  }, [setRemoteConfig])
+  }, [])
 
   const showSidebar = useUIStore((s) => s.showSidebar)
   const sidebarWidth = useSidebarWidth()
@@ -381,7 +368,6 @@ function Root() {
 export const Route = createRootRoute({
   component: () => {
     useI18nEffect()
-    premiumActions.useAutoValidate() // 每次启动都执行 license 检查，防止用户在lemonsqueezy管理页面中取消了当前设备的激活
     useSystemLanguageWhenInit()
     useShortcut()
     const theme = useAppTheme()

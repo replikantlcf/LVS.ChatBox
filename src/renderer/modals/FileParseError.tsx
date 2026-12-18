@@ -61,9 +61,7 @@ const FileParseError = NiceModal.create(({ errorCode, fileName }: FileParseError
     if (isSessionAttachmentRagAuthError(errorCode)) {
       return (
         <Text>
-          {t(
-            'This large file needs Chatbox AI to finish indexing. Activate a Chatbox AI license, then retry this file. If you do not want to use Chatbox AI, remove the file and upload a smaller attachment instead.'
-          )}
+          {t('This attachment is too large for chat attachments. Please upload it through Knowledge Base instead.')}
         </Text>
       )
     }
@@ -108,16 +106,7 @@ const FileParseError = NiceModal.create(({ errorCode, fileName }: FileParseError
           model: t('current model'),
         }}
         components={{
-          OpenSettingButton: (
-            <button
-              type="button"
-              className={SETTINGS_GUIDANCE_LINK_CLASS}
-              onClick={() => {
-                onClose()
-                navigateToSettings('/provider/chatbox-ai')
-              }}
-            />
-          ),
+          OpenSettingButton: <span />,
           OpenExtensionSettingButton: <span />,
           OpenDeepSeekProviderSettingButton: (
             <button

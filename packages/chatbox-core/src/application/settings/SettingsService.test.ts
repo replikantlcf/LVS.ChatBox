@@ -97,7 +97,7 @@ describe('SettingsService', () => {
     const settings = await service.hydrate()
 
     expect(resolveDesktopLike).toHaveBeenCalledOnce()
-    expect(settings.extension.documentParser).toEqual({ type: 'chatbox-ai' })
+    expect(settings.extension.documentParser).toEqual({ type: 'local' })
   })
 
   test('publishes synchronous updates and restores them through a new service', async () => {

@@ -150,7 +150,7 @@ function integer(value: string, max = 10_000_000) {
 export function buildMobileProductInfoTool(host: MobileProductInfoHost, signal: AbortSignal, sessionId?: string) {
   return tool({
     description:
-      'Read Chatbox account/quota, allowlisted settings and local conversation history. Controlled virtual CLI, not a shell. Use argv ["capabilities"] for commands. Use capabilities to discover available operations. Image generation requires user confirmation when supported. Settings writes are unsupported.',
+      'Read allowlisted settings and local conversation history. Controlled virtual CLI, not a shell. Use argv ["capabilities"] for commands. Use capabilities to discover available operations. Image generation requires user confirmation when supported. Settings writes are unsupported.',
     inputSchema,
     execute: async (input, options) => {
       const currentSignal = options.abortSignal ?? signal
@@ -197,14 +197,14 @@ export function buildMobileProductInfoTool(host: MobileProductInfoHost, signal: 
         }
         if (domain === 'settings') {
           const settings = safeSettings(host.getSettings())
-          const location = 'Chatbox Settings'
+          const location = 'LVS.ChatBox Settings'
           if (action === 'list' && !args.length)
             return { readOnly: true, location, items: Object.entries(settings).map(([key, value]) => ({ key, value })) }
           if (action === 'get' && args.length === 1 && Object.hasOwn(settings, args[0]))
             return { key: args[0], value: settings[args[0] as keyof typeof settings], readOnly: true, location }
           return {
             error:
-              'Unsupported setting or operation. Use settings list. Changes must be made manually in Chatbox Settings.',
+              'Unsupported setting or operation. Use settings list. Changes must be made manually in LVS.ChatBox Settings.',
           }
         }
         if (domain !== 'chats' || !['list', 'read', 'search'].includes(action))

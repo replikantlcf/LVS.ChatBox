@@ -9,13 +9,9 @@ import { trackJkClickEvent } from '@/analytics/jk'
 import { JK_EVENTS, JK_PAGE_NAMES } from '@/analytics/jk-events'
 import { cancelConfetti, confetti } from '@/components/Confetti'
 import { navigateToSettings } from '@/modals/settings-navigation'
-import { buildChatboxUrl } from '@/packages/remote'
-import platform from '@/platform'
 import { authInfoStore, useAuthInfoStore } from '@/stores/authInfoStore'
 import { onboardingStore, useOnboardingStore } from '@/stores/onboardingStore'
 import { settingsStore, useSettingsStore } from '@/stores/settingsStore'
-import { GUIDE_CONFIG } from '../-utils/config'
-import { type GuideMessage, sendGuideMessage } from '../-utils/guideApi'
 import type {
   GuideMessagePart,
   GuideToolPart,
@@ -24,13 +20,11 @@ import type {
   UseGuideSessionReturn,
   UserType,
 } from './types'
-import { parseStreamResponse } from './useStreamParser'
 import {
   checkHasValidConfig,
   createAutoNewChatLoadingToolPart,
   createImportConversationsToolPart,
   createNewChatButtonToolPart,
-  createSuggestedQuestionsToolPart,
   generateMessageId,
   isGuideLanguageReady,
   shouldGuideEnterCompleted,
@@ -57,17 +51,13 @@ export function useGuideSession(): UseGuideSessionReturn {
   const { t, i18n } = useTranslation()
 
   const [messages, setMessages] = useState<GuideUIMessage[]>([])
-  const [isLoading, setIsLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
   const [hasValidConfig, setHasValidConfig] = useState(checkHasValidConfig)
   const [userTypeSelected, setUserTypeSelected] = useState<UserType | null>(null)
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStep>('greeting')
   const [forceSelectionOnce, setForceSelectionOnce] = useState(false)
-  const [isAutoRedirectingToNewChat, setIsAutoRedirectingToNewChat] = useState(false)
   const [isWaitingForImport, setIsWaitingForImport] = useState(false)
   const [resetKey, setResetKey] = useState(0)
 
-  const abortControllerRef = useRef<AbortController | null>(null)
   const pendingUpdateRef = useRef<number | null>(null)
   /** markGuideCompleted body has run once. */
   const completionTriggeredRef = useRef(false)
@@ -93,10 +83,6 @@ export function useGuideSession(): UseGuideSessionReturn {
   // Cleanup on unmount
   useEffect(() => {
     return () => {
-      if (abortControllerRef.current) {
-        abortControllerRef.current.abort()
-        abortControllerRef.current = null
-      }
       if (pendingUpdateRef.current) {
         cancelAnimationFrame(pendingUpdateRef.current)
         pendingUpdateRef.current = null
@@ -116,14 +102,6 @@ export function useGuideSession(): UseGuideSessionReturn {
       greetingInitializedRef.current = false
     }
   }, [])
-
-  // Calculate user message count for abuse prevention
-  const userMessageCount = useMemo(() => messages.filter((m) => m.role === 'user').length, [messages])
-
-  // Check if user can send messages (7-round limit for all users)
-  const canSendMessage = useMemo(() => {
-    return !isAutoRedirectingToNewChat && !isWaitingForImport && userMessageCount < GUIDE_CONFIG.maxRounds
-  }, [isAutoRedirectingToNewChat, isWaitingForImport, userMessageCount])
 
   // Check if guide is in progress (has interactions)
   const isGuideInProgress = useMemo(
@@ -168,9 +146,7 @@ export function useGuideSession(): UseGuideSessionReturn {
 
     if (enterCompleted) {
       // User already has valid config, show completion message
-      const configCompleteMsg = t(
-        "You've already completed the setup and can use LVS.ChatBox normally.\n\nIf you have any questions about LVS.ChatBox, feel free to ask me here."
-      )
+      const configCompleteMsg = t("You've already completed the setup and can use LVS.ChatBox normally.")
       setMessages([
         {
           id: generateMessageId(),
@@ -181,7 +157,6 @@ export function useGuideSession(): UseGuideSessionReturn {
             createNewChatButtonToolPart(`new-chat-btn-${Date.now()}`, {
               label: t('Click here to start a new chat') ?? undefined,
             }),
-            createSuggestedQuestionsToolPart(`suggested-${Date.now()}`),
           ],
         },
       ])
@@ -193,13 +168,7 @@ export function useGuideSession(): UseGuideSessionReturn {
         setHasValidConfig(false)
       }
       // Show initial greeting with cards using fast streaming
-      const isChinese = language.startsWith('zh')
-      const guideUrl = buildChatboxUrl('/redirect_app/guide')
-      const helpCenterUrl = buildChatboxUrl('/redirect_app/help_center')
-
-      const greeting = isChinese
-        ? [
-            t(`## 👋 Hey! I'm LVS.ChatBox, your private AI assistant.
+      const greeting = t(`## 👋 Hey! I'm LVS.ChatBox, your private AI assistant.
 
 LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream models including ChatGPT, Claude, DeepSeek, and more.
 
@@ -208,43 +177,9 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
 - 🎯 **Multi-Model Support** — One app, chat with all AI models
 - 📚 **Knowledge Base** — Let AI understand your private documents
 
-### 📖 Get Help
-- 🎬 [Xiaohongshu Setup Guide](https://www.xiaohongshu.com/user/profile/67b581b6000000000e01d11f) — Step-by-step tutorial (Recommended)
-- 📕 [Product Manual](`),
-            guideUrl,
-            t(`) — Detailed feature documentation
-- 🆘 [Help Center](`),
-            helpCenterUrl,
-            t(`) — FAQs
-
-💡 Follow LVS.ChatBox on [Xiaohongshu](https://www.xiaohongshu.com/user/profile/67b581b6000000000e01d11f) for the latest updates and tips
-
 ---
 
-**Now, let me help you get set up!** First, tell me about your AI experience:`),
-          ].join('')
-        : [
-            t(`## 👋 Hey! I'm LVS.ChatBox, your private AI assistant.
-
-LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream models including ChatGPT, Claude, DeepSeek, and more.
-
-### ✨ Key Features
-- 🔐 **Local First** — Your data stays on your device, ensuring privacy and security
-- 🎯 **Multi-Model Support** — One app, chat with all AI models
-- 📚 **Knowledge Base** — Let AI understand your private documents
-
-### 📖 Get Help
-- 📕 [Product Manual](`),
-            guideUrl,
-            t(`) — Detailed feature documentation
-- 🆘 [Help Center](`),
-            helpCenterUrl,
-            t(`) — FAQs
-
----
-
-**Now, let me help you get set up!** First, tell me about your AI experience:`),
-          ].join('')
+**Now, let me help you get set up!** First, tell me about your AI experience:`)
 
       // Stream greeting with fast speed
       const messageId = generateMessageId()
@@ -485,7 +420,6 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
       setOnboardingStep('completed')
       const offerImport = language === 'zh-Hans' && userTypeSelected === 'novice'
       setIsWaitingForImport(offerImport)
-      setIsAutoRedirectingToNewChat(!offerImport)
       const baseTimestamp = Date.now()
 
       await streamFixedMessage(
@@ -520,7 +454,6 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
     })
     onboardingStore.getState().markCompleted()
     setIsWaitingForImport(false)
-    setIsAutoRedirectingToNewChat(true)
     appendFixedMessage(t('No need to import'), undefined, 'user')
     appendFixedMessage(t("Let's start your first LVS.ChatBox chat."), [
       createAutoNewChatLoadingToolPart(`auto-new-chat-${Date.now()}`),
@@ -539,7 +472,7 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
     if (completionTriggeredRef.current) return
     completionTriggeredRef.current = true
 
-    // Finalize any in-flight streaming message (e.g., AI preamble that preceded an activate_license tool call)
+    // Finalize any in-flight streaming message before switching to the terminal state
     setMessages((prev) => {
       const lastIdx = prev.length - 1
       if (lastIdx >= 0 && prev[lastIdx]?.isStreaming) {
@@ -569,145 +502,15 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
       onboardingStore.getState().markCompleted()
       setOnboardingStep('completed')
       appendFixedMessage(
-        t(
-          "You've already completed the setup and can use LVS.ChatBox normally.\n\nIf you have any questions about LVS.ChatBox, feel free to ask me here."
-        ),
+        t("You've already completed the setup and can use LVS.ChatBox normally."),
         [
           createNewChatButtonToolPart(`new-chat-btn-${Date.now()}`, {
             label: t('Click here to start a new chat') ?? undefined,
           }),
-          createSuggestedQuestionsToolPart(`suggested-${Date.now()}`),
         ]
       )
     }
   }, [hasValidConfig, appendFixedMessage, t])
-
-  /**
-   * Send a free-form message to the backend API
-   */
-  const sendMessage = useCallback(
-    async (content: string) => {
-      // Add user message first
-      const userMessage: GuideUIMessage = {
-        id: generateMessageId(),
-        role: 'user',
-        content,
-        parts: [{ type: 'text', text: content }],
-      }
-      setMessages((prev) => [...prev, userMessage])
-
-      // Check if this message triggers the limit
-      if (userMessageCount + 1 >= GUIDE_CONFIG.maxRounds) {
-        if (hasValidConfig) {
-          await streamFixedMessage(
-            t(
-              "I'm a bit tired now. Please click the **New Chat** button in the sidebar or below to start a new conversation."
-            ),
-            [
-              {
-                type: 'tool-show_new_chat_button',
-                toolCallId: `new-chat-btn-limit-${Date.now()}`,
-                toolName: 'show_new_chat_button',
-                state: 'result',
-                result: { displayed: true },
-              },
-            ]
-          )
-        } else {
-          await streamFixedMessage(
-            t(
-              "We've been chatting for a while now. To conserve resources, please complete the setup before continuing our conversation."
-            )
-          )
-        }
-        return
-      }
-
-      // Create assistant placeholder message
-      const assistantMessage: GuideUIMessage = {
-        id: generateMessageId(),
-        role: 'assistant',
-        content: '',
-        parts: [],
-        isStreaming: true,
-      }
-      setMessages((prev) => [...prev, assistantMessage])
-
-      setIsLoading(true)
-      setError(null)
-
-      // Create abort controller
-      abortControllerRef.current = new AbortController()
-
-      try {
-        // Prepare messages for API
-        const apiMessages: GuideMessage[] = messages
-          .filter((m) => m.role === 'user' || m.role === 'assistant')
-          .map((m) => ({
-            role: m.role,
-            content: m.content,
-          }))
-        apiMessages.push({ role: 'user', content })
-
-        // Send request with current onboarding step
-        const { uuid: deviceId } = await platform.getConfig()
-        const response = await sendGuideMessage(apiMessages, deviceId, {
-          onboardingStep,
-          isLoggedIn,
-          signal: abortControllerRef.current.signal,
-        })
-
-        if (!response.body) {
-          throw new Error('No response body')
-        }
-
-        // Parse streaming response
-        await parseStreamResponse(response.body.getReader(), {
-          setMessages,
-          setOnboardingStep,
-          pendingUpdateRef,
-          pendingTimeouts: pendingTimeoutsRef.current,
-          markGuideCompleted,
-          t,
-        })
-      } catch (err) {
-        if ((err as Error).name === 'AbortError') {
-          // User cancelled, just mark streaming as done
-          setMessages((prev) => {
-            const lastIdx = prev.length - 1
-            if (prev[lastIdx]?.isStreaming) {
-              return [
-                ...prev.slice(0, lastIdx),
-                {
-                  ...prev[lastIdx],
-                  isStreaming: false,
-                },
-              ]
-            }
-            return prev
-          })
-        } else {
-          console.error('Guide API error:', err)
-          setError((err as Error).message || 'Failed to get response')
-          // Remove only the assistant streaming placeholder, keep user messages
-          setMessages((prev) => prev.filter((m) => !(m.role === 'assistant' && m.isStreaming)))
-        }
-      } finally {
-        setIsLoading(false)
-        abortControllerRef.current = null
-      }
-    },
-    [userMessageCount, hasValidConfig, messages, onboardingStep, streamFixedMessage, markGuideCompleted, t]
-  )
-
-  /**
-   * Stop the current generation
-   */
-  const stopGeneration = useCallback(() => {
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-    }
-  }, [])
 
   /**
    * Clear the guide session and start fresh
@@ -718,16 +521,9 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
       greetingCancelRef.current()
       greetingCancelRef.current = null
     }
-    if (abortControllerRef.current) {
-      abortControllerRef.current.abort()
-      abortControllerRef.current = null
-    }
     // Reset all state
     setMessages([])
     setUserTypeSelected(null)
-    setError(null)
-    setIsLoading(false)
-    setIsAutoRedirectingToNewChat(false)
     setIsWaitingForImport(false)
     setOnboardingStep('greeting')
     completionTriggeredRef.current = false
@@ -786,7 +582,6 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
     setUserTypeSelected('novice')
     setHasValidConfig(true)
     setOnboardingStep('completed')
-    setIsAutoRedirectingToNewChat(true)
     completionTriggeredRef.current = true
 
     // Add the success message
@@ -804,54 +599,9 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
     setMessages([successMessage])
   }, [t])
 
-  /**
-   * Debug: Set state to just before round limit
-   */
-  const debugTriggerRoundLimit = useCallback(() => {
-    // Cancel any ongoing streaming
-    if (greetingCancelRef.current) {
-      greetingCancelRef.current()
-      greetingCancelRef.current = null
-    }
-    // Create fake user messages to reach the limit
-    const fakeMessages: GuideUIMessage[] = []
-
-    // Add greeting
-    fakeMessages.push({
-      id: generateMessageId(),
-      role: 'assistant',
-      content: t('Welcome to LVS.ChatBox!'),
-      parts: [{ type: 'text', text: t('Welcome to LVS.ChatBox!') }],
-    })
-
-    // Add maxRounds - 1 user messages, so next send triggers limit message
-    for (let i = 0; i < GUIDE_CONFIG.maxRounds - 1; i++) {
-      fakeMessages.push({
-        id: generateMessageId(),
-        role: 'user',
-        content: `Test message ${i + 1}`,
-        parts: [{ type: 'text', text: `Test message ${i + 1}` }],
-      })
-      fakeMessages.push({
-        id: generateMessageId(),
-        role: 'assistant',
-        content: `Response ${i + 1}`,
-        parts: [{ type: 'text', text: `Response ${i + 1}` }],
-      })
-    }
-
-    setMessages(fakeMessages)
-    setUserTypeSelected('novice')
-    setOnboardingStep('login_flow')
-  }, [t])
-
   return {
     messages,
-    isLoading,
-    error,
     onboardingStep,
-    sendMessage,
-    stopGeneration,
     selectUserType,
     markGuideCompleted,
     handleConfigComplete,
@@ -860,10 +610,7 @@ LVS.ChatBox is an **all-in-one AI chat client** that supports 30+ mainstream mod
     clearSession,
     debugResetGuide,
     debugSkipToLoginSuccess,
-    debugTriggerRoundLimit,
-    canSendMessage,
     hasValidConfig,
-    userMessageCount,
     isGuideInProgress,
   }
 }

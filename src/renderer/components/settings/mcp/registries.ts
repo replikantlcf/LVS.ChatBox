@@ -4,10 +4,10 @@
 
 import { fromPairs } from 'lodash'
 
-// Use Vite's import.meta.glob to dynamically import all PNG files
+// Use Vite's import.meta.glob to dynamically import all PNG and SVG files
 // Vite handles import.meta.glob at build time, even though TypeScript doesn't recognize it with commonjs module setting
 // @ts-ignore - import.meta.glob is a Vite feature
-const logosModules = import.meta.glob<{ default: string }>('../../../static/logos/*.png', { eager: true })
+const logosModules = import.meta.glob<{ default: string }>('../../../static/logos/*.{png,svg}', { eager: true })
 
 const logos: Record<string, string> = fromPairs(
   Object.entries(logosModules).map(([path, module]) => {
@@ -39,7 +39,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     title: 'Brave Search',
     description:
       'A Model Context Protocol server for Brave Search. This server provides tools to read, search, and manipulate Brave Search repositories via Large Language Models.',
-    icon: 'https://svgl.app/library/brave.svg',
+    icon: getIcon('brave.svg'),
     homepage: 'https://github.com/modelcontextprotocol/servers/tree/HEAD/src/brave-search',
     configuration: {
       command: 'npx',
@@ -88,7 +88,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     title: 'Git',
     description:
       'A Model Context Protocol server for Git repository interaction and automation. This server provides tools to read, search, and manipulate Git repositories via Large Language Models.',
-    icon: 'https://svgl.app/library/git.svg',
+    icon: getIcon('git.svg'),
     homepage: 'https://github.com/modelcontextprotocol/servers/tree/main/src/git',
     configuration: {
       command: 'uvx',
@@ -100,7 +100,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     title: 'GitHub',
     description:
       'The GitHub MCP Server is a Model Context Protocol (MCP) server that provides seamless integration with GitHub APIs, enabling advanced automation and interaction capabilities for developers and tools.',
-    icon: 'https://svgl.app/library/github_light.svg',
+    icon: getIcon('github_light.svg'),
     homepage:
       'https://github.com/github/github-mcp-server?utm_source=Blog&utm_medium=GitHub&utm_campaign=proplus&utm_notesblogtop',
     configuration: {
@@ -115,7 +115,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     name: 'gitlab',
     title: 'GitLab',
     description: 'MCP Server for the GitLab API, enabling project management, file operations, and more.',
-    icon: 'https://svgl.app/library/gitlab.svg',
+    icon: getIcon('gitlab.svg'),
     homepage: 'https://github.com/modelcontextprotocol/servers/tree/main/src/gitlab',
     configuration: {
       command: 'npx',
@@ -159,7 +159,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     name: 'google-drive',
     title: 'Google Drive',
     description: 'This MCP server integrates with Google Drive to allow listing, reading, and searching over files.',
-    icon: 'https://svgl.app/library/drive.svg',
+    icon: getIcon('drive.svg'),
     homepage: 'https://github.com/modelcontextprotocol/servers/tree/main/src/gdrive',
     configuration: {
       command: 'npx',
@@ -173,7 +173,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     name: 'jetbrains',
     title: 'JetBrains',
     description: 'The server proxies requests from client to JetBrains IDE.',
-    icon: 'https://svgl.app/library/jetbrains.svg',
+    icon: getIcon('jetbrains.svg'),
     homepage: 'https://github.com/JetBrains/mcp-jetbrains',
     configuration: {
       command: 'npx',
@@ -224,7 +224,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     title: 'Perplexity',
     description:
       'An MCP server implementation that integrates the Sonar API to provide Claude with unparalleled real-time, web-wide research.',
-    icon: 'https://svgl.app/library/perplexity.svg',
+    icon: getIcon('perplexity.svg'),
     homepage: 'https://github.com/ppl-ai/modelcontextprotocol',
     configuration: {
       command: 'npx',
@@ -249,7 +249,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     name: 'slack',
     title: 'Slack',
     description: "This service provides a Model Context Provider (MCP) for interacting with Slack's API.",
-    icon: 'https://svgl.app/library/slack.svg',
+    icon: getIcon('slack.svg'),
     homepage: 'https://github.com/modelcontextprotocol/servers/tree/main/src/slack',
     configuration: {
       command: 'npx',
@@ -278,7 +278,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     title: 'Stripe',
     description:
       "This project follows the Model Context Protocol standard, allowing AI assistants to interact with Stripe's API.",
-    icon: 'https://svgl.app/library/stripe.svg',
+    icon: getIcon('stripe.svg'),
     homepage: 'https://github.com/stripe/agent-toolkit',
     configuration: {
       command: 'npx',
@@ -290,7 +290,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     title: 'Supabase',
     description:
       "This project follows the Model Context Protocol standard, allowing AI assistants to interact with Supabase's API.",
-    icon: 'https://svgl.app/library/supabase.svg',
+    icon: getIcon('supabase.svg'),
     homepage: 'https://supabase.com/docs/guides/getting-started/mcp',
     configuration: {
       command: 'npx',
@@ -348,7 +348,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     title: 'Playwright',
     description:
       'A Model Context Protocol server that provides browser automation capabilities using Playwright. This server enables LLMs to interact with web pages through structured accessibility snapshots, bypassing the need for screenshots or visually-tuned models.',
-    icon: 'https://playwright.dev/img/playwright-logo.svg',
+    icon: getIcon('playwright-logo.svg'),
     homepage: 'https://github.com/microsoft/playwright-mcp',
     configuration: {
       command: 'npx',
@@ -360,7 +360,7 @@ export const MCP_ENTRIES_OFFICIAL: MCPRegistryEntry[] = [
     title: 'Notion',
     description:
       'The Notion MCP Server is a Model Context Protocol (MCP) server that provides seamless integration with Notion APIs, enabling advanced automation and interaction capabilities for developers and tools.',
-    icon: 'https://svgl.app/library/notion.svg',
+    icon: getIcon('notion.svg'),
     homepage: 'https://github.com/makenotion/notion-mcp-server',
     configuration: {
       command: 'npx',
@@ -436,7 +436,7 @@ export const MCP_ENTRIES_COMMUNITY: MCPRegistryEntry[] = [
     title: 'Talk to Figma',
     description:
       'This project implements a Model Context Protocol (MCP) integration between Cursor AI and Figma, allowing Cursor to communicate with Figma for reading designs and modifying them programmatically.',
-    icon: 'https://svgl.app/library/figma.svg',
+    icon: getIcon('figma.svg'),
     homepage: 'https://github.com/sonnylazuardi/cursor-talk-to-figma-mcp',
     configuration: {
       command: 'bunx',
@@ -447,7 +447,7 @@ export const MCP_ENTRIES_COMMUNITY: MCPRegistryEntry[] = [
     name: 'airbnb',
     title: 'Airbnb',
     description: 'MCP Server for searching Airbnb and get listing details.',
-    icon: 'https://svgl.app/library/airbnb.svg',
+    icon: getIcon('airbnb.svg'),
     homepage: 'https://github.com/openbnb-org/mcp-server-airbnb',
     configuration: {
       command: 'npx',
@@ -527,7 +527,7 @@ export const MCP_ENTRIES_COMMUNITY: MCPRegistryEntry[] = [
     title: 'Discord',
     description:
       'A Model Context Protocol (MCP) server for the Discord API (JDA), allowing seamless integration of Discord Bot with MCP-compatible applications like Claude Desktop. Enable your AI assistants to seamlessly interact with Discord. Manage channels, send messages, and retrieve server information effortlessly. Enhance your Discord experience with powerful automation capabilities.',
-    icon: 'https://svgl.app/library/discord.svg',
+    icon: getIcon('discord.svg'),
     homepage: 'https://github.com/SaseQ/discord-mcp',
     configuration: {
       command: 'npx',
@@ -541,7 +541,7 @@ export const MCP_ENTRIES_COMMUNITY: MCPRegistryEntry[] = [
     name: 'firebase',
     title: 'Firebase',
     description: 'Firebase MCP enables AI assistants to work directly with Firebase services.',
-    icon: 'https://svgl.app/library/firebase.svg',
+    icon: getIcon('firebase.svg'),
     homepage: 'https://github.com/gannonh/firebase-mcp',
     configuration: {
       command: 'npx',

@@ -42,10 +42,10 @@ export default class CustomOpenAI extends AbstractAISDKModel {
   }
 
   protected getCallSettings(options: CallChatCompletionOptions) {
-    const openAICompatibleOptions = pickOpenAICompatibleReasoningOptions(
-      this.options.model.modelId,
-      options.providerOptions
-    )
+    const openAICompatibleOptions = pickOpenAICompatibleReasoningOptions(this.options.model.modelId, options.providerOptions, {
+      // This provider serves the OpenAI-compatible API, so Qwen thinking params may cross the wire.
+      allowQwenThinkingPassthrough: true,
+    })
     return {
       temperature: this.options.temperature,
       topP: this.options.topP,
