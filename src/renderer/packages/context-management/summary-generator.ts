@@ -1,9 +1,11 @@
+import type { CompactionSummaryGenerationInfo } from '@chatbox/core/application/context'
 import { isExpectedGenerationError } from '@shared/models/error-classification'
 import type { Language, Message, ModelProvider, SessionSettings, Settings } from '@shared/types'
 import { createModel } from '@/adapters'
 import { languageNameMap } from '@/i18n/locales'
 import { generateText } from '@/packages/model-calls'
 import { convertToModelMessages } from '@/packages/model-calls/message-utils'
+import { getMessageProviderName, getModelDisplayName } from '@/packages/model-setting-utils'
 import * as promptFormat from '@/packages/prompts'
 import * as settingActions from '@/stores/settingActions'
 import { settingsStore } from '@/stores/settingsStore'
@@ -20,6 +22,7 @@ export interface SummaryResult {
   success: boolean
   summary?: string
   error?: Error
+  generationInfo?: CompactionSummaryGenerationInfo
 }
 
 export async function generateSummary(options: SummaryGeneratorOptions): Promise<SummaryResult> {
@@ -167,7 +170,18 @@ export async function generateSummaryWithStream(options: StreamingSummaryOptions
 
     const cleanedSummary = summary.replace(/<think>.*?<\/think>/gs, '').trim()
 
-    return { success: true, summary: cleanedSummary }
+    return {
+      success: true,
+      summary: cleanedSummary,
+      generationInfo: {
+        aiProvider: settings.provider,
+        aiProviderName: getMessageProviderName(settings, globalSettings),
+        model: await getModelDisplayName(settings, globalSettings, 'chat'),
+        modelId: settings.modelId,
+        usage: result.usage,
+        finishReason: result.finishReason,
+      },
+    }
   } catch (e: unknown) {
     if (!isExpectedGenerationError(e)) {
       reportError(e, {

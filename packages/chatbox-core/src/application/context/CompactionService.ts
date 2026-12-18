@@ -79,6 +79,11 @@ export interface CompactionPolicyPort {
   ): Message[] | Promise<Message[]>
 }
 
+export type CompactionSummaryGenerationInfo = Pick<
+  Message,
+  'aiProvider' | 'aiProviderName' | 'model' | 'modelId' | 'usage' | 'finishReason'
+>
+
 export interface CompactionSummaryPort {
   generate(input: {
     sessionId: string
@@ -88,7 +93,7 @@ export interface CompactionSummaryPort {
     prompt?: string
     onStreamUpdate?: (text: string) => void
     abortSignal?: AbortSignal
-  }): Promise<{ success: boolean; summary?: string; error?: Error }>
+  }): Promise<{ success: boolean; summary?: string; error?: Error; generationInfo?: CompactionSummaryGenerationInfo }>
 }
 
 export interface CompactionServiceOptions {
@@ -300,6 +305,7 @@ export class CompactionService {
         role: 'assistant',
         contentParts: [{ type: 'text', text: summaryResult.summary }],
         timestamp: this.now(),
+        ...summaryResult.generationInfo,
         isSummary: true,
         ...attachments,
       }
