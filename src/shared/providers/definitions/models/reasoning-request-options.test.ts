@@ -111,30 +111,23 @@ const supportedQwenModel = (modelId: string): ProviderModelInfo => ({
   providerId: 'qwen',
 })
 
-function createRecordingOllama() {
+function createRecordingOllama(modelOverrides?: Partial<ProviderModelInfo>) {
   const requests: Array<{ messages?: unknown[] }> = []
   const model = new TestOllama(
     {
       ollamaHost: 'http://127.0.0.1:11434',
-      model: reasoningModel('qwen3.5:9b'),
-      customFetch: async (_input, init) => {
+      model: { ...reasoningModel('qwen3.5:9b'), ...modelOverrides },
+      customFetch: (_input, init) => {
         requests.push(JSON.parse(String(init?.body)))
-        return new Response(
-          JSON.stringify({
-            id: 'test',
-            object: 'chat.completion',
-            created: 1,
+        return Promise.resolve(
+          Response.json({
             model: 'qwen3.5:9b',
-            choices: [
-              {
-                index: 0,
-                message: { role: 'assistant', content: 'The answer', reasoning: 'Checked the file' },
-                finish_reason: 'stop',
-              },
-            ],
-            usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
-          }),
-          { headers: { 'content-type': 'application/json' } }
+            message: { role: 'assistant', content: 'The answer', thinking: 'Checked the file' },
+            done: true,
+            done_reason: 'stop',
+            prompt_eval_count: 10,
+            eval_count: 5,
+          })
         )
       },
     },
@@ -197,7 +190,7 @@ describe('reasoning request options', () => {
     }
   )
 
-  it('replays assistant reasoning alongside tool calls using the Ollama wire field', async () => {
+  it('replays assistant reasoning alongside tool calls using the Ollama thinking field', async () => {
     const { model, requests } = createRecordingOllama()
     const result = await model.exposeChatModel().doGenerate({
       prompt: [
@@ -226,17 +219,31 @@ describe('reasoning request options', () => {
       { role: 'user', content: 'Read the attachment' },
       {
         role: 'assistant',
-        content: null,
-        reasoning: 'I need to read the file',
-        tool_calls: [
-          { id: 'call-1', type: 'function', function: { name: 'read_file', arguments: '{"path":"input.txt"}' } },
-        ],
+        content: '',
+        thinking: 'I need to read the file',
+        tool_calls: [{ id: 'call-1', function: { name: 'read_file', arguments: { path: 'input.txt' } } }],
       },
-      { role: 'tool', tool_call_id: 'call-1', content: 'File contents' },
+      { role: 'tool', content: 'File contents', tool_name: 'read_file', tool_call_id: 'call-1' },
     ])
     expect(result.content).toContainEqual(expect.objectContaining({ type: 'text', text: 'The answer' }))
     expect(result.content).toContainEqual(expect.objectContaining({ type: 'reasoning', text: 'Checked the file' }))
   })
+
+  it('sends think false to Ollama to turn thinking off', async () => {
+    const { model, requests } = createRecordingOllama({
+      ...reasoningModel('qwen3.5:9b'),
+      providerId: ModelProviderEnum.Ollama,
+    })
+    const settings = (model as unknown as ResolveCallSettingsHarness).resolveCallSettings({
+      providerOptions: { openaiCompatible: { reasoningEffort: 'none' } },
+    })
+    await model.exposeChatModel().doGenerate({
+      prompt: [{ role: 'user', content: [{ type: 'text', text: 'Summarize' }] }],
+      providerOptions: settings.providerOptions as LanguageModelV4CallOptions['providerOptions'],
+    })
+    expect(requests[0]).toMatchObject({ think: false })
+  })
+
 
   it('replays stored assistant reasoning when an Ollama tool exchange resumes from saved messages', async () => {
     const { model, requests } = createRecordingOllama()
@@ -264,7 +271,7 @@ describe('reasoning request options', () => {
     })
     await generateText({ model: model.exposeChatModel(), messages })
     expect(requests[0]?.messages).toContainEqual(
-      expect.objectContaining({ role: 'assistant', reasoning: 'I need to read the file' })
+      expect.objectContaining({ role: 'assistant', thinking: 'I need to read the file' })
     )
   })
 
