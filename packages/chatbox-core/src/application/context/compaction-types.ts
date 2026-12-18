@@ -34,7 +34,15 @@ export type CompactionCoverage =
   | { kind: 'targeted'; boundaryMessageId: string }
   | (GenerationCompactionRequest & { boundaryMessageId: string })
 
-export type CompactionFailureCode = 'session_not_found' | 'summary_failed' | 'no_messages' | 'update_failed'
+// 'too_long' and 'branch_conflict' are produced by segmented compaction (upstream #1853), which this
+// build does not run yet; the codes stay in the vocabulary so describeCompactionFailure stays type-true.
+export type CompactionFailureCode =
+  | 'session_not_found'
+  | 'summary_failed'
+  | 'no_messages'
+  | 'update_failed'
+  | 'too_long'
+  | 'branch_conflict'
 
 export interface CompactionFailure {
   code: CompactionFailureCode
