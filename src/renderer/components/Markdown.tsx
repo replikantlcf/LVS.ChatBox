@@ -68,10 +68,13 @@ import { AppTooltip as Tooltip } from '@/components/ui/tooltip'
 import { useCopied } from '@/hooks/useCopied'
 import { uiStore, useUIStore } from '@/stores/uiStore'
 import {
+  canStreamHighlight,
+  createStreamHighlighter,
   highlight,
   highlightSync,
   preloadLanguage,
   type ShikiTheme,
+  type StreamHighlighter,
 } from '../packages/shiki'
 import { ScalableIcon } from './common/ScalableIcon'
 import { ImageViewer, ImageViewerItem } from './ImageViewer'
