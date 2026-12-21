@@ -1613,7 +1613,7 @@ export class GenerationService<TContext> {
         }))
 
         throwIfAborted(retryRuntime.abortController.signal)
-        const result = await executableTool.execute(part.args, {
+        const result = await executableTool.execute(call.args, {
           abortSignal: retryRuntime.abortController.signal,
           toolCallId,
           messages: await toolCallExecutionHistory(source.candidateMessages, retryMessage, toolCallId),

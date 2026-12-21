@@ -70,7 +70,7 @@ describe('mobile MCP tool preparation', () => {
   test('returns only connected tools from the enabled configuration snapshot', async () => {
     vi.mocked(mcpController.getServer).mockReturnValue({ status: { state: 'running' } } as MCPServer)
     const echo = { description: 'echo', inputSchema: z.object({}) }
-    vi.mocked(mcpController.getAvailableToolGroups).mockReturnValue([{ server: 'Remote', tools: { echo } }])
+    vi.mocked(mcpController.getAvailableToolGroups).mockReturnValue([{ serverId: 'Remote', server: 'Remote', tools: { echo } }])
     const result = await prepareMobileMCPTools({
       enabled: true,
       model: { isSupportToolUse: () => true },
