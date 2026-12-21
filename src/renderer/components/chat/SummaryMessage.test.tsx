@@ -22,7 +22,9 @@ vi.mock('@/components/ui/tooltip', () => ({
 }))
 vi.mock('@/lib/utils', () => ({
   cn: (...classes: (string | false | null | undefined)[]) => classes.filter(Boolean).join(' '),
+  getLogger: () => ({ debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() }),
 }))
+vi.mock('@/stores/session', async () => vi.importActual('@/stores/session/message-success'))
 vi.mock('@/stores/settingsStore', () => ({
   useSettingsStore: (selector: (state: Record<string, boolean | undefined>) => unknown) =>
     selector({
