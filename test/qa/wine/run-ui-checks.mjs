@@ -175,8 +175,20 @@ const assistantCountBefore = await cdp.eval(
 await cdp.eval(`document.querySelector('[data-testid="message-send"]')?.click()`)
 
 // Sampling: document-relative position of the FIRST transcript item during the
-// stream (auto-scroll moves viewport-relative top; docTop = top + scrollTop must
-// stay constant if the list is not reflowing/jumping — #1838).
+// stream (auto-scroll moves viewport-relative top; docTop = top + scrollTop).
+//
+// #1838 retuned for #1618: when a code block switches from plain text to
+// streaming Shiki highlighting (grammar load), the message height changes once
+// per block and legitimately shifts the list position. The old gate
+// (docSpread <= 4) predates #1618 and flags those one-time shifts as failures.
+// The retuned gate keeps the original intent — the list must not jump around
+// unstably — and measures:
+//   - oscillations: direction changes between non-zero docTop deltas during the
+//     stream (real reflow jitter flips direction repeatedly; grammar-switch
+//     shifts are monotonic and settle), and
+//   - settleSpread: docTop spread over samples taken AFTER the stream completes
+//     (the layout must come to rest within 4px).
+// docSpread stays reported for information only.
 const docTopProbe = `
   (() => {
     const items = document.querySelectorAll('[data-testid="message-item"]');
@@ -228,9 +240,43 @@ while (Date.now() - streamStart < 15000) {
   await sleep(150)
 }
 
+// Post-completion settling: the layout must come to rest once the stream ends.
+await sleep(600)
+const settleSamples = []
+for (let i = 0; i < 4; i++) {
+  const tops = await cdp
+    .eval(`
+      (() => {
+        const items = document.querySelectorAll('[data-testid="message-item"]');
+        const first = items[0];
+        const scroller = document.querySelector('[data-virtuoso-scroller]') || document.scrollingElement;
+        if (!first || !scroller) return null;
+        return [first.getBoundingClientRect().top, scroller.scrollTop];
+      })()
+    `)
+    .catch(() => null)
+  if (tops) settleSamples.push(Math.round((tops[0] + tops[1]) * 10) / 10)
+  await sleep(150)
+}
+
 const spread = (arr) => (arr.length > 1 ? Math.max(...arr) - Math.min(...arr) : null)
 const docSpread = spread(docTopSamples)
 const viewportSpread = spread(viewportTopSamples)
+const settleSpread = spread(settleSamples)
+// Direction changes between non-zero deltas: jitter flips sign repeatedly, a
+// grammar-switch shift moves one way and settles. 0.5px skips sub-pixel noise.
+const oscillations = (() => {
+  let changes = 0
+  let prevSign = 0
+  for (let i = 1; i < docTopSamples.length; i++) {
+    const delta = docTopSamples[i] - docTopSamples[i - 1]
+    if (Math.abs(delta) <= 0.5) continue
+    const sign = delta > 0 ? 1 : -1
+    if (prevSign !== 0 && sign !== prevSign) changes += 1
+    prevSign = sign
+  }
+  return changes
+})()
 step('reply echoed user content and completed', sawStreaming && (await cdp.waitForExpr(`
   (() => {
     const items = document.querySelectorAll('[data-testid="message-item"][data-message-role="assistant"]');
@@ -238,9 +284,15 @@ step('reply echoed user content and completed', sawStreaming && (await cdp.waitF
     return !!last && last.className.includes('render-done') && last.textContent.includes('End of echo test.');
   })()`, 30000)), { samples: docTopSamples.length })
 step(
-  'streaming list does not reflow/jump (#1838)',
-  docSpread !== null && docSpread <= 4,
-  { docSpread, viewportSpread, note: 'viewport moves with auto-scroll; doc position must stay' }
+  'streaming list settles without oscillation (#1838, retuned for #1618 grammar-switch shifts)',
+  docSpread !== null && oscillations <= 2 && settleSpread !== null && settleSpread <= 4,
+  {
+    docSpread,
+    viewportSpread,
+    oscillations,
+    settleSpread,
+    note: 'one-time docTop shifts at #1618 grammar switches are expected; the gate is oscillation during the stream + post-completion stability (<=4px)',
+  }
 )
 
 await sleep(1000)
