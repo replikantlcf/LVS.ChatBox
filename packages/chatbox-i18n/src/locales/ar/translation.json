@@ -51,6 +51,8 @@
   "Source folder": "المجلد المصدر",
   "Start import": "بدء الاستيراد",
   "This conversation could not be imported.": "تعذر استيراد هذه المحادثة.",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "هذا المخطط كبير جدًا لعرضه بالحجم الكامل. قد يكون النص صعب القراءة في المعاينة والصورة المحفوظة.",
+  "Unable to open the diagram preview. The diagram may be too large.": "تعذّر فتح معاينة المخطط. قد يكون المخطط كبيرًا جدًا.",
   "Work Mode chats in this folder are added to the project automatically.": "تُضاف محادثات وضع العمل التي تستخدم هذا المجلد إلى المشروع تلقائيًا.",
   "This folder already belongs to the project “{{name}}”.": "ينتمي هذا المجلد بالفعل إلى المشروع “{{name}}”.",
   "Show project": "عرض المشروع",

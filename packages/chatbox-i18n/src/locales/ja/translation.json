@@ -51,6 +51,8 @@
   "Source folder": "ソースフォルダ",
   "Start import": "インポートを開始",
   "This conversation could not be imported.": "この会話をインポートできませんでした。",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "このダイアグラムは大きすぎるため、フルサイズで表示できません。プレビューと保存された画像ではテキストが読みにくい可能性があります。",
+  "Unable to open the diagram preview. The diagram may be too large.": "ダイアグラムのプレビューを開けませんでした。ダイアグラムが大きすぎる可能性があります。",
   "Work Mode chats in this folder are added to the project automatically.": "このフォルダを使う作業モードのチャットは自動的にこのプロジェクトに追加されます。",
   "This folder already belongs to the project “{{name}}”.": "このフォルダはすでにプロジェクト「{{name}}」に属しています。",
   "Show project": "プロジェクトを表示",

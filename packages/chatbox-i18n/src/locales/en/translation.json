@@ -51,6 +51,8 @@
   "Source folder": "Source folder",
   "Start import": "Start import",
   "This conversation could not be imported.": "This conversation could not be imported.",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.",
+  "Unable to open the diagram preview. The diagram may be too large.": "Unable to open the diagram preview. The diagram may be too large.",
   "Work Mode chats in this folder are added to the project automatically.": "Work Mode chats in this folder are added to the project automatically.",
   "This folder already belongs to the project “{{name}}”.": "This folder already belongs to the project “{{name}}”.",
   "Show project": "Show project",

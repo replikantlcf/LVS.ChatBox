@@ -51,6 +51,8 @@
   "Source folder": "Kaynak klasör",
   "Start import": "İçe aktarmayı başlat",
   "This conversation could not be imported.": "Bu sohbet içe aktarılamadı.",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "Bu diyagram tam boyutta gösterilemeyecek kadar büyük. Önizlemede ve kaydedilen görüntüde metnin okunması zor olabilir.",
+  "Unable to open the diagram preview. The diagram may be too large.": "Diyagram önizlemesi açılamadı. Diyagram fazla büyük olabilir.",
   "Work Mode chats in this folder are added to the project automatically.": "Bu klasörü kullanan Çalışma Modu sohbetleri projeye otomatik olarak eklenir.",
   "This folder already belongs to the project “{{name}}”.": "Bu klasör zaten “{{name}}” projesine ait.",
   "Show project": "Projeyi göster",

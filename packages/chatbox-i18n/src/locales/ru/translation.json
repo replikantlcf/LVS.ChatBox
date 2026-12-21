@@ -51,6 +51,8 @@
   "Source folder": "Исходная папка",
   "Start import": "Начать импорт",
   "This conversation could not be imported.": "Не удалось импортировать этот диалог.",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "Диаграмма слишком большая, чтобы показать её в полном размере. Текст может быть плохо читаем в предпросмотре и на сохранённом изображении.",
+  "Unable to open the diagram preview. The diagram may be too large.": "Не удалось открыть предпросмотр диаграммы. Возможно, диаграмма слишком большая.",
   "Work Mode chats in this folder are added to the project automatically.": "Чаты рабочего режима, использующие эту папку, автоматически добавляются в проект.",
   "This folder already belongs to the project “{{name}}”.": "Эта папка уже принадлежит проекту «{{name}}».",
   "Show project": "Показать проект",

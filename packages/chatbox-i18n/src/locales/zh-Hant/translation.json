@@ -51,6 +51,8 @@
   "Source folder": "來源資料夾",
   "Start import": "開始匯入",
   "This conversation could not be imported.": "此對話無法匯入。",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "此圖表太大，無法以全尺寸顯示。預覽和儲存的影像中文字可能難以閱讀。",
+  "Unable to open the diagram preview. The diagram may be too large.": "無法開啟圖表預覽。圖表可能太大。",
   "Work Mode chats in this folder are added to the project automatically.": "使用此資料夾的工作模式對話會自動歸入該專案。",
   "This folder already belongs to the project “{{name}}”.": "此資料夾已屬於專案「{{name}}」。",
   "Show project": "查看專案",

@@ -51,6 +51,8 @@
   "Source folder": "Cartella di origine",
   "Start import": "Avvia importazione",
   "This conversation could not be imported.": "Impossibile importare questa conversazione.",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "Questo diagramma è troppo grande per essere mostrato a dimensione reale. Il testo potrebbe essere poco leggibile nell’anteprima e nell’immagine salvata.",
+  "Unable to open the diagram preview. The diagram may be too large.": "Impossibile aprire l’anteprima del diagramma. Il diagramma potrebbe essere troppo grande.",
   "Work Mode chats in this folder are added to the project automatically.": "Le chat in modalità Lavoro che usano questa cartella vengono aggiunte automaticamente al progetto.",
   "This folder already belongs to the project “{{name}}”.": "Questa cartella appartiene già al progetto “{{name}}”.",
   "Show project": "Mostra progetto",

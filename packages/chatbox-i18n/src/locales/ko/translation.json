@@ -51,6 +51,8 @@
   "Source folder": "소스 폴더",
   "Start import": "가져오기 시작",
   "This conversation could not be imported.": "이 대화를 가져오지 못했습니다.",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "이 다이어그램은 너무 커서 전체 크기로 표시할 수 없습니다. 미리보기와 저장된 이미지에서 텍스트가 읽기 어려울 수 있습니다.",
+  "Unable to open the diagram preview. The diagram may be too large.": "다이어그램 미리보기를 열 수 없습니다. 다이어그램이 너무 클 수 있습니다.",
   "Work Mode chats in this folder are added to the project automatically.": "이 폴더를 사용하는 작업 모드 채팅은 자동으로 이 프로젝트에 추가됩니다.",
   "This folder already belongs to the project “{{name}}”.": "이 폴더는 이미 프로젝트 “{{name}}”에 속해 있습니다.",
   "Show project": "프로젝트 보기",

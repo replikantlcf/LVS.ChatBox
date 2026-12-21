@@ -51,6 +51,8 @@
   "Source folder": "源文件夹",
   "Start import": "开始导入",
   "This conversation could not be imported.": "此对话无法导入。",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "此图表太大，无法以全尺寸显示。预览和保存的图像中文字可能难以阅读。",
+  "Unable to open the diagram preview. The diagram may be too large.": "无法打开图表预览。图表可能太大。",
   "Work Mode chats in this folder are added to the project automatically.": "使用此文件夹的工作模式对话会自动归入该项目。",
   "This folder already belongs to the project “{{name}}”.": "此文件夹已属于项目“{{name}}”。",
   "Show project": "查看项目",

@@ -51,6 +51,8 @@
   "Source folder": "Källmapp",
   "Start import": "Starta import",
   "This conversation could not be imported.": "Den här konversationen kunde inte importeras.",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "Detta diagram är för stort för att visas i full storlek. Texten kan vara svår att läsa i förhandsvisningen och den sparade bilden.",
+  "Unable to open the diagram preview. The diagram may be too large.": "Kunde inte öppna förhandsvisningen av diagrammet. Diagrammet kan vara för stort.",
   "Work Mode chats in this folder are added to the project automatically.": "Chattar i arbetsläge som använder den här mappen läggs automatiskt till i projektet.",
   "This folder already belongs to the project “{{name}}”.": "Den här mappen tillhör redan projektet ”{{name}}”.",
   "Show project": "Visa projekt",

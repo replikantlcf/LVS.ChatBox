@@ -51,6 +51,8 @@
   "Source folder": "Kildemappe",
   "Start import": "Start import",
   "This conversation could not be imported.": "Denne samtalen kunne ikke importeres.",
+  "This diagram is too large to show at full size. Text may be hard to read in the preview and the saved image.": "Dette diagrammet er for stort til å vises i full størrelse. Teksten kan være vanskelig å lese i forhåndsvisningen og det lagrede bildet.",
+  "Unable to open the diagram preview. The diagram may be too large.": "Kunne ikke åpne diagramforhåndsvisningen. Diagrammet kan være for stort.",
   "Work Mode chats in this folder are added to the project automatically.": "Chatter i arbeidsmodus som bruker denne mappen, legges automatisk til i prosjektet.",
   "This folder already belongs to the project “{{name}}”.": "Denne mappen tilhører allerede prosjektet «{{name}}».",
   "Show project": "Vis prosjekt",
